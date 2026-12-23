@@ -2,7 +2,15 @@
 # runs the variants of kaggle.json on a private Kaggle GPU notebook, tests the nets here single dummy, stores them privately
 set -euo pipefail
 export SDS=$PWD/robot/motor PATH=$HOME/venv/bin:$PATH RDD_MSOLVER_THREADS=4; python3 -m pip install -q kaggle 2>&1 | tail -1 || uv pip install -q --python ~/venv/bin/python kaggle
-U=$(python3 -c "import kaggle; print(kaggle.api.config_values['username'])" | tail -1); echo "::add-mask::$U"
+python3 - <<'P'                      # accept the key as a plain token, with quotes or a name in front, or as the older kaggle.json
+import json, os, re
+t = os.environ['KAGGLE_API_TOKEN'].strip(); os.makedirs(os.path.expanduser('~/.kaggle'), exist_ok=True); m = re.search(r'KGAT_[0-9A-Za-z]+', t)
+if m: open(os.path.expanduser('~/.kaggle/access_token'), 'w').write(m[0]); print('key: token, length', len(m[0]))
+elif t.startswith('{'): json.dump(json.loads(t), open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w')); print('key: json')
+else: print('key: unknown form, length', len(t), 'hex' if re.fullmatch('[0-9a-f]+', t) else 'not hex')
+P
+unset KAGGLE_API_TOKEN; chmod 600 ~/.kaggle/*
+python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').write(k.config_values['username'])"; U=$(cat /tmp/u); echo "::add-mask::$U"
 git clone -q --depth 1 -b bied "https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git" ~/boxes
 cp ~/boxes/*.py ~/boxes/pair.pt robot/robot/bieding.py robot/robot/biednet_ben.npz bieden/; cd bieden; S=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
 get() { python3 -c "import json; j=json.load(open('kaggle.json')); print($1)"; }
