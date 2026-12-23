@@ -8,19 +8,21 @@
 De robot krijgt wat de expert zag: eigen hand, dummy, bieding en de kaarten tot dan toe. De spelers aan tafel reageren niet op de robot, dus
 speelt hij niet verder: beide kaarten worden gewogen op het echte spel (double dummy, in IMP's). Dat is per kaart niet eerlijk en gemiddeld wel;
 het ziet geen misleiding en geen waarde van seinen. Alleen kaarten tot een claim en alleen posities waar het uitmaakt."""
-import csv, glob, gzip, json, os, re, sys, time, urllib.request
+import glob, json, os, re, sys, time, urllib.request
 import numpy as np
 from bench.speel import HIER, lees
 RDD = os.path.join(HIER, '..', 'rdd', 'bench')
-KEUS = {'BBO1-2026WBS-Katowice': 8, 'BBO1-2025EOC-Poznan-O': 7, 'VANDERBILT2025BBO1': 6, 'BBO1-2025WBTC-Herning': 8, 'BBO1-2026ENTC-Riga-O': 5, 'Polish Trials 2026': 4}   # de laatste segmenten: de sterkste ronden
-def haal(m):
-    S = {}; os.makedirs(m, exist_ok=True)
-    for r in csv.DictReader(gzip.open(f'{RDD}/vugraph_recent/tables.csv.gz', 'rt', encoding='utf-8')): S.setdefault(r['event'], set()).add(int(r['seg']))
-    for e, n in KEUS.items():
-        for i in sorted(S[e])[-n:]:
-            f = f'{m}/{i}.lin'
-            if os.path.exists(f): continue
-            b = urllib.request.urlopen(urllib.request.Request(f'https://www.bridgebase.com/tools/vugraph_linfetch.php?id={i}', headers={'User-Agent': 'bridge-research'}), timeout=60).read(); open(f, 'wb').write(b); time.sleep(1.5)
+VAN = 88063                                                          # segmenten vanaf 15 december 2026: na alle leergegevens (netten tot en met 14/15 december, biedtabellen tot 87955)
+def haal(m, tot=88157):
+    """alles van VAN tot en met tot; oudere segmenten zijn niet schoon: v10.3 zag WBF-uitslagen en de biedtabellen alle vugraph tot 87955"""
+    os.makedirs(m, exist_ok=True)
+    for i in range(VAN, int(tot) + 1):
+        f = f'{m}/{i}.lin'
+        if os.path.exists(f): continue
+        try: b = urllib.request.urlopen(urllib.request.Request(f'https://www.bridgebase.com/tools/vugraph_linfetch.php?id={i}', headers={'User-Agent': 'bridge-research'}), timeout=60).read()
+        except Exception as e: print(i, e); continue
+        if b.count(b'qx|') > 1: open(f, 'wb').write(b)
+        time.sleep(1.5)
 def maak(lin, m):
     sys.path.insert(0, RDD); import lin2tables as L; from robot.player import Board, SEATS, CARDS, CI, SU, O; T = []; weg = {}
     def mis(w): weg[w] = weg.get(w, 0) + 1
@@ -32,6 +34,7 @@ def maak(lin, m):
             elif k == 'pc' and cur is not None: cur.append(v.strip().upper().replace('10', 'T'))
         for r in L.read_lin(f, {}):
             pl = kaart.get((r['room'], r['board']), [])
+            if r['scoring'] != 'IMPs': mis('geen viertallen'); continue
             if not r['auction'] or not pl: mis('geen bieding of kaarten'); continue
             h = [[SU[j] + y for j, s in enumerate(x.split('.')) for y in s] for x in r['deal_pbn'][2:].split(' ')]
             try: B = Board(r['dealer'], r['vul'], r['auction'].split(), 'IMPs')
