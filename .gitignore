@@ -1,0 +1,15 @@
+__pycache__/
+*.pt
+*.npz
+*.npy
+*.jsonl
+*.pkl
+*.log
+ben_conf/
+werk/
+prive/
+# privé: horen in bridge-robot-data
+robot/robot/afspraken.py
+robotlab/robotlab/carding/
+robot/motor/rdd/data/
+robot/motor/weights/

@@ -1,0 +1,52 @@
+name: Wedstrijd
+run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['run/**']
+permissions: {contents: read}
+concurrency: {group: 'wedstrijd-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {delen: '${{ steps.p.outputs.delen }}', aantal: '${{ steps.p.outputs.aantal }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: python3 gh/draai.py plan
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+  speel:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: {deel: '${{ fromJSON(needs.plan.outputs.delen) }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - run: lscpu | grep 'Model name'; python3 gh/draai.py speel ${{ matrix.deel }} ${{ needs.plan.outputs.aantal }}
+      - name: Versleutel de gespeelde spellen
+        if: always()
+        env: {SLEUTEL: '${{ secrets.DATA_TOKEN }}'}
+        run: |
+          [ -f deel${{ matrix.deel }}.jsonl ] && openssl enc -aes-256-cbc -pbkdf2 -pass env:SLEUTEL -in deel${{ matrix.deel }}.jsonl -out deel${{ matrix.deel }}.enc
+          tail -n 5 werk/*.log | grep -v cudart || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'deel${{ matrix.deel }}', path: '*.enc', retention-days: 3}
+  tel:
+    needs: [plan, speel]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'deel*', merge-multiple: true}
+      - env: {SLEUTEL: '${{ secrets.DATA_TOKEN }}'}
+        run: |
+          for f in deel*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SLEUTEL -in $f -out ${f%.enc}.jsonl; done
+          python3 gh/draai.py tel

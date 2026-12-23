@@ -1,0 +1,52 @@
+"""Een wedstrijd op GitHub. De opdracht staat in opdracht.json; een push naar een tak run/... start hem.
+
+  plan                  verdeelt de spellen over hoogstens 20 machines
+  speel DEEL AANTAL     speelt het deel van deze machine
+  tel                   voegt alles samen, vergelijkt, en bewaart de spellen in bridge-robot-data
+
+opdracht.json: variant (naam uit bench/varianten.py), van, tot (spel tot, niet meegeteld), basis (bewaarde variant om na te spelen,
+of leeg voor hele spellen), map (map met bewaarde spellen in bridge-robot-data/spellen), als (naam waaronder dit resultaat bewaard wordt)."""
+import glob, json, math, os, subprocess, sys
+O = {'basis': '', 'map': 'gh', **json.load(open('opdracht.json'))}; O.setdefault('als', O['variant'])
+A, B = O['van'], O['tot']; W = os.path.abspath('werk'); BRON = os.path.join('prive', 'spellen', O['map']); PY = os.path.expanduser('~/venv/bin/python')
+def lees(patroon):
+    D = {}
+    for f in sorted(glob.glob(patroon)):
+        for l in open(f):
+            r = json.loads(l); D[r['i']] = r
+    return D
+def schrijf(D, f):
+    with open(f, 'w') as o: o.writelines(json.dumps(D[i]) + '\n' for i in sorted(D))
+def omgeving(): return {**os.environ, 'ROBOTLAB_HOME': os.path.abspath('robotlab'), 'ATEN_CPU_CAPABILITY': 'avx2', 'BEN_HOME': os.path.expanduser('~/ben')}   # avx2: elke machine rekent gelijk
+def indeling(): n = B - A; m = min(20, n); return m, min(4, math.ceil(n / m))
+def plan():
+    assert A < B and all(c not in O['als'] + O['map'] for c in '/\\'), 'opdracht klopt niet'
+    m, p = indeling(); print(f'{B - A} spellen, {m} machines, {p} tegelijk per machine')
+    with open(os.environ['GITHUB_OUTPUT'], 'a') as o: o.write(f'delen={json.dumps(list(range(m)))}\naantal={m}\n')
+def speel(d, m):
+    os.makedirs(W, exist_ok=True); schrijf(lees(f'{BRON}/bod.jsonl'), f'{W}/bod.w0.jsonl'); p = indeling()[1]; x = []
+    if O['basis']: schrijf(lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl'); x = ['oud']
+    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', O['variant'], str(A), str(B), W, str(m * p), *x], cwd='robot', check=True, env={**omgeving(), 'DEEL': f'{d}/{m}'})
+    D = lees(f"{W}/{glob.escape(O['variant'])}.w*.jsonl"); f = [r for r in D.values() if 'fout' in r]; print(len(D), 'spellen klaar,', len(f), 'fouten'); [print(r['i'], r['fout']) for r in f]
+    schrijf(D, f'deel{d}.jsonl')
+def tel():
+    N = lees('deel*.jsonl'); os.makedirs(W, exist_ok=True); schrijf(N, f'{W}/nieuw.w0.jsonl'); bod = lees(f'{BRON}/bod.jsonl'); schrijf(bod, f'{W}/bod.w0.jsonl')
+    speelbaar = [i for i in range(A, B) if i in bod and any(c not in ('PASS', 'X', 'XX') for c in bod[i].get('calls', []))]; goed = [r for r in N.values() if 'fout' not in r]
+    t = [f"**{O['als']}**, spellen {A} tot {B}: {len(goed)} van {len(speelbaar)} klaar, {len(N) - len(goed)} fouten"]
+    def verg(*a): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', 'tel', W, *a], cwd='robot', env=omgeving(), capture_output=True, text=True); return r.stdout if r.returncode == 0 else r.stdout + r.stderr[-1500:]
+    t += ['```', verg('nieuw')]
+    if O['basis']:
+        o = lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"); schrijf(o, f'{W}/oud.w0.jsonl'); t.append(verg('nieuw', 'oud'))
+        v = [(r['i'], k) for r in goed for k in ('RB', 'BR') if r.get(k + 'v') != 52]; t.append(f'andere kaarten dan {O["basis"]} aan {len(v)} van {2 * len(goed)} tafels: {v[:40]}')
+    t += ['```']; t = '\n'.join(t); print(t); open(os.environ.get('GITHUB_STEP_SUMMARY', os.devnull), 'a').write(t + '\n')
+    f = f"{BRON}/{O['als']}.jsonl"
+    if O['als'] != O['basis']: D = {**lees(glob.escape(f)), **{r['i']: r for r in goed}}; os.makedirs(BRON, exist_ok=True); schrijf(D, f)
+    n = os.environ.get('GITHUB_RUN_ID', '0'); os.makedirs('prive/uitslagen', exist_ok=True); open(f'prive/uitslagen/{n}.md', 'w').write(json.dumps(O) + '\n\n' + t + '\n')
+    g = lambda *a, **k: subprocess.run(['git', '-C', 'prive', '-c', 'user.name=bridge-robot', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', *a], **k)
+    g('add', 'spellen', 'uitslagen', check=True); g('commit', '-qm', f"{O['als']} {A}-{B} (run {n})")
+    for _ in range(5):
+        if g('push', '-q').returncode == 0: break
+        g('pull', '-q', '--rebase', check=True)
+    else: sys.exit('bewaren in bridge-robot-data lukte niet')
+    if len(goed) < .8 * len(speelbaar): sys.exit('te weinig spellen klaar')
+if __name__ == '__main__': {'plan': plan, 'speel': lambda: speel(int(sys.argv[2]), int(sys.argv[3])), 'tel': tel}[sys.argv[1]]()
