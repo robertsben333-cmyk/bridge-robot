@@ -32,7 +32,7 @@ class Shared: ben = None; pair = None
 def shared():
     if Shared.ben is None: Shared.ben = Net(); Shared.pair = Pair()
     return Shared
-OPT = dict(comp=1, extra=1, K=300, out=128, judge=1, mute=1, jmin=.05, jn=96, jp=.5, jse=.5)
+OPT = dict(comp=1, extra=1, K=300, out=128, judge=1, mute=1, jmin=.05, jsure=.9, jn=96, jp=.2, jse=.5)
 class Rules:             # filled in by the system file: ranges(pos, vul), Rules.rkc(suit), trump(calls)
     ranges = rkc = trump = None
 class Auction:
@@ -229,7 +229,7 @@ class Auction:
         if our and len(s.c) > 1 and s.log[-2]['src'] == 'C' and s.c[-1] == 'P' and s.c[-2] != 'P' and not (OPT['extra'] and s.extra(seat, hand, rng)): return 'P', dict(e, src='C', note='partner placed the contract')
         if nat and not asks:
             c, p = s.ben(seat, hand, {r[0] for r in R}); nt = ''
-            if OPT['judge'] and p[c] < .9: c, nt = s.judge(seat, hand, p, rng)
+            if OPT['judge'] and p[c] < OPT['jsure']: c, nt = s.judge(seat, hand, p, rng)
             return c, dict(e, src='B', fl='n', note=nt)
         c, src, o = s.captain(seat, hand, R, x, legal, rng); t = sorted(o.items(), key=lambda z: -z[1])[:4]
         return c, dict(e, src=src, T=s.T, rows=(s.R, x), fl='f' if src == 'A' else '', note=' '.join(f'{k}:{v:.1f}' for k, v in t) + f' n={s.found}')
