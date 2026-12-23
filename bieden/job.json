@@ -1,1 +1,1 @@
-{"from": 5000, "boards": 1000, "variants": ["", "extra=0"]}
+{"from": 10000, "boards": 4000, "variants": ["judge=0", "judge=1", "jp=0.2", "jp=1.0", "jmin=0.02"]}
