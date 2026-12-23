@@ -1,13 +1,13 @@
 """python match.py play A B out.pkl [options]   boards A..B, both tables;  match.py score out*.pkl;  match.py compare a*.pkl -- b*.pkl"""
 import sys, time, pickle, numpy as np, torch
-from engine import Auction, imp, shared, OPT
+from engine import Auction, Oracle, imp, shared, OPT
 def deal(k): r = np.random.default_rng([k, 77]); o = np.argsort(np.argsort(r.random(52))) // 13; return o.astype(np.uint8)
 def play(a, b, nodes):
     torch.set_num_threads(1); out = []
     for k in range(a, b):
         own = deal(k); h = [(own == i).astype(np.int8) for i in range(4)]; v = (k // 4 % 2, k // 8 % 2); T = []
         for side in (0, 1):
-            t = time.time(); A = Auction(k % 4, v, side, nodes).bid(h, np.random.default_rng([k, side])); T.append(dict(calls=A.c, src=''.join(l['src'] for l in A.log), notes=[l['note'] for l in A.log], con=A.contract(), key=A.key(side), t=time.time() - t))
+            t = time.time(); A = (Oracle if OPT.get('oracle') else Auction)(k % 4, v, side, nodes); A.true = h; Oracle.level = {1: 'pair', 2: 'all'}.get(OPT.get('oracle')); A.bid(h, np.random.default_rng([k, side])); T.append(dict(calls=A.c, src=''.join(l['src'] for l in A.log), notes=[l['note'] for l in A.log], con=A.contract(), key=A.key(side), t=time.time() - t))
         out.append(dict(k=k, own=own, dealer=k % 4, vul=v, T=T))
     return out
 def grade(B):

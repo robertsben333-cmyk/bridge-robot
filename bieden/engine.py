@@ -32,7 +32,7 @@ class Shared: ben = None; pair = None
 def shared():
     if Shared.ben is None: Shared.ben = Net(); Shared.pair = Pair()
     return Shared
-OPT = dict(comp=1, extra=1, K=300, out=128, judge=1, jmin=.05, jn=96, jp=.5, jse=.5)
+OPT = dict(comp=1, extra=1, K=300, out=128, judge=1, mute=1, jmin=.05, jn=96, jp=.2, jse=.5)
 class Rules:             # filled in by the system file: ranges(pos, vul), Rules.rkc(suit), trump(calls)
     ranges = rkc = trump = None
 class Auction:
@@ -153,6 +153,11 @@ class Auction:
             if c in used or (gf and not GAME[k]) or c == '4N': continue
             opts[c] = W[:, k].mean() - .02 * max(0, int(c[0]) - (int(b[0]) if b else 1))
         if th is not None and 'X' in legal and int(b[0]) >= 3 and 'X' not in used: opts['X'] = imp(np.round(th[1] - W0[:, base])).mean() - .3
+        if OPT['mute'] and th is not None and len(opts) > 1:      # they are bidding too: what will they do after each contract we could name?
+            top = sorted(opts, key=opts.get, reverse=True)[:5]; j = np.arange(0, n, max(1, n // OPT['jn']))
+            for z in ('P', 'X'):
+                if z in opts and z not in top: top.append(z)
+            V = s.rollout({d: D[d][j] for d in range(4)}, seat, top, True); u = imp(np.round(V - W0[j][:, [base]])).mean(0); opts = {c: float(u[i]) for i, c in enumerate(top)}
         Pf = F(D[(seat + 2) % 4])
         for c, e, fl, _ in R:
             if '?' in fl and c in legal and box(f1, e, x)[0]: opts[c] = s.ask(s.key(side) + '-' + c, W, Pf, f1, x, rank(c), gf or 'g' in fl, GAME, 2) + .01
@@ -182,8 +187,8 @@ class Auction:
         H = np.zeros((6000, 52), np.int8); q = np.argpartition(rng.random((6000, 52)), 12, 1)[:, :13]; np.put_along_axis(H, q, 1, 1); H = H[s.fits(seat, H)]
         return len(H) > 15 and F(hand[None]).u[0] >= np.quantile(F(H).u, .85) and F(hand[None]).p[0] >= 13
     # ---- judgement: bid every layout out with the net for all four players
-    def rollout(s, D, seat, cands):
-        """expected score for the side of seat, (n, len(cands))"""
+    def rollout(s, D, seat, cands, mute=False):
+        """expected score for the side of seat, (n, len(cands)). mute: our side only passes from here (the net cannot read our artificial calls)"""
         n = len(D[seat]); m = len(cands); base = [0] * s.d + [bid_id(c) for c in s.c]; H = {d: np.tile(D[d], (m, 1)) for d in range(4)}
         A = np.zeros((n * m, len(base) + 30), np.int64); A[:, :len(base)] = base; A[:, len(base)] = np.repeat([bid_id(c) for c in cands], n)
         top = np.full(n * m, -1); who = np.zeros(n * m, int); dbl = np.zeros(n * m, int); ps = np.zeros(n * m, int); first = -np.ones((n * m, 2, 5), int); live = np.ones(n * m, bool); any_ = np.zeros(n * m, bool)
@@ -193,7 +198,9 @@ class Auction:
         for t in range(s.d, len(base)): put(np.arange(n * m), A[:, t], t % 4)
         t = len(base); put(np.arange(n * m), A[:, t], seat); t += 1
         while live.any() and t < A.shape[1]:
-            w = t % 4; r = np.flatnonzero(live); P = s.B.ben.last(A[r, :t], s.d, s.vul, w, H[w][r]); k = np.arange(40)
+            w = t % 4; r = np.flatnonzero(live)
+            if mute and w % 2 == seat % 2: A[r, t] = 2; put(r, np.full(len(r), 2), w); t += 1; continue
+            P = s.B.ben.last(A[r, :t], s.d, s.vul, w, H[w][r]); k = np.arange(40)
             ok = (k[None] >= 5) & (k[None] - 5 > top[r][:, None]); ok[:, 2] = True; opp = (who[r] - w) % 2 == 1; ok[:, 3] = any_[r] & opp & (dbl[r] == 0); ok[:, 4] = any_[r] & ~opp & (dbl[r] == 1)
             c = np.where(ok, P, -1).argmax(1); A[r, t] = c; put(r, c, w); t += 1
         s.len = t; V = np.zeros(n * m, np.float32); Q = {}
@@ -233,3 +240,15 @@ class Auction:
         i, b = s.last()
         if not b: return None
         side = s.who(i) % 2; return b, s.dbl(), s.declarer(side, b[1], s.who(i))
+class Oracle(Auction):
+    """ceiling measurements: ours see partner's cards ('pair') or all cards ('all') and take the call with the best outcome"""
+    level = 'pair'
+    def decide(s, hand, rng):
+        seat = s.turn()
+        if seat % 2 != s.ours: c, _ = s.ben(seat, hand); return c, dict(rows=([], None), legal=None, fl='', note='', src='O')
+        pa = (seat + 2) % 4; n = 1 if s.level == 'all' else 64
+        if s.level == 'all': D = {d: s.true[d][None] for d in range(4)}
+        else:
+            L, Rr = (seat + 1) % 4, (seat + 3) % 4; free = 1 - hand - s.true[pa]; K = 400; r = np.where(free > 0, rng.random((K, 52)), 9); o = np.argsort(r, 1)[:, :26]
+            A = np.zeros((K, 52), np.int8); np.put_along_axis(A, o[:, :13], 1, 1); B = free - A; w = s.weights(L, A, 0) + s.weights(Rr, B, 0); w = np.exp(w - w.max()); j = rng.choice(K, n, p=w / w.sum()); D = {seat: np.repeat(hand[None], n, 0), pa: np.repeat(s.true[pa][None], n, 0), L: A[j], Rr: B[j].astype(np.int8)}
+        c = ['P'] + [k for k in s.legal() if k != 'P' and k != 'XX']; V = s.rollout(D, seat, c, True); u = V.mean(0); k = int(np.argmax(u - .5 * np.arange(len(c)) / 40)); return c[k], dict(rows=([], None), legal=None, fl='', note='', src='C')

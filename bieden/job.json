@@ -1,1 +1,1 @@
-{"from": 10000, "boards": 4000, "variants": ["judge=0", "judge=1", "jp=0.2", "jp=1.0", "jmin=0.02"]}
+{"from": 10000, "boards": 4000, "variants": ["mute=0", "mute=1", "jp=0.05", "jse=0.0", "jn=256"]}
