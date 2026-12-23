@@ -14,7 +14,7 @@ python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').wr
 git clone -q --depth 1 -b bied "https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git" ~/boxes
 cp ~/boxes/*.py ~/boxes/pair.pt robot/robot/bieding.py robot/robot/biednet_ben.npz bieden/; cd bieden; S=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
 get() { python3 -c "import json; j=json.load(open('kaggle.json')); print($1)"; }
-D=~/ds; mkdir -p $D ~/kn ~/uit; cp {rl,engine,hand,pairnet,match,bieding,system,compete}.py pair.pt biednet_ben.npz kaggle.json $D/; echo $S > $D/stamp.txt; I=$(get "j.get('init','')"); [ -z "$I" ] || cp ~/boxes/$I $D/init.pt
+D=~/ds; mkdir -p $D ~/kn ~/uit; cp {rl,engine,hand,pairnet,match,bieding,system,compete,defend}.py pair.pt biednet_ben.npz kaggle.json $D/; echo $S > $D/stamp.txt; I=$(get "j.get('init','')"); [ -z "$I" ] || cp ~/boxes/$I $D/init.pt
 echo "{\"title\": \"bridge-bidding-private\", \"id\": \"$U/bridge-bidding-private\", \"licenses\": [{\"name\": \"other\"}]}" > $D/dataset-metadata.json
 if kaggle datasets status $U/bridge-bidding-private >/dev/null 2>&1; then kaggle datasets version -p $D -m "$S" -q >/dev/null; else kaggle datasets create -p $D -q >/dev/null; fi
 sed "s/STAMP/$S/" kaggle_kernel.py > ~/kn/run.py; K=$U/bridge-bidding-learn

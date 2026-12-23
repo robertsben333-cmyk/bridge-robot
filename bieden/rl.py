@@ -6,7 +6,7 @@ from bieding import Biednet
 from engine import SI, TAB, BIDS, IMPS, imp, rank, Rules, OPT
 from hand import F, box
 from pairnet import Pair, HERE
-O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, init='', opp='')
+O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, init='', opp='')
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); torch.set_default_device(DEV)          # everything below lives there; the boxes stay on the CPU
 ID = lambda c: 2 if c == 'P' else 3 if c == 'X' else 4 if c == 'XX' else 5 + rank(c)
 CALL = ['', '', 'P', 'X', 'XX'] + BIDS; TABt = torch.from_numpy(np.stack([np.stack([TAB[v, x] for x in (0, 1)]) for v in (0, 1)]).astype(np.float32)).to(DEV); SIt = torch.from_numpy(np.asarray(SI)).to(DEV); IMt = torch.from_numpy(np.asarray(IMPS, np.float32)).to(DEV)
@@ -33,11 +33,13 @@ class Table:
     """n auctions at once, hands (n,4,52) in order from the dealer, vul (n,2) for dealer's side and the other"""
     def __init__(s, H, vul):
         n = len(H); s.H, s.vul, s.n = H, vul, n; s.A = torch.zeros(n, 64, dtype=torch.long); s.top = torch.full((n,), -1); s.who = torch.zeros(n, dtype=torch.long); s.dbl = torch.zeros(n, dtype=torch.long); s.ps = torch.zeros(n, dtype=torch.long); s.first = torch.full((n, 2, 5), -1); s.live = torch.ones(n, dtype=torch.bool); s.t = 0
-        s.X = [base(H[:, p], vul[:, p % 2], vul[:, 1 - p % 2]) for p in range(4)]; s.st = [zero(n) for _ in range(4)]; s.K = torch.arange(35)
+        s.X = [base(H[:, p], vul[:, p % 2], vul[:, 1 - p % 2]) for p in range(4)]; s.st = [zero(n) for _ in range(8 if O['hon'] else 4)]; s.K = torch.arange(35); s.opener = torch.full((n,), -1)      # st 4..7: BEN's own reading, for hon
     def legal(s, r):
         p = s.t % 4; L = torch.zeros(len(r), 40, dtype=torch.bool); L[:, 5:] = s.K[None] > s.top[r][:, None]; L[:, 2] = True; b = s.top[r] >= 0; o = (s.who[r] - p) % 2 == 1; L[:, 3] = b & o & (s.dbl[r] == 0); L[:, 4] = b & ~o & (s.dbl[r] == 1); return L
     def put(s, r, c):
-        w = s.t % 4; s.A[r, s.t] = c; b = c >= 5; q = r[b]; s.top[q] = c[b] - 5; s.who[q] = w; s.dbl[q] = 0; k = s.top[q] % 5; f = s.first[q, w % 2, k] < 0; s.first[q[f], w % 2, k[f]] = w; s.dbl[r[c == 3]] = 1; s.dbl[r[c == 4]] = 2; s.ps[r] = torch.where(c == 2, s.ps[r] + 1, 0); s.live[r] = s.ps[r] < torch.where(s.top[r] >= 0, 3, 4)
+        w = s.t % 4; s.A[r, s.t] = c; b = c >= 5; q = r[b]; s.top[q] = c[b] - 5; s.who[q] = w; s.dbl[q] = 0; k = s.top[q] % 5; f = s.first[q, w % 2, k] < 0; s.first[q[f], w % 2, k[f]] = w; s.dbl[r[c == 3]] = 1; s.dbl[r[c == 4]] = 2; s.ps[r] = torch.where(c == 2, s.ps[r] + 1, 0); s.live[r] = s.ps[r] < torch.where(s.top[r] >= 0, 3, 4); z = (s.opener[r] < 0) & (c != 2); s.opener[r[z]] = w
+    def honest(s, r, x, L):
+        p = s.t % 4; l0, new, _ = plain()(x, pick(s.st[4 + p], r)); put(s.st[4 + p], r, new); q = torch.softmax(l0.masked_fill(~L, -1e9), 1); th = (s.opener[r] >= 0) & ((s.opener[r] - p) % 2 == 1); return L & (~th[:, None] | (q >= O['hon']) | (q >= q.max(1, keepdim=True).values))
     def score(s, P):
         """expected score for the dealer's side. P (n,4 declarers,5 strains,14)"""
         a = torch.arange(s.n); tp = s.top.clamp(min=0); d = s.first[a, s.who % 2, tp % 5].clamp(min=0); T = P[a, d, SIt[tp]]; v = (T * TABt[s.vul[a, d % 2].long(), s.dbl.clamp(max=1), tp]).sum(1); v = torch.where(s.dbl == 2, v * 1.6, v); return torch.where(s.top < 0, 0., torch.where(d % 2 == 0, v, -v))
@@ -49,10 +51,11 @@ class Book:
     def __init__(s):
         import system; s.N = system.NODE
         if O['comp']: import compete; compete.on()
+        if O['dfn']: import defend; defend.on()
     def start(s, T): s.F = [F(T.H[:, p].cpu().numpy()) for p in range(4)]; s.fl = [{} for _ in range(T.n)]; s.vul = T.vul.cpu().numpy().astype(int)
     def one(s, T, r):
         """rows r (all at the same turn): forced call id or 0, and a mask of the calls the net may choose from"""
-        p = T.t % 4; A = T.A[r, :T.t].cpu().numpy(); n = len(r); out = np.zeros(n, int); ok = np.ones((n, 40), bool); G = {}; R = r.cpu().numpy(); LG = T.legal(r).cpu().numpy()
+        p = T.t % 4; A = T.A[r, :T.t].cpu().numpy(); n = len(r); out = np.zeros(n, int); ok = np.ones((n, 40), bool); s.art = np.zeros((n, 40), bool); G = {}; R = r.cpu().numpy(); LG = T.legal(r).cpu().numpy()
         for i in range(n):
             nz = np.flatnonzero(A[i] != 2); f = int(nz[0]) if len(nz) else T.t; G.setdefault((f, tuple(A[i, f:]), s.vul[R[i], p % 2], s.vul[R[i], 1 - p % 2]), []).append(i)
         for (f, a, vu, vt), ix in G.items():
@@ -71,7 +74,10 @@ class Book:
                 c = ID(c); m = todo & L[:, c]
                 if not m.any(): continue
                 m &= box(ff, e, x)
-                if '?' in fl: ask[:, c] |= m; continue
+                if '?' in fl:
+                    ask[:, c] |= m
+                    if 'a' in fl: s.art[ix, c] |= m
+                    continue
                 out[ix[m]] = c; todo &= ~m
                 for i in ix[m]: s.fl[R[i]][T.t] = fl
             for c in ban: ok[ix, c] = ask[:, c]
@@ -85,7 +91,6 @@ def run(H, vul, ours, net, ben, book, rng, greedy=False, mix=0., rec=None, rec2=
     consider with that hand (at least this chance), so that the net cannot win by calls that mislead"""
     T = Table(H, vul); n = T.n; soft = torch.rand(n, generator=rng) < mix
     if book: book.start(T)
-    hs = [zero(n) for _ in range(4)] if O['hon'] else None; opener = torch.full((n,), -1)
     while T.live.any() and T.t < 60:
         p = T.t % 4; a = T.live.nonzero()[:, 0]; me = ours[a] == p % 2; act = []
         for mine, r in ((True, a[me]), (False, a[~me])):
@@ -98,20 +103,19 @@ def run(H, vul, ours, net, ben, book, rng, greedy=False, mix=0., rec=None, rec2=
                 if z.any(): c[z] = torch.multinomial(torch.softmax(q[z] * 1.5, 1), 1, generator=rng)[:, 0]
             else:
                 fc = None
-                if book: fc, ok = book.one(T, r); fc = torch.from_numpy(fc).to(DEV); L2 = L & torch.from_numpy(ok).to(DEV); L = torch.where(L2.any(1, keepdim=True), L2, L)
-                if hs:
-                    l0, new, _ = plain()(x, pick(hs[p], r)); put(hs[p], r, new); q = torch.softmax(l0.masked_fill(~L, -1e9), 1); th = (opener[r] >= 0) & ((opener[r] - p) % 2 == 1); L = L & (~th[:, None] | (q >= O['hon']) | (q >= q.max(1, keepdim=True).values))
+                if book: fc, ok = book.one(T, r); fc = torch.from_numpy(fc).to(DEV); L2 = L & torch.from_numpy(ok).to(DEV); L = torch.where(L2.any(1, keepdim=True), L2, L); art = torch.from_numpy(book.art).to(DEV)
+                if O['hon']: L = T.honest(r, x, L) | (L & art if book else torch.zeros_like(L))
                 lp = torch.log_softmax(lo.masked_fill(~L, -1e9), 1); c = lp.argmax(1) if greedy else torch.multinomial(lp.exp(), 1, generator=rng)[:, 0]; free = torch.ones(len(r), dtype=torch.bool)
                 if fc is not None: free = fc == 0; c = torch.where(free, c, fc)
                 if rec is not None: rec.append((T.t, r, x, L, c, lp.gather(1, c[:, None])[:, 0], free))
             act.append((r, c))
-        for r, c in act: T.put(r, c); z = (opener[r] < 0) & (c != 2); opener[r[z]] = p
+        for r, c in act: T.put(r, c)
         T.t += 1
     return T
 def take(T, book, j):
     """a new table made of rows j of T"""
     U = Table(T.H[j], T.vul[j]); U.t = T.t
-    for a in ('A', 'top', 'who', 'dbl', 'ps', 'first', 'live'): setattr(U, a, getattr(T, a)[j].clone())
+    for a in ('A', 'top', 'who', 'dbl', 'ps', 'first', 'live', 'opener'): setattr(U, a, getattr(T, a)[j].clone())
     U.st = [[(h[j].clone(), c[j].clone()) for h, c in s] for s in T.st]
     if book: FL = [dict(book.fl[i]) for i in j.tolist()]; book.start(U); book.fl = FL
     return U
@@ -176,7 +180,7 @@ def train(sec, out):
 @torch.inference_mode()
 def play(path, a, b):
     """same output as match.play, for grading and comparing"""
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
     for side in (0, 1): TT.append(run(H, v, torch.from_numpy((side - k) % 2).to(DEV), net, ben, book, g, True))
     el = (time.time() - t0) / n / 2; out = []
     for j, i in enumerate(k):
