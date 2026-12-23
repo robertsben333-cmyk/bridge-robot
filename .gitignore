@@ -13,3 +13,6 @@ robot/robot/afspraken.py
 robotlab/robotlab/carding/
 robot/motor/rdd/data/
 robot/motor/weights/
+bieden/system*.py
+bieden/compete.py
+bieden/uit/
