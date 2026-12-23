@@ -1,1 +1,1 @@
-{"from": 10000, "boards": 4000, "variants": ["mute=0", "mute=1", "jp=0.05", "jse=0.0", "jn=256"]}
+{"kind": "effort", "from": 30000, "boards": 2400, "variants": [""]}

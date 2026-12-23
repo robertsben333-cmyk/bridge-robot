@@ -6,6 +6,7 @@ including the value of asking. The boxes themselves (`system.py`, `compete.py`) 
 
 - `hand.py` the box language, `engine.py` the bidder, `pairnet.py` tricks from declarer's and dummy's cards, `ddgen.py` its training data
 - `judge` in `engine.py`: in contested auctions the likely calls are each bid out to the end over sampled layouts, four nets at the table, and compared on expected score. That counts disruption as well as our own contract
+- `effort.py` measures what extra simulation gains at each call and fits a gradient model that decides where to spend it
 - `match.py` two-table match against BEN's net, scored single dummy; `run.sh NAME FROM N OPTIONS` runs it on four processes
 
 To run on GitHub: branch `bied/<something>`, set `bieden/job.json` and push. `variants` are option strings; more than one are compared with the first.
