@@ -13,4 +13,4 @@ jobs:
           python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').write(k.config_values['username'])"; U=$(cat /tmp/u); echo "::add-mask::$U"
           kaggle datasets status $U/bridge-bidding-private 2>&1 | sed "s/$U/user/g"; kaggle kernels status $U/bridge-bidding-learn 2>&1 | sed "s/$U/user/g"
           kaggle kernels output $U/bridge-bidding-learn -p ~/uit 2>&1 | sed "s/$U/user/g" | tail -5; ls -la ~/uit; tail -c 3000 ~/uit/*.log ~/uit/*.txt | sed "s/$U/user/g" || true
-          timeout 20 kaggle kernels logs $U/bridge-bidding-learn 2>&1 | tail -c 3000 | sed "s/$U/user/g" || true
+          timeout 45 kaggle kernels logs $U/bridge-bidding-learn -f 2>&1 | tail -c 3000 | sed "s/$U/user/g" || true
