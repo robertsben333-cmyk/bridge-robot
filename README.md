@@ -18,6 +18,13 @@ A bridge robot that plays (and later bids), tested against [BEN](https://github.
 `variant`: a name from `robot/bench/varianten.py`. `van`, `tot`: boards, `tot` not included. `basis`: stored variant to replay, which only
 plays on from the first different card; empty for full games. `map`: folder of stored games. `als`: name to store the result under, `naar`: folder to store it in (default `map`).
 
+Training labels for the gate model (`robot/robot/poort.py`) run the same way, with `"soort": "poort"`: the machines run `bench.poort maak`
+and the result is stored as `poort.w0.jsonl` in `map`, ready for `bench.poort leer`.
+
+```json
+{"soort": "poort", "van": 3200, "tot": 4200, "map": "gh"}
+```
+
 ## Licence
 
 GPL-3.0, because the robot works with BEN (GPL-3.0). BEN and the double dummy solver of Xue Hong (MIT/Apache-2.0) are fetched from their own

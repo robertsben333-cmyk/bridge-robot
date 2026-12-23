@@ -97,13 +97,13 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
         s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk, breed) if kijk else None, gk, marge
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
-        s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap = gelijk, bon_sa, kap; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
+        s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket = gelijk, bon_sa, kap, kapv, poort, etiket; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
         s.dt = torch.bfloat16 if torch.backends.cpu.get_cpu_capability() == 'AVX512' else torch.float32
         s.m0 = api.engine().model('no_auction')
         for net in (s.net.net, s.m0.net): half(net, s.dt)
@@ -248,7 +248,7 @@ class Player:
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv)
             elif len(lay) > s.nk: j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
-        if s.kap and s.vk and not s.vu and len(lay) > s.kap and 4 <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
+        if s.kap and s.vk and not s.vu and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
         won = sum(x in side for x in winners); k = len(winners); rem = 13 - k; rel = {x: B.rel(x) for x in SEATS}; sign = 1 if mover in side else -1
@@ -271,14 +271,24 @@ class Player:
     def kaart_kap(s, B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0):
         """als het vervolg van card, met Vkaart op alleen de kap zwaarste verdelingen (kap > 0): double dummy oordeelt over alle verdelingen,
         en Vkaart telt mee als verschil met double dummy op dezelfde kap verdelingen. Zo valt het toeval van die paar verdelingen grotendeels weg."""
-        R = s.R; seats, winners, _ = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; side = {B.dec, du}; sign = 1 if mover in side else -1; p = len(played); won = sum(x in side for x in winners); rem = 13 - len(winners); rel = {x: B.rel(x) for x in SEATS}; reps = [g[0] for g in gr]; m = s.kap
+        R = s.R; seats, winners, _ = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; side = {B.dec, du}; sign = 1 if mover in side else -1; p = len(played); won = sum(x in side for x in winners); rem = 13 - len(winners); rel = {x: B.rel(x) for x in SEATS}; reps = [g[0] for g in gr]; m = min(s.kap, len(lay))
         now = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); DD = np.array([[won + (r[c] if mover in side else rem - r[c]) for r in now] for c in reps], float)
+        E = np.eye(14)[np.clip(DD, 0, 13).astype(int)]; oordeel = lambda X, v: s.utility(B, X, v) + s.slag * ((X @ np.arange(14.)) @ v); UD = oordeel(E, w); x = None
+        if s.poort or s.etiket:                                        # poort.py: is Vkaart het rekenen waard?
+            from .poort import kenmerken
+            with torch.inference_mode(): lp = Fn.log_softmax(s.hn.pol(h)[0, [CI[c] for g in gr for c in g]].float(), 0).numpy()
+            q = np.split(np.exp(lp), np.cumsum([len(g) for g in gr])[:-1]); hum = [float(y.sum()) for y in q]; x = kenmerken(B, p, sign, gr, DD, w, UD, hum, s.__dict__.get('info_ess', 0.))
+            if s.pt and s.pt.winst(x) < s.poort:
+                info.update(n=len(lay), kap=0, DD=DD.astype(np.int8), reps=reps, dd_make=[round(float(w @ (d >= B.need)), 3) for d in DD]); info['p_make'] = info['dd_make']
+                s.sl = {r: float(w @ DD[i]) for i, r in enumerate(reps)}; c, info = s.choose(B, sign, gr, UD, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
         j = np.argsort(-w, kind='stable')[:m]; wj = w[j] / w[j].sum(); sub = [lay[i] for i in j]; Dj = DD[:, j]; S, C, *_, own, _ = s.features(B, sub, hands)
-        got = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played + [c]) for c in reps for d in sub]); XS, XC = [], []
+        got = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played + [c]) for c in reps for d in sub]) if p >= 4 else None; XS, XC = [], []
         for i, c in enumerate(reps): h2 = played + [c]; _, w2, mv2 = R.history_seats(h2, R.LHO[B.dec], B.trump); xs, xc = R.state_inputs(S, C, own, h2, Dj[i], B.need, sum(x in side for x in w2), rel[mv2]); XS.append(xs); XC.append(xc)
-        with torch.inference_mode(): res, _ = vk4.call(s.net, torch.cat(XS), torch.cat(XC), vk4.cost_rows(got, R.CI))
-        P = Fn.softmax(res.float(), -1).numpy(); T = np.stack([api._tdists(P[i * m:(i + 1) * m], Dj[i].astype(int)) for i in range(len(reps))]); E = np.eye(14)[np.clip(DD, 0, 13).astype(int)]; Ej = np.eye(14)[np.clip(Dj, 0, 13).astype(int)]
-        oordeel = lambda X, v: s.utility(B, X, v) + s.slag * ((X @ np.arange(14.)) @ v); U = oordeel(E, w) + (oordeel(T, wj) - oordeel(Ej, wj)) / (1 + s.dd)
+        with torch.inference_mode(): res, _ = vk4.call(s.net, torch.cat(XS), torch.cat(XC), vk4.cost_rows(got, R.CI) if got else None)
+        P = Fn.softmax(res.float(), -1).numpy(); T = np.stack([api._tdists(P[i * m:(i + 1) * m], Dj[i].astype(int)) for i in range(len(reps))]); Ej = np.eye(14)[np.clip(Dj, 0, 13).astype(int)]
+        U = UD + (oordeel(T, wj) - oordeel(Ej, wj)) / (1 + s.dd)
+        if s.etiket:                                                   # wat had Vkaart uitgemaakt? (IMP's volgens het volle oordeel)
+            z = s.lam * np.maximum(np.log(np.maximum(hum, 1e-12)), -6.); a, b = int(np.argmax(sign * UD + z)), int(np.argmax(sign * U + z)); info['etiket'] = (x.tolist(), float((sign * U + z)[b] - (sign * U + z)[a]), int(a != b))
         info.update(n=len(lay), kap=m, DD=DD.astype(np.int8), p_make=[round(float(wj @ t[:, B.need:].sum(1)), 3) for t in T], reps=reps, dd_make=[round(float(w @ (d >= B.need)), 3) for d in DD])
         s.sl = {r: float(w @ DD[i] + wj @ (P[i * m:(i + 1) * m] @ np.arange(-3, 4)) * .5) for i, r in enumerate(reps)}; c, info = s.choose(B, sign, gr, U, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
     def terug(s, B, got, N, reps, played, mover, rem):

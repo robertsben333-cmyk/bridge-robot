@@ -9,7 +9,7 @@ def zelfde(P, n=2):
     G = bieding('bench/uit'); D = lees('bench/uit', 'nu,vk=0'); gelijk = tot = 0; tijd = [0., 0.]; maxd = 0.
     for i in list(sorted(D))[:n]:
         B = Board(SEATS[i % 4], G[i]['vul'], G[i]['calls'], 'IMPs', 'ben'); H = {SEATS[x]: [CARDS[c] for c in h] for x, h in enumerate(deal(i))}; pl = [D[i]['RB'][1][j:j + 2] for j in range(0, 104, 2)]; du = P.R.PARTNER[B.dec]; se = P.R.history_seats(pl, P.R.LHO[B.dec], B.trump)[0]
-        for p in range(6, 30, 4):
+        for p in (1, 2, 6, 10, 14, 18, 22, 26):
             v = B.dec if se[p] in (B.dec, du) else se[p]; hands = {v: H[v], du: H[du]}; P.kap = 0; P.pool = {}; lay, w, h = P.deals(B, hands, pl[:p], v, P.nv); oud = P.deals; P.deals = lambda *a, **k: (lay, w, h)
             try:
                 r = []
@@ -19,4 +19,4 @@ def zelfde(P, n=2):
                 a, b = ({o['card']: o['total'] for o in x[1]['options']} for x in r); tot += 1; gelijk += r[0][0] == r[1][0]; maxd = max(maxd, max(abs(a[c] - b[c]) for c in a))
             finally: del P.deals; P.kap = 0
     print(f'{tot} beslissingen, zelfde kaart {gelijk}, grootste verschil in oordeel {maxd:.3f}'); assert tot >= 4 and maxd < .1
-if __name__ == '__main__': P = varianten.speler('nu'); varianten.warm(P); zelfde(P); print('KAP OK')
+if __name__ == '__main__': P = varianten.speler("nu,kapv=1"); varianten.warm(P); zelfde(P); print('KAP OK')
