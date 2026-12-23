@@ -16,3 +16,7 @@ robot/motor/weights/
 bieden/system*.py
 bieden/compete.py
 bieden/uit/
+bieden/logic.py
+bieden/rules.py
+bieden/more.py
+bieden/defend.py

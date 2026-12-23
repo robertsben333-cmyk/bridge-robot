@@ -6,7 +6,7 @@ from bieding import Biednet
 from engine import SI, TAB, BIDS, IMPS, imp, rank, Rules, OPT
 from hand import F, box
 from pairnet import Pair, HERE
-O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, br=0., pg=1., brk=4, init='', opp='')
+O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, br=0., pg=1., brk=4, full=1, init='', opp='')
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); torch.set_default_device(DEV)          # everything below lives there; the boxes stay on the CPU
 ID = lambda c: 2 if c == 'P' else 3 if c == 'X' else 4 if c == 'XX' else 5 + rank(c)
 CALL = ['', '', 'P', 'X', 'XX'] + BIDS; TABt = torch.from_numpy(np.stack([np.stack([TAB[v, x] for x in (0, 1)]) for v in (0, 1)]).astype(np.float32)).to(DEV); SIt = torch.from_numpy(np.asarray(SI)).to(DEV); IMt = torch.from_numpy(np.asarray(IMPS, np.float32)).to(DEV)
@@ -49,40 +49,44 @@ class Table:
 def tricks(pair, H): pair.m.to(DEV); return torch.stack([pair.m(H[:, d].float(), H[:, (d + 2) % 4].float()).softmax(-1) for d in range(4)], 1)
 def impt(x): return torch.sign(x) * torch.searchsorted(IMt, x.abs(), right=True).float()
 class Book:
-    """the boxes, for many auctions at once"""
+    """the meanings of all calls (logic.py), for many auctions at once"""
     def __init__(s):
         import system; s.N = system.NODE
         if O['comp']: import compete; compete.on()
         if O['dfn']: import defend; defend.on()
-    def start(s, T): s.F = [F(T.H[:, p].cpu().numpy()) for p in range(4)]; s.fl = [{} for _ in range(T.n)]; s.vul = T.vul.cpu().numpy().astype(int)
+        if O['full']: import more; more.on()
+        import logic; from lang import phi, NAMES; s.L, s.phi = logic, phi; logic.ROOT.clear(); logic.State.cc.clear(); s.S = {}; s.w = np.array([1. if k in ('p', 'f', 't', 'u') or k[0] in 'pf' and len(k) == 2 else 4. if k == 'k' else 3. for k in NAMES])
+    def start(s, T): s.X = [s.phi(T.H[:, p].cpu().numpy()).astype(np.int8) for p in range(4)]; s.vul = T.vul.cpu().numpy().astype(int); s.st = None
+    def state(s, k):
+        z = s.S.get(k)
+        if z is None:
+            side, f, vu, vt, a = k
+            if len(s.S) > 100000: s.S.clear(); s.L.State.cc.clear(); s.L.ROOT.clear(); s.L.State.bank = s.L.Bank()
+            z = s.S[k] = s.L.state([CALL[c] for c in a], f, vu, vt, side)
+        return z
     def one(s, T, r):
         """rows r (all at the same turn): forced call id or 0, and a mask of the calls the net may choose from"""
-        p = T.t % 4; A = T.A[r, :T.t].cpu().numpy(); n = len(r); out = np.zeros(n, int); ok = np.ones((n, 40), bool); s.art = np.zeros((n, 40), bool); G = {}; R = r.cpu().numpy(); LG = T.legal(r).cpu().numpy()
+        p = T.t % 4; A = T.A[r, :T.t].cpu().numpy(); n = len(r); R = r.cpu().numpy(); G = {}; vu = s.vul[R, p % 2]; vt = s.vul[R, 1 - p % 2]; nz = A != 2; f = np.where(nz.any(1), nz.argmax(1), T.t) if T.t else np.zeros(n, int); K = np.zeros(n, int); P = []
         for i in range(n):
-            nz = np.flatnonzero(A[i] != 2); f = int(nz[0]) if len(nz) else T.t; G.setdefault((f, tuple(A[i, f:]), s.vul[R[i], p % 2], s.vul[R[i], 1 - p % 2]), []).append(i)
-        for (f, a, vu, vt), ix in G.items():
-            key = '-'.join(CALL[c] if (f + j - p) % 2 == 0 else f'({CALL[c]})' for j, c in enumerate(a) if c != 2 or (f + j - p) % 2 == 0) or 'open'
-            x = Rules.ranges(f + 1, bool(vu)); x.update(pos=f + 1, vu=bool(vu), vt=bool(vt), ph=p < f and (p - f) % 4 != 0 and T.t >= 4 or (p < f and (T.t % 4) != f % 4)); ix = np.array(ix); rows = (s.N.get('P:' + key, []) if x['ph'] else []) + s.N.get(key, [])
-            if len(a) > 1 and a[-1] == 2 and CALL[a[-2]] == '4N':
-                t = Rules.trump([CALL[c] for j, c in enumerate(a) if (f + j - p) % 2 == 0 and c != 2])
-                if t: rows = [z for z in Rules.rkc(t)]
-            fc = [s.fl[R[i]].get(T.t - 2, '') for i in ix]
-            if O['force'] and len(a) > 1 and a[-1] == 2:
-                for i, q in zip(ix, fc):
-                    if 'f' in q: ok[i, 2] = False
-            if not rows: continue
-            ff = s.F[p].pick(R[ix]); todo = np.ones(len(ix), bool); L = LG[ix]; ban = {ID(z[0]) for z in rows}; ban.discard(2); ask = np.zeros((len(ix), 40), bool)
-            for c, e, fl, _ in rows:
-                c = ID(c); m = todo & L[:, c]
-                if not m.any(): continue
-                m &= box(ff, e, x)
-                if '?' in fl:
-                    ask[:, c] |= m
-                    if 'a' in fl: s.art[ix, c] |= m
-                    continue
-                out[ix[m]] = c; todo &= ~m
-                for i in ix[m]: s.fl[R[i]][T.t] = fl
-            for c in ban: ok[ix, c] = ask[:, c]
+            k = (int(T.t - f[i]) % 2, int(f[i]), int(vu[i]), int(vt[i]), A[i, f[i]:].tobytes()); j = G.get(k)
+            if j is None: j = G[k] = len(P); P.append(s.state((*k[:4], tuple(A[i, f[i]:].tolist()))).pack())
+            K[i] = j
+        # one line per (auction, row, alternative)
+        ln = np.array([len(q[3]) for q in P]); lr = np.array([len(q[0]) for q in P]); al = np.concatenate([q[3] for q in P]); st = np.concatenate([q[4][:-1] for q in P]); C = np.concatenate([q[0] for q in P]); q_ = np.concatenate([q[1] for q in P]); ar = np.concatenate([q[2] for q in P]); oa = np.concatenate([[0], ln.cumsum()]); oR = np.concatenate([[0], lr.cumsum()]); st = st + np.repeat(oa[:-1], lr)
+        W = ln[K]; tot = W.sum(); h = np.repeat(np.arange(n), W); base = np.repeat(np.concatenate([[0], W.cumsum()[:-1]]), W); ia = al[np.repeat(oa[K], W) + np.arange(tot) - base]
+        B = s.L.State.bank; X = s.X[p][R]; hit = np.zeros(tot, bool)
+        for z in range(0, tot, 200000): v = X[h[z:z + 200000]]; j = ia[z:z + 200000]; hit[z:z + 200000] = ((v >= B.lo[j]) & (v <= B.hi[j])).all(1)
+        V = lr[K]; nr = V.sum(); hr = np.repeat(np.arange(n), V); br = np.repeat(np.concatenate([[0], V.cumsum()[:-1]]), V); ir = np.repeat(oR[K], V) + np.arange(nr) - br; start = st[ir] - np.repeat(oa[K], V) + np.repeat(np.concatenate([[0], W.cumsum()[:-1]]), V)
+        ok_r = np.logical_or.reduceat(hit, start) if nr else np.zeros(0, bool); cr, qr, ax = C[ir], q_[ir], ar[ir]; out = np.zeros(n, int)
+        # the first row that fits decides; optional rows before it leave the choice open between those calls and that one
+        j0 = np.full(n, nr); j = np.flatnonzero(ok_r & ~qr)[::-1]; j0[hr[j]] = j; ok_r &= np.arange(nr) <= j0[hr]; opt = np.zeros(n, bool); opt[hr[ok_r & qr]] = True; z = (j0 < nr) & ~opt; out[z] = cr[j0[z]]
+        ban = np.stack([q[6] for q in P])[K]; ok = ~ban; j = ok_r; ok[hr[j], cr[j]] = True; s.art = np.zeros((n, 40), bool); j = ok_r & ax; s.art[hr[j], cr[j]] = True; fc = np.array([q[5] for q in P])[K]
+        s.miss = ~(ok & (np.arange(40) > 1)).any(1);
+        # a hand that fits no box takes the calls whose boxes are nearest
+        if (z := ~ok[:, 2:].any(1) & (out == 0)).any() and nr:
+            e = np.flatnonzero(z[h]); v = X[h[e]].astype(np.int16); j = ia[e]; D = (np.maximum(np.maximum(B.lo[j].astype(np.int16) - v, v - B.hi[j]), 0) * s.w).sum(1); rowof = np.repeat(np.arange(nr), np.diff(np.append(start, tot)))[e]; dr = np.full(nr, 9999.); np.minimum.at(dr, rowof, D); dr[(cr == 2) & fc[hr]] = 9998; m = np.full(n, 9999.); np.minimum.at(m, hr, dr); j = z[hr] & (dr <= m[hr] + .5) & (dr < 9999); ok[hr[j], cr[j]] = True; j &= ax; s.art[hr[j], cr[j]] = True
+        s.far = z
+        if (z := ~ok[:, 2:].any(1) & (out == 0)).any(): ok[z] = True
         return out, ok
 BASE = []
 def plain():
@@ -130,7 +134,7 @@ def take(T, book, j):
     U = Table(T.H[j], T.vul[j]); U.t = T.t
     for a in ('A', 'top', 'who', 'dbl', 'ps', 'first', 'live', 'opener'): setattr(U, a, getattr(T, a)[j].clone())
     U.st = [[(h[j].clone(), c[j].clone()) for h, c in s] for s in T.st]
-    if book: FL = [dict(book.fl[i]) for i in j.tolist()]; book.start(U); book.fl = FL
+    if book: k = j.cpu().numpy(); book.X = [x[k] for x in book.X]; book.vul = book.vul[k]
     return U
 def boards(n, rng): o = torch.rand(n, 52, generator=rng).argsort(1).argsort(1) // 13; return torch.stack([(o == i) for i in range(4)], 1).to(torch.int8), torch.randint(0, 2, (n, 2), generator=rng)
 def fixed(a, b):
@@ -197,7 +201,7 @@ def train(sec, out):
 @torch.inference_mode()
 def play(path, a, b):
     """same output as match.play, for grading and comparing"""
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), hc=z['opt'].get('hc', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), full=z['opt'].get('full', 0), hc=z['opt'].get('hc', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
     for side in (0, 1): TT.append(run(H, v, torch.from_numpy((side - k) % 2).to(DEV), net, ben, book, g, True))
     el = (time.time() - t0) / n / 2; out = []
     for j, i in enumerate(k):

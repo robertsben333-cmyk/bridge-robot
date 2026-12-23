@@ -35,10 +35,10 @@ def think(A, hand, vul, ours, cand, net, ben, book, pair, g):
 @torch.inference_mode()
 def bid(H, vul, ours, net, ben, book, pair, g, log):
     """one auction, hands (4,52) from the dealer"""
-    T = Table(H[None], vul[None]); bk = book; r = torch.arange(1); fl = [{}]; Fs = None
+    T = Table(H[None], vul[None]); bk = book; r = torch.arange(1); Fs = None
     while T.live.any() and T.t < 60:
         p = T.t % 4; mine = p % 2 == ours
-        if bk: bk.start(T); bk.fl = fl
+        if bk: bk.start(T)
         lp, fc = step(T, r, mine, net, ben, book); q = lp[0]; c = int(fc[0]) or int(q.argmax())
         if (mine or Z['foe']) and not fc[0] and q.max().exp() < Z['sure']:
             k = [i for i in q.argsort(descending=True)[:Z['top']].tolist() if q[i].exp() > Z['pmin']]
@@ -50,7 +50,7 @@ def bid(H, vul, ours, net, ben, book, pair, g, log):
         T.put(r, torch.tensor([c])); T.t += 1
     return T
 def play(path, a, b):
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), hc=Z['hc'] if Z['hc'] >= 0 else z['opt'].get('hc', 0)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), full=z['opt'].get('full', 0), hc=Z['hc'] if Z['hc'] >= 0 else z['opt'].get('hc', 0)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
     for j in range(b - a):
         i = a + j; d = i % 4; L = []
         for side in (0, 1):
