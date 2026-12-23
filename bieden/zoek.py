@@ -2,11 +2,12 @@
 them), bid each layout out for the likely calls with the nets of all four players, and take the best. python zoek.py NET A B out.pkl [options]"""
 import sys, time, pickle, numpy as np, torch
 import rl; from rl import *
-Z = dict(K=1500, n=96, top=4, pmin=.03, sure=.93, prior=.4, se=.5, rounds=1)
+Z = dict(K=1500, n=96, top=4, pmin=.01, sure=.98, prior=.15, se=.5, hon=-1.)
 def step(T, r, mine, net, ben, book):
     """logits masked for rows r and the forced calls"""
     p = T.t % 4; x = obs(T.X[p][r], T.A[r], T.t); st = pick(T.st[p], r); lo, new, _ = (net if mine else ben)(x, st); put(T.st[p], r, new); L = T.legal(r); fc = torch.zeros(len(r), dtype=torch.long)
     if mine and book: f, ok = book.one(T, r); fc = torch.from_numpy(f); L2 = L & torch.from_numpy(ok); L = torch.where(L2.any(1, keepdim=True), L2, L)
+    if mine and O['hon']: L = T.honest(r, x, L)
     return torch.log_softmax(lo.masked_fill(~L, -1e9), 1), fc
 def replay(H, vul, A, ours, net, ben, book, me):
     """bid the given calls on every layout; log weight = how likely the others' calls are"""
@@ -29,7 +30,7 @@ def think(A, hand, vul, ours, cand, net, ben, book, pair, g):
     for i, q in enumerate([(me + 1) % 4, (me + 2) % 4, (me + 3) % 4]): H[:, q].scatter_(1, rest[o[:, 13 * i:13 * i + 13]], 1)
     T, w = replay(H, vul[None].expand(K, 2), A, ours, net, ben, book, me); w = torch.softmax(w, 0); u = (torch.rand(1, generator=g) + torch.arange(Z['n'])) / Z['n']; j = torch.searchsorted(w.cumsum(0), u).clamp(max=K - 1); m = len(cand); n = Z['n']
     # our own state is the same on every row, so the forced-call flags are too
-    U = take(T, book, j.repeat(m)); P = tricks(pair, H[j]); c = torch.tensor([x for x, _ in cand]).repeat_interleave(n); r = torch.arange(n * m); p = U.t % 4; st = pick(U.st[p], r); put(U.st[p], r, net(obs(U.X[p], U.A, U.t), st)[1]); U.put(r, c); U.t += 1; finish(U, net, ben, book, ours)
+    U = take(T, book, j.repeat(m)); P = tricks(pair, H[j]); c = torch.tensor([x for x, _ in cand]).repeat_interleave(n); r = torch.arange(n * m); p = U.t % 4; st = pick(U.st[p], r); x = obs(U.X[p], U.A, U.t); put(U.st[p], r, net(x, st)[1]); O['hon'] and U.honest(r, x, U.legal(r)); U.put(r, c); U.t += 1; finish(U, net, ben, book, ours)
     V = U.score(P.repeat(m, 1, 1, 1)).view(m, n) * (1 if ours == 0 else -1); D = impt(V - V[:1]); return D.mean(1), D.std(1) / n ** .5
 @torch.inference_mode()
 def bid(H, vul, ours, net, ben, book, pair, g, log):
@@ -46,7 +47,7 @@ def bid(H, vul, ours, net, ben, book, pair, g, log):
         T.put(r, torch.tensor([c])); T.t += 1
     return T
 def play(path, a, b):
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O['sys'] = z['opt']['sys']; book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
     for j in range(b - a):
         i = a + j; d = i % 4; L = []
         for side in (0, 1):
