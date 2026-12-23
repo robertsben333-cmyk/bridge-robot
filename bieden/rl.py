@@ -1,12 +1,12 @@
 """Learn to bid from results. Our pair starts as BEN's bidding net and is trained on the IMPs it wins against BEN, millions of auctions.
 Where the boxes prescribe a call they are followed; the net learns every other call, and what partner's box calls mean.
 python rl.py train SECONDS OUT [options]    python rl.py play NET A B out.pkl [options]     options: sys=1,batch=4096,lr=1e-4,..."""
-import sys, time, os, pickle, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+import copy, sys, time, os, pickle, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 from bieding import Biednet
 from engine import SI, TAB, BIDS, IMPS, imp, rank, Rules, OPT
 from hand import F, box
 from pairnet import Pair, HERE
-O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, init='', opp='')
+O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, br=0., pg=1., brk=4, init='', opp='')
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); torch.set_default_device(DEV)          # everything below lives there; the boxes stay on the CPU
 ID = lambda c: 2 if c == 'P' else 3 if c == 'X' else 4 if c == 'XX' else 5 + rank(c)
 CALL = ['', '', 'P', 'X', 'XX'] + BIDS; TABt = torch.from_numpy(np.stack([np.stack([TAB[v, x] for x in (0, 1)]) for v in (0, 1)]).astype(np.float32)).to(DEV); SIt = torch.from_numpy(np.asarray(SI)).to(DEV); IMt = torch.from_numpy(np.asarray(IMPS, np.float32)).to(DEV)
@@ -88,11 +88,13 @@ BASE = []
 def plain():
     if not BASE: BASE.append(Bidder().requires_grad_(False))
     return BASE[0]
-def run(H, vul, ours, net, ben, book, rng, greedy=False, mix=0., rec=None, rec2=None):
+def run(H, vul, ours, net, ben, book, rng, greedy=False, mix=0., rec=None, rec2=None, br=None):
     """bid all auctions. ours (n,): 0 dealer's side, 1 the other, 2 nobody. hon: when they open, our calls must be ones BEN itself would
     consider with that hand (at least this chance), so that the net cannot win by calls that mislead"""
     T = Table(H, vul); n = T.n; soft = torch.rand(n, generator=rng) < mix
     if book: book.start(T)
+    return go(T, ours, net, ben, book, rng, greedy, soft, rec, rec2, br)
+def go(T, ours, net, ben, book, rng, greedy, soft, rec=None, rec2=None, br=None):
     while T.live.any() and T.t < 60:
         p = T.t % 4; a = T.live.nonzero()[:, 0]; me = ours[a] == p % 2; act = []
         for mine, r in ((True, a[me]), (False, a[~me])):
@@ -110,10 +112,19 @@ def run(H, vul, ours, net, ben, book, rng, greedy=False, mix=0., rec=None, rec2=
                 lp = torch.log_softmax(lo.masked_fill(~L, -1e9), 1); c = lp.argmax(1) if greedy else torch.multinomial(lp.exp(), 1, generator=rng)[:, 0]; free = torch.ones(len(r), dtype=torch.bool)
                 if fc is not None: free = fc == 0; c = torch.where(free, c, fc)
                 if rec is not None: rec.append((T.t, r, x, L, c, lp.gather(1, c[:, None])[:, 0], free))
+                if br is not None: branch(T, r, lp, free, ours, net, ben, book, rng, br)
             act.append((r, c))
         for r, c in act: T.put(r, c)
         T.t += 1
     return T
+def branch(T, r, lp, free, ours, net, ben, book, rng, br):
+    """at a share of the doubtful calls: bid the same deal out for each likely call, so the calls are compared without any luck of the deal
+    or of later calls. br: dict(P, T0, out, n)"""
+    pr, cd = lp.exp().topk(O['brk'], 1); s = (free & (pr[:, 0] < .97) & (torch.rand(len(r), generator=rng) < O['br'])).nonzero()[:, 0]; k0 = br['n']; br['n'] += len(r)
+    if not len(s): return
+    pr = pr[s]; cd = cd[s]; ok = pr > .01; i, m = ok.nonzero(as_tuple=True); j = r[s][i]; b2 = copy.copy(book) if book else None
+    U = take(T, b2, j); U.put(torch.arange(len(j)), cd[i, m]); U.t += 1; go(U, ours[j], net, ben, b2, rng, True, torch.zeros(len(j), dtype=torch.bool))
+    q = impt(U.score(br['P'][j]) - br['T0'][j]) * torch.where(ours[j] == 0, 1., -1.); Q = torch.zeros(ok.shape); Q[i, m] = q; w = pr * ok; w = w / w.sum(1, keepdim=True); br['out'].append((k0 + s, cd, ok, pr, (Q - (w * Q).sum(1, keepdim=True)) * ok))
 def take(T, book, j):
     """a new table made of rows j of T"""
     U = Table(T.H[j], T.vul[j]); U.t = T.t
@@ -135,7 +146,7 @@ def test(net, ben, book, pair, E):
     H, v, B, P = E; n = len(H); g = torch.Generator(DEV).manual_seed(1); s = [run(H, v, torch.full((n,), i), net, ben, book, g, True).score(P) for i in (0, 1)]; d = impt(s[0] - s[1]); return d.mean().item(), d.std().item() / n ** .5
 def options(a):
     for x in filter(None, a.split(',')): k, v = x.split('='); O[k] = type(O[k])(float(v)) if not isinstance(O[k], str) else v
-def learn(net, opt, cr, oc, H, R, rec, g):
+def learn(net, opt, cr, oc, H, R, rec, g, br=None):
     """one PPO update of net on recorded calls; R (n,) reward of the side that made them"""
     n = len(H)
     # sequences: one per our player, (row, position)
@@ -146,15 +157,19 @@ def learn(net, opt, cr, oc, H, R, rec, g):
     X, L, C, LP, FR, RW, VX = map(torch.cat, (X, L, C, LP, FR, RW, VX)); 
     with torch.no_grad(): V = cr(VX); adv = RW - V
     adv = (adv - adv[FR].mean()) / (adv[FR].std() + 1e-6); sq = seq.view(-1, 16); sq = sq[(sq >= 0).any(1)]; ln = int((sq >= 0).sum(1).max()); kl_ = en_ = 0.; nb = 0
+    if br and br['out']:
+        bi, bc, bm, bp, bq = map(torch.cat, zip(*br['out'])); bq = bq / ((bp * bq ** 2).sum() / bp.sum()).sqrt().clamp(min=.1); at = torch.full((len(X),), -1); at[bi] = torch.arange(len(bi))
+    else: at = None
     for _ in range(O['ep']):
         for ix in torch.randperm(len(sq), generator=g).chunk(O['mb']):
-            q = sq[ix]; st = zero(len(q)); loss = 0.; m = 0; idx = []; lps = []; ens = []
+            q = sq[ix]; st = zero(len(q)); loss = 0.; m = 0; idx = []; lps = []; ens = []; bl = []
             q = q[(q >= 0).sum(1).argsort(descending=True)]; alive = (q >= 0).sum(1)
             for u in range(ln):
                 w = int((alive > u).sum())
                 if not w: break
                 st = [(h[:w], c[:w]) for h, c in st]; j = q[:w, u]; lo, st, _ = net(X[j], st); lp = torch.log_softmax(lo.masked_fill(~L[j], -1e9), 1); f = FR[j]; idx.append(j[f]); lps.append(lp[f].gather(1, C[j[f]][:, None])[:, 0]); ens.append(-(lp[f].exp() * lp[f].clamp(min=-30)).sum(1))
-            j = torch.cat(idx); lp = torch.cat(lps); en = torch.cat(ens).mean(); ra = (lp - LP[j]).exp(); loss = -torch.minimum(ra * adv[j], ra.clamp(1 - O['clip'], 1 + O['clip']) * adv[j]).mean() - O['ent'] * en
+                if at is not None and (z := at[j] >= 0).any(): b = at[j[z]]; rb = (lp[z].gather(1, bc[b]).clamp(min=-30) - bp[b].clamp(min=1e-6).log()).clamp(max=3).exp(); bl.append((bp[b] * bm[b] * torch.minimum(rb * bq[b], rb.clamp(1 - O['clip'], 1 + O['clip']) * bq[b])).sum(1))
+            j = torch.cat(idx); lp = torch.cat(lps); en = torch.cat(ens).mean(); ra = (lp - LP[j]).exp(); loss = -O['pg'] * torch.minimum(ra * adv[j], ra.clamp(1 - O['clip'], 1 + O['clip']) * adv[j]).mean() - O['ent'] * en - (torch.cat(bl).mean() if bl else 0.)
             opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.); opt.step(); kl_ += (LP[j] - lp).mean().item(); en_ += en.item(); nb += 1
     for _ in range(2):
         for j in torch.randperm(len(VX), generator=g).chunk(max(1, len(VX) // 2048)): l = Fn.mse_loss(cr(VX[j]), RW[j]); oc.zero_grad(); l.backward(); oc.step()
@@ -172,8 +187,8 @@ def train(sec, out):
         for q in opt.param_groups + (of.param_groups if O['co'] else []): q['lr'] = O['lr'] * min(1, it / 10 + .1) * (1 - .9 * fr)
         n = O['batch']; H, v = boards(n, g); ours = torch.randint(0, 2, (n,), generator=g); rec = []; rec2 = [] if O['co'] else None
         with torch.no_grad():
-            P = tricks(pair, H); T0 = run(H, v, torch.full((n,), 2), net, ben, None, g).score(P); T = run(H, v, ours, net, foe if O['co'] else ben, book, g, mix=O['mix'], rec=rec, rec2=rec2); R = impt(T.score(P) - T0) * torch.where(ours == 0, 1., -1.) / 6
-        a = learn(net, opt, cr, oc, H, R, rec, g)
+            P = tricks(pair, H); T0 = run(H, v, torch.full((n,), 2), net, ben, None, g).score(P); T = run(H, v, ours, net, foe if O['co'] else ben, book, g, mix=O['mix'], rec=rec, rec2=rec2, br=(br := dict(P=P, T0=T0, out=[], n=0) if O['br'] else None)); R = impt(T.score(P) - T0) * torch.where(ours == 0, 1., -1.) / 6
+        a = learn(net, opt, cr, oc, H, R, rec, g, br)
         if O['co']: learn(foe, of, cf, ocf, H, -R, rec2, g)
         it += 1; log.append((R.mean().item() * 6, *a))
         if time.time() - ev > max(60, sec / 40):

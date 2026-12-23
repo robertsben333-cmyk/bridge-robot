@@ -2,7 +2,7 @@
 them), bid each layout out for the likely calls with the nets of all four players, and take the best. python zoek.py NET A B out.pkl [options]"""
 import sys, time, pickle, numpy as np, torch
 import rl; from rl import *
-Z = dict(K=1500, n=96, top=4, pmin=.01, sure=.98, prior=.15, se=.5, hon=-1., hc=-1.)
+Z = dict(K=1500, n=96, top=4, pmin=.01, sure=.98, prior=.15, se=.5, hon=-1., hc=-1., foe=0)          # foe=1: the opponents think as well, with BEN's net at all four seats
 def step(T, r, mine, net, ben, book):
     """logits masked for rows r and the forced calls"""
     p = T.t % 4; x = obs(T.X[p][r], T.A[r], T.t); st = pick(T.st[p], r); lo, new, _ = (net if mine else ben)(x, st); put(T.st[p], r, new); L = T.legal(r); fc = torch.zeros(len(r), dtype=torch.long)
@@ -40,10 +40,13 @@ def bid(H, vul, ours, net, ben, book, pair, g, log):
         p = T.t % 4; mine = p % 2 == ours
         if bk: bk.start(T); bk.fl = fl
         lp, fc = step(T, r, mine, net, ben, book); q = lp[0]; c = int(fc[0]) or int(q.argmax())
-        if mine and not fc[0] and q.max().exp() < Z['sure']:
+        if (mine or Z['foe']) and not fc[0] and q.max().exp() < Z['sure']:
             k = [i for i in q.argsort(descending=True)[:Z['top']].tolist() if q[i].exp() > Z['pmin']]
             if len(k) > 1:
-                m, se = think(T.A[0, :T.t].tolist(), H[p], vul, ours, [(i, q[i]) for i in k], net, ben, book, pair, g); u = m - Z['se'] * se + Z['prior'] * (q[k] - q[k[0]]); c2 = k[int(u.argmax())]; log.append((T.t, CALL[c], CALL[c2], round(float(m[k.index(c2)]), 2))); c = c2
+                kk = [(i, q[i]) for i in k]; h = O['hon']
+                if mine: m, se = think(T.A[0, :T.t].tolist(), H[p], vul, ours, kk, net, ben, book, pair, g)
+                else: O['hon'] = 0.; m, se = think(T.A[0, :T.t].tolist(), H[p], vul, p % 2, kk, ben, ben, None, pair, g); O['hon'] = h
+                u = m - Z['se'] * se + Z['prior'] * (q[k] - q[k[0]]); c2 = k[int(u.argmax())]; mine and log.append((T.t, CALL[c], CALL[c2], round(float(m[k.index(c2)]), 2))); c = c2
         T.put(r, torch.tensor([c])); T.t += 1
     return T
 def play(path, a, b):
