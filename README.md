@@ -16,7 +16,7 @@ A bridge robot that plays (and later bids), tested against [BEN](https://github.
 ```
 
 `variant`: a name from `robot/bench/varianten.py`. `van`, `tot`: boards, `tot` not included. `basis`: stored variant to replay, which only
-plays on from the first different card; empty for full games. `map`: folder of stored games. `als`: name to store the result under.
+plays on from the first different card; empty for full games. `map`: folder of stored games. `als`: name to store the result under, `naar`: folder to store it in (default `map`).
 
 ## Licence
 

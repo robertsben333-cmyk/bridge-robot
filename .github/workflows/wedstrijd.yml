@@ -33,7 +33,7 @@ jobs:
         run: |
           [ -f deel${{ matrix.deel }}.jsonl ] && openssl enc -aes-256-cbc -pbkdf2 -pass env:SLEUTEL -in deel${{ matrix.deel }}.jsonl -out deel${{ matrix.deel }}.enc
           tail -n 5 werk/*.log | grep -v cudart || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: {name: 'deel${{ matrix.deel }}', path: '*.enc', retention-days: 3}
   tel:

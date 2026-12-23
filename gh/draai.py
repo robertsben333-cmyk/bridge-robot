@@ -5,9 +5,10 @@
   tel                   voegt alles samen, vergelijkt, en bewaart de spellen in bridge-robot-data
 
 opdracht.json: variant (naam uit bench/varianten.py), van, tot (spel tot, niet meegeteld), basis (bewaarde variant om na te spelen,
-of leeg voor hele spellen), map (map met bewaarde spellen in bridge-robot-data/spellen), als (naam waaronder dit resultaat bewaard wordt)."""
+of leeg voor hele spellen), map (map met bewaarde spellen in bridge-robot-data/spellen), als (naam waaronder dit resultaat bewaard wordt),
+naar (map waarin het bewaard wordt, anders map)."""
 import glob, json, math, os, subprocess, sys
-O = {'basis': '', 'map': 'gh', **json.load(open('opdracht.json'))}; O.setdefault('als', O['variant'])
+O = {'basis': '', 'map': 'gh', **json.load(open('opdracht.json'))}; O.setdefault('als', O['variant']); O.setdefault('naar', O['map'])
 A, B = O['van'], O['tot']; W = os.path.abspath('werk'); BRON = os.path.join('prive', 'spellen', O['map']); PY = os.path.expanduser('~/venv/bin/python')
 def lees(patroon):
     D = {}
@@ -20,7 +21,7 @@ def schrijf(D, f):
 def omgeving(): return {**os.environ, 'ROBOTLAB_HOME': os.path.abspath('robotlab'), 'ATEN_CPU_CAPABILITY': 'avx2', 'BEN_HOME': os.path.expanduser('~/ben')}   # avx2: elke machine rekent gelijk
 def indeling(): n = B - A; m = min(20, n); return m, min(4, math.ceil(n / m))
 def plan():
-    assert A < B and all(c not in O['als'] + O['map'] for c in '/\\'), 'opdracht klopt niet'
+    assert A < B and all(c not in O['als'] + O['map'] + O['naar'] for c in '/\\'), 'opdracht klopt niet'
     m, p = indeling(); print(f'{B - A} spellen, {m} machines, {p} tegelijk per machine')
     with open(os.environ['GITHUB_OUTPUT'], 'a') as o: o.write(f'delen={json.dumps(list(range(m)))}\naantal={m}\n')
 def speel(d, m):
@@ -39,8 +40,8 @@ def tel():
         o = lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"); schrijf(o, f'{W}/oud.w0.jsonl'); t.append(verg('nieuw', 'oud'))
         v = [(r['i'], k) for r in goed for k in ('RB', 'BR') if r.get(k + 'v') != 52]; t.append(f'andere kaarten dan {O["basis"]} aan {len(v)} van {2 * len(goed)} tafels: {v[:40]}')
     t += ['```']; t = '\n'.join(t); print(t); open(os.environ.get('GITHUB_STEP_SUMMARY', os.devnull), 'a').write(t + '\n')
-    f = f"{BRON}/{O['als']}.jsonl"
-    if O['als'] != O['basis']: D = {**lees(glob.escape(f)), **{r['i']: r for r in goed}}; os.makedirs(BRON, exist_ok=True); schrijf(D, f)
+    uit = os.path.join('prive', 'spellen', O['naar']); f = f"{uit}/{O['als']}.jsonl"
+    if (O['als'], O['naar']) != (O['basis'], O['map']): D = {**lees(glob.escape(f)), **{r['i']: r for r in goed}}; os.makedirs(uit, exist_ok=True); schrijf(D, f)
     n = os.environ.get('GITHUB_RUN_ID', '0'); os.makedirs('prive/uitslagen', exist_ok=True); open(f'prive/uitslagen/{n}.md', 'w').write(json.dumps(O) + '\n\n' + t + '\n')
     g = lambda *a, **k: subprocess.run(['git', '-C', 'prive', '-c', 'user.name=bridge-robot', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', *a], **k)
     g('add', 'spellen', 'uitslagen', check=True); g('commit', '-qm', f"{O['als']} {A}-{B} (run {n})")
