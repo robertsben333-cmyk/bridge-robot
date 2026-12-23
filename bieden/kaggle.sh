@@ -19,6 +19,8 @@ echo "{\"title\": \"bridge-bidding-private\", \"id\": \"$U/bridge-bidding-privat
 if kaggle datasets status $U/bridge-bidding-private >/dev/null 2>&1; then kaggle datasets version -p $D -m "$S" -q >/dev/null; else kaggle datasets create -p $D -q >/dev/null; fi
 sed "s/STAMP/$S/" kaggle_kernel.py > ~/kn/run.py; K=$U/bridge-bidding-learn
 echo "{\"id\": \"$K\", \"title\": \"bridge-bidding-learn\", \"code_file\": \"run.py\", \"language\": \"python\", \"kernel_type\": \"script\", \"is_private\": true, \"enable_gpu\": true, \"enable_internet\": false, \"dataset_sources\": [\"$U/bridge-bidding-private\"], \"competition_sources\": [], \"kernel_sources\": []}" > ~/kn/kernel-metadata.json
+# a session of an older, stopped run would go on using the weekly GPU hours
+if kaggle kernels status $K 2>&1 | grep -qiE 'running|queued'; then kaggle kernels delete -y $K 2>&1 | sed "s/$U/user/g" | tail -1 || true; sleep 20; fi
 for try in 1 2 3 4; do
   sleep 60; kaggle kernels push -p ~/kn --accelerator NvidiaTeslaT4 | sed "s/$U/user/g"; sleep 60
   while s=$(kaggle kernels status $K 2>&1 | sed "s/$U/user/g"); echo "$(date -u +%H:%M) $s"; echo "$s" | grep -qiE "running|queued|50[0-9]|429|timed"; do sleep 60; done
