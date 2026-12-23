@@ -8,3 +8,9 @@ including the value of asking. The boxes themselves (`system.py`, `compete.py`) 
 - `match.py` two-table match against BEN's net, scored single dummy; `run.sh NAME FROM N OPTIONS` runs it on four processes
 
 To run on GitHub: branch `bied/<something>`, set `bieden/job.json` and push. `variants` are option strings; more than one are compared with the first.
+
+## Learning from results
+
+`rl.py` starts from BEN's bidding net and trains it on the IMPs it wins against BEN: thousands of auctions at once, contracts valued by
+`pairnet.py`, policy gradient (PPO) with a critic that sees all hands. Calls that the boxes prescribe stay fixed; the net learns the rest and
+what partner's box calls mean. Branch `leer/<something>` with `bieden/leer.json` trains each variant on its own machine.
