@@ -1,1 +1,1 @@
-{"minutes": 50, "test": [5000, 6000], "variants": ["sys=0,lr=4e-4", "sys=0,lr=1e-3", "sys=0,lr=1e-3,ent=0.01", "sys=1,lr=4e-4", "sys=1,lr=1e-3", "sys=1,lr=1e-3,ent=0.01", "sys=1,lr=1e-3,comp=0", "sys=1,lr=2e-3"]}
+{"minutes": 100, "test": [10000, 12000], "variants": ["sys=1,lr=1e-3,ent=0.02,hon=0.01", "sys=1,lr=1e-3,ent=0.01,hon=0.05", "sys=0,lr=1e-3,ent=0.01,hon=0.01", "sys=1,lr=6e-4,ent=0.01,hon=0.01,batch=8192"]}
