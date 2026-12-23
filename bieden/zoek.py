@@ -7,7 +7,7 @@ def step(T, r, mine, net, ben, book):
     """logits masked for rows r and the forced calls"""
     p = T.t % 4; x = obs(T.X[p][r], T.A[r], T.t); st = pick(T.st[p], r); lo, new, _ = (net if mine else ben)(x, st); put(T.st[p], r, new); L = T.legal(r); fc = torch.zeros(len(r), dtype=torch.long)
     if mine and book: f, ok = book.one(T, r); fc = torch.from_numpy(f); L2 = L & torch.from_numpy(ok); L = torch.where(L2.any(1, keepdim=True), L2, L)
-    if mine and O['hon']: L = T.honest(r, x, L)
+    if mine and O['hon']: L = T.honest(r, x, L) | (L & torch.from_numpy(book.art) if book else torch.zeros_like(L))
     return torch.log_softmax(lo.masked_fill(~L, -1e9), 1), fc
 def replay(H, vul, A, ours, net, ben, book, me):
     """bid the given calls on every layout; log weight = how likely the others' calls are"""
@@ -47,7 +47,7 @@ def bid(H, vul, ours, net, ben, book, pair, g, log):
         T.put(r, torch.tensor([c])); T.t += 1
     return T
 def play(path, a, b):
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
     for j in range(b - a):
         i = a + j; d = i % 4; L = []
         for side in (0, 1):
