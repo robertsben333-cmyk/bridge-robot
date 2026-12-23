@@ -10,7 +10,7 @@ naar (map waarin het bewaard wordt, anders map).
 
 Met "soort": "poort" speelt hij geen wedstrijd, maar maakt hij leergegevens met bench.poort maak; die komen in <naar>/<als>.jsonl (als: poort.w0)."""
 import glob, json, math, os, subprocess, sys
-O = {'basis': '', 'map': 'gh', **json.load(open('opdracht.json'))}; POORT = O.get('soort') == 'poort'; O.setdefault('als', 'poort.w0' if POORT else O['variant']); O.setdefault('naar', O['map'])
+O = {'basis': '', 'map': 'gh', **json.load(open('opdracht.json'))}; POORT = O.get('soort') == 'poort'; VG = O.get('soort') == 'vugraph'; O['map'] = 'vugraph' if VG else O['map']; O.setdefault('als', 'poort.w0' if POORT else O['variant']); O.setdefault('naar', O['map'])
 A, B = O['van'], O['tot']; W = os.path.abspath('werk'); BRON = os.path.join('prive', 'spellen', O['map']); PY = os.path.expanduser('~/venv/bin/python')
 def lees(patroon):
     D = {}
@@ -36,19 +36,29 @@ def poort(d, m):
     p = indeling()[1]; os.makedirs(W, exist_ok=True); schrijf({i: r for i, r in lees(f'{BRON}/bod.jsonl').items() if A <= i < B and (i - A) // p % m == d}, f'{W}/bod.w0.jsonl')   # elk proces van bench.poort krijgt zo even veel
     subprocess.run([PY, '-W', 'ignore', '-m', 'bench.poort', 'maak', str(A), str(B), W, str(p)], cwd='robot', check=True, env=omgeving())
     D = lees(f'{W}/poort.w*.jsonl'); print(len(D), 'spellen klaar,', sum('fout' in r for r in D.values()), 'fouten'); [print(r['i'], r['fout']) for r in D.values() if 'fout' in r]; schrijf(D, f'deel{d}.jsonl')
+def vugraph(d, m):
+    p = indeling()[1]; os.makedirs(W, exist_ok=True); T = [x for j, x in enumerate(open('prive/spellen/vugraph/tafels.jsonl')) if A <= j < B and (j - A) % m == d]; open(f'{W}/tafels.jsonl', 'w').writelines(T)
+    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.vugraph', 'speel', O['variant'], '0', str(len(T)), W, str(p)], cwd='robot', check=True, env=omgeving())
+    D = lees(f"{W}/{glob.escape(O['variant'])}.w*.jsonl"); print(len(D), 'tafels klaar,', sum('fout' in r for r in D.values()), 'fouten'); schrijf(D, f'deel{d}.jsonl')
+def telvugraph(N, goed):
+    schrijf(N, f'{W}/nieuw.w0.jsonl'); import shutil; shutil.copy('prive/spellen/vugraph/tafels.jsonl', W); x = []
+    if O['basis']: schrijf(lees(f"prive/spellen/vugraph/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl'); x = ['oud']
+    t = [f"**{O['als']}** (vugraph), tafels {A} tot {B}: {len(goed)} klaar, {len(N) - len(goed)} fouten", '```']
+    for a in ([], x) if x else ([],): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.vugraph', 'tel', W, 'nieuw', *a], cwd='robot', env=omgeving(), capture_output=True, text=True); t.append(r.stdout + (r.stderr[-1500:] if r.returncode else ''))
+    return t + ['```']
 def telpoort(N, goed, speelbaar):
     n = sum(len(r['y']) for r in goed); t = f"**{O['als']}** (leergegevens poort), spellen {A} tot {B}: {len(goed)} van {len(speelbaar)} klaar, {len(N) - len(goed)} fouten"
     return [t, '', f"{n} beslissingen; Vkaart kiest anders bij {sum(sum(r['a']) for r in goed) / max(n, 1):.1%}; {sum(r['t'] for r in goed) / max(len(goed), 1):.0f} s per spel"]
 def tel():
     N = lees('deel*.jsonl'); os.makedirs(W, exist_ok=True); schrijf(N, f'{W}/nieuw.w0.jsonl'); bod = lees(f'{BRON}/bod.jsonl'); schrijf(bod, f'{W}/bod.w0.jsonl')
-    speelbaar = [i for i in range(A, B) if i in bod and any(c not in ('PASS', 'X', 'XX') for c in bod[i].get('calls', []))]; goed = [r for r in N.values() if 'fout' not in r]
-    t = telpoort(N, goed, speelbaar) if POORT else [f"**{O['als']}**, spellen {A} tot {B}: {len(goed)} van {len(speelbaar)} klaar, {len(N) - len(goed)} fouten"]
+    speelbaar = list(range(A, B)) if VG else [i for i in range(A, B) if i in bod and any(c not in ('PASS', 'X', 'XX') for c in bod[i].get('calls', []))]; goed = [r for r in N.values() if 'fout' not in r]
+    t = telvugraph(N, goed) if VG else telpoort(N, goed, speelbaar) if POORT else [f"**{O['als']}**, spellen {A} tot {B}: {len(goed)} van {len(speelbaar)} klaar, {len(N) - len(goed)} fouten"]
     def verg(*a): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', 'tel', W, *a], cwd='robot', env=omgeving(), capture_output=True, text=True); return r.stdout if r.returncode == 0 else r.stdout + r.stderr[-1500:]
-    if not POORT: t += ['```', verg('nieuw')]
-    if O['basis'] and not POORT:
+    if not POORT and not VG: t += ['```', verg('nieuw')]
+    if O['basis'] and not POORT and not VG:
         o = lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"); schrijf(o, f'{W}/oud.w0.jsonl'); t.append(verg('nieuw', 'oud'))
         v = [(r['i'], k) for r in goed for k in ('RB', 'BR') if r.get(k + 'v') != 52]; t.append(f'andere kaarten dan {O["basis"]} aan {len(v)} van {2 * len(goed)} tafels: {v[:40]}')
-    t += [] if POORT else ['```']; t = '\n'.join(t); print(t); open(os.environ.get('GITHUB_STEP_SUMMARY', os.devnull), 'a').write(t + '\n')
+    t += [] if POORT or VG else ['```']; t = '\n'.join(t); print(t); open(os.environ.get('GITHUB_STEP_SUMMARY', os.devnull), 'a').write(t + '\n')
     uit = os.path.join('prive', 'spellen', O['naar']); f = f"{uit}/{O['als']}.jsonl"
     if (O['als'], O['naar']) != (O['basis'], O['map']): D = {**lees(glob.escape(f)), **{r['i']: r for r in goed}}; os.makedirs(uit, exist_ok=True); schrijf(D, f)
     n = os.environ.get('GITHUB_RUN_ID', '0'); os.makedirs('prive/uitslagen', exist_ok=True); open(f'prive/uitslagen/{n}.md', 'w').write(json.dumps(O) + '\n\n' + t + '\n')
@@ -59,4 +69,4 @@ def tel():
         g('pull', '-q', '--rebase', check=True)
     else: sys.exit('bewaren in bridge-robot-data lukte niet')
     if len(goed) < .8 * len(speelbaar): sys.exit('te weinig spellen klaar')
-if __name__ == '__main__': {'plan': plan, 'speel': lambda: (poort if POORT else speel)(int(sys.argv[2]), int(sys.argv[3])), 'tel': tel}[sys.argv[1]]()
+if __name__ == '__main__': {'plan': plan, 'speel': lambda: (vugraph if VG else poort if POORT else speel)(int(sys.argv[2]), int(sys.argv[3])), 'tel': tel}[sys.argv[1]]()
