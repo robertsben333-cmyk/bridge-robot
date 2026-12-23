@@ -1,1 +1,1 @@
-{"kind": "effort", "from": 30000, "boards": 2400, "variants": [""]}
+{"kind": "search", "net": "nets/local/s2.pt", "from": 40000, "boards": 4000, "variants": ["sure=0", "", "n=384,K=5000", "prior=0.15", "sure=0.98,pmin=0.01"]}

@@ -6,7 +6,7 @@ git clone -q --depth 1 -b bied "https://x-access-token:${DATA_TOKEN}@github.com/
 cp ~/boxes/*.py ~/boxes/pair.pt robot/robot/bieding.py robot/robot/biednet_ben.npz bieden/; cd bieden; mkdir -p uit
 get() { python3 -c "import json; j=json.load(open('job.json')); print($1)"; }
 N=$(get "len(j['variants'])"); FROM=$(get "j['from']"); B=$(get "j['boards']")
-KIND=$(get "j.get('kind','match')"); RUN="python3 match.py play"; [ $KIND = effort ] && RUN="python3 effort.py make"
+KIND=$(get "j.get('kind','match')"); RUN="python3 match.py play"; [ $KIND = effort ] && RUN="python3 effort.py make"; [ $KIND = search ] && { cp ~/boxes/$(get "j['net']") net.pt; RUN="python3 zoek.py net.pt"; }
 if [ "$1" = play ]; then
   for v in $(seq 0 $((N-1))); do
     O=$(get "j['variants'][$v]")

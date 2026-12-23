@@ -10,3 +10,4 @@ including the value of asking. The boxes themselves (`system.py`, `compete.py`) 
 - `match.py` two-table match against BEN's net, scored single dummy; `run.sh NAME FROM N OPTIONS` runs it on four processes
 
 To run on GitHub: branch `bied/<something>`, set `bieden/job.json` and push. `variants` are option strings; more than one are compared with the first.
+- `zoek.py` search on top of a learned net: hidden hands are dealt to fit the auction and each likely call is bid out by the nets of all four players
