@@ -2,7 +2,7 @@
 them), bid each layout out for the likely calls with the nets of all four players, and take the best. python zoek.py NET A B out.pkl [options]"""
 import sys, time, pickle, numpy as np, torch
 import rl; from rl import *
-Z = dict(K=1500, n=96, top=4, pmin=.01, sure=.98, prior=.15, se=.5, hon=-1.)
+Z = dict(K=1500, n=96, top=4, pmin=.01, sure=.98, prior=.15, se=.5, hon=-1., hc=-1.)
 def step(T, r, mine, net, ben, book):
     """logits masked for rows r and the forced calls"""
     p = T.t % 4; x = obs(T.X[p][r], T.A[r], T.t); st = pick(T.st[p], r); lo, new, _ = (net if mine else ben)(x, st); put(T.st[p], r, new); L = T.legal(r); fc = torch.zeros(len(r), dtype=torch.long)
@@ -47,7 +47,7 @@ def bid(H, vul, ours, net, ben, book, pair, g, log):
         T.put(r, torch.tensor([c])); T.t += 1
     return T
 def play(path, a, b):
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); rl.O.update(sys=z['opt']['sys'], hon=Z['hon'] if Z['hon'] >= 0 else z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), hc=Z['hc'] if Z['hc'] >= 0 else z['opt'].get('hc', 0)); book = Book() if rl.O['sys'] else None; H, v, own = fixed(a, b); pair = Pair(); out = []
     for j in range(b - a):
         i = a + j; d = i % 4; L = []
         for side in (0, 1):

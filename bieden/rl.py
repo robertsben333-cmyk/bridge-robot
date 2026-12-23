@@ -6,7 +6,7 @@ from bieding import Biednet
 from engine import SI, TAB, BIDS, IMPS, imp, rank, Rules, OPT
 from hand import F, box
 from pairnet import Pair, HERE
-O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, init='', opp='')
+O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, init='', opp='')
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); torch.set_default_device(DEV)          # everything below lives there; the boxes stay on the CPU
 ID = lambda c: 2 if c == 'P' else 3 if c == 'X' else 4 if c == 'XX' else 5 + rank(c)
 CALL = ['', '', 'P', 'X', 'XX'] + BIDS; TABt = torch.from_numpy(np.stack([np.stack([TAB[v, x] for x in (0, 1)]) for v in (0, 1)]).astype(np.float32)).to(DEV); SIt = torch.from_numpy(np.asarray(SI)).to(DEV); IMt = torch.from_numpy(np.asarray(IMPS, np.float32)).to(DEV)
@@ -39,7 +39,9 @@ class Table:
     def put(s, r, c):
         w = s.t % 4; s.A[r, s.t] = c; b = c >= 5; q = r[b]; s.top[q] = c[b] - 5; s.who[q] = w; s.dbl[q] = 0; k = s.top[q] % 5; f = s.first[q, w % 2, k] < 0; s.first[q[f], w % 2, k[f]] = w; s.dbl[r[c == 3]] = 1; s.dbl[r[c == 4]] = 2; s.ps[r] = torch.where(c == 2, s.ps[r] + 1, 0); s.live[r] = s.ps[r] < torch.where(s.top[r] >= 0, 3, 4); z = (s.opener[r] < 0) & (c != 2); s.opener[r[z]] = w
     def honest(s, r, x, L):
-        p = s.t % 4; l0, new, _ = plain()(x, pick(s.st[4 + p], r)); put(s.st[4 + p], r, new); q = torch.softmax(l0.masked_fill(~L, -1e9), 1); th = (s.opener[r] >= 0) & ((s.opener[r] - p) % 2 == 1); return L & (~th[:, None] | (q >= O['hon']) | (q >= q.max(1, keepdim=True).values))
+        p = s.t % 4; l0, new, _ = plain()(x, pick(s.st[4 + p], r)); put(s.st[4 + p], r, new); q = torch.softmax(l0.masked_fill(~L, -1e9), 1); th = (s.opener[r] >= 0) & ((s.opener[r] - p) % 2 == 1)
+        if O['hc']: th = (s.A[r][:, (p + 1) % 2:s.t:2] > 2).any(1)          # as soon as they have made a call, whoever opened
+        return L & (~th[:, None] | (q >= O['hon']) | (q >= q.max(1, keepdim=True).values))
     def score(s, P):
         """expected score for the dealer's side. P (n,4 declarers,5 strains,14)"""
         a = torch.arange(s.n); tp = s.top.clamp(min=0); d = s.first[a, s.who % 2, tp % 5].clamp(min=0); T = P[a, d, SIt[tp]]; v = (T * TABt[s.vul[a, d % 2].long(), s.dbl.clamp(max=1), tp]).sum(1); v = torch.where(s.dbl == 2, v * 1.6, v); return torch.where(s.top < 0, 0., torch.where(d % 2 == 0, v, -v))
@@ -180,7 +182,7 @@ def train(sec, out):
 @torch.inference_mode()
 def play(path, a, b):
     """same output as match.play, for grading and comparing"""
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), hc=z['opt'].get('hc', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
     for side in (0, 1): TT.append(run(H, v, torch.from_numpy((side - k) % 2).to(DEV), net, ben, book, g, True))
     el = (time.time() - t0) / n / 2; out = []
     for j, i in enumerate(k):
