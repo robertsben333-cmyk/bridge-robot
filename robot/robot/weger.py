@@ -19,7 +19,7 @@ def vaste_kaart(own, played, q, r, x):
 class Weger:
     def __init__(s, player, macht=4.0, vloer=.01, temp=1.0, kben=0, rij=0): s.kben, s.rij = kben, rij; s.kn = None; s.p, s.macht, s.vloer, s.temp, s.net, s.key = player, macht, vloer, temp, Biednet(), None
     def reset(s, B):
-        if s.key != B.uid: s.key, s.mb, s.mk, s.mn = B.uid, {}, {}, {}
+        if s.key != B.uid: s.key, s.mb, s.mk, s.mn, s.mr, s.mv = B.uid, {}, {}, {}, {}, {}
     def bod(s, B, own, zetels):
         """own (n,52) zetels t.o.v. de leider; zetels: rel. zetels die verborgen zijn"""
         s.reset(B); out = np.zeros(len(own)); v = (B.vul in ('NS', 'both'), B.vul in ('EW', 'both')); d = 'NESW'.index(B.dealer)
@@ -72,4 +72,27 @@ class Weger:
                 for q, P in s.kn.P.items():
                     x = np.broadcast_to(P[:, c32(np.array([played[q]]))[0]], (len(nw),))
                     for j, y in zip(nw, x): s.mn[q, U[j].tobytes()] = float(y)
+                    for j, y in zip(nw, np.broadcast_to(P, (len(nw), 32))): s.mr[q, U[j].tobytes()] = np.array(y, np.float32)
         return {q: np.array([s.mn[q, u.tobytes()] for u in U])[inv] for q in Q}
+    def blunder(s, B, own, played, beta):
+        """Ben als leider gooit zelden slagen weg: log-gewicht (n) van een verdeling uit het double dummy verlies van elke kaart die de leider voor zichzelf of
+        de dummy koos. Per kaart -beta * verlies + de normering over wat hij volgens zijn eigen net had kunnen spelen; aansluitende kaarten tellen dus niet mee.
+        De solver ziet alleen de denkbeeldige verdeling en de gespeelde kaarten, dus er lekt niets."""
+        from .benkaarten import c32
+        from .player import CARDS, SEATS, FP, dds
+        s.reset(B); n = len(own); out = np.zeros(n); R = s.p.R; hist = [CARDS[c] for c in played]
+        if not played: return out
+        se = [(SEATS.index(x) - B.di) % 4 for x in R.history_seats(hist, R.LHO[B.dec], B.trump)[0]]; Q = [q for q in range(1, len(played)) if se[q] in (0, 2)]
+        if not Q: return out
+        s.netten(B, own, played, 0, Q); sl = [o.tobytes() for o in own]; hd = [(o == 0).tobytes() for o in own]; doe = [(i, q) for q in Q for i in range(n) if (q, sl[i]) not in s.mv]
+        if doe:
+            H = {}
+            for i in {i for i, _ in doe}: H[i] = {B.seat(r): [CARDS[c] for c in range(52) if own[i, c] == r] for r in range(4)}
+            for (i, q), x in zip(doe, dds.solve([FP._position(R, H[i], B.dec, B.strain, B.trump, hist[:q]) for i, q in doe])):
+                m = max(x.values()); v = np.full(32, np.nan, np.float32)
+                for c, y in x.items(): k = c32(np.array([CARDS.index(c)]))[0]; v[k] = np.nanmin([v[k], min(m - y, 2)])
+                s.mv[q, sl[i]] = v
+        for q in Q:
+            k = c32(np.array([played[q]]))[0]; V = np.stack([s.mv[q, x] for x in sl]); P = np.stack([s.mr[q, x] for x in hd]) + 1e-3; ok = ~np.isnan(V); P = np.where(ok, P, 0); P /= P.sum(1, keepdims=True); V = np.where(ok, V, 0)
+            out += np.where(ok[:, k], -beta * V[:, k] - np.log((P * np.exp(-beta * V)).sum(1)), 0)
+        return out
