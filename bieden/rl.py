@@ -48,6 +48,7 @@ class Table:
 @torch.no_grad()
 def tricks(pair, H): pair.m.to(DEV); return torch.stack([pair.m(H[:, d].float(), H[:, (d + 2) % 4].float()).softmax(-1) for d in range(4)], 1)
 def impt(x): return torch.sign(x) * torch.searchsorted(IMt, x.abs(), right=True).float()
+KEEP = 200000
 class Book:
     """the meanings of all calls (logic.py), for many auctions at once"""
     def __init__(s):
@@ -61,11 +62,11 @@ class Book:
         z = s.S.get(k)
         if z is None:
             side, f, vu, vt, a = k
-            if len(s.S) > 100000: s.S.clear(); s.L.State.cc.clear(); s.L.ROOT.clear(); s.L.State.bank = s.L.Bank()
             z = s.S[k] = s.L.state([CALL[c] for c in a], f, vu, vt, side)
         return z
     def one(s, T, r):
         """rows r (all at the same turn): forced call id or 0, and a mask of the calls the net may choose from"""
+        if len(s.S) > KEEP: s.S.clear(); s.L.State.cc.clear(); s.L.ROOT.clear(); s.L.State.bank = s.L.Bank()      # never halfway: the packs of one turn share a bank
         p = T.t % 4; A = T.A[r, :T.t].cpu().numpy(); n = len(r); R = r.cpu().numpy(); G = {}; vu = s.vul[R, p % 2]; vt = s.vul[R, 1 - p % 2]; nz = A != 2; f = np.where(nz.any(1), nz.argmax(1), T.t) if T.t else np.zeros(n, int); K = np.zeros(n, int); P = []
         for i in range(n):
             k = (int(T.t - f[i]) % 2, int(f[i]), int(vu[i]), int(vt[i]), A[i, f[i]:].tobytes()); j = G.get(k)

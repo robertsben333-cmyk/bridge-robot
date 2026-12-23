@@ -27,6 +27,7 @@ for try in 1 2 3 4; do
   rm -rf ~/uit/*; kaggle kernels output $K -p ~/uit >/dev/null 2>&1 || true; grep -qs "dataset not ready" ~/uit/*.log || break
 done
 ls ~/uit; N=~/boxes/nets/$GITHUB_RUN_ID; mkdir -p $N; cp ~/uit/*.pt ~/uit/*.txt $N/ 2>/dev/null || { tail -c 2500 ~/uit/*.log | sed "s/$U/user/g"; exit 1; }
+if grep -l Traceback $N/*.txt; then grep -h -A3 "Error" $N/*.txt | sed "s/$U/user/g" | head -5; echo "training crashed"; exit 1; fi
 for f in $N/*.pt; do v=$(basename $f .pt); python3 rl.py play $f $(get "*j['test']") out.pkl 2>&1 | tee -a $N/$v.txt; xz -c out.pkl > $N/$v.pkl.xz; done
 tail -n 40 $N/*.txt | tee -a $GITHUB_STEP_SUMMARY
 cd ~/boxes; git config user.name bot; git config user.email bot@users.noreply.github.com; git add nets; git commit -qm "learned $GITHUB_RUN_ID"
