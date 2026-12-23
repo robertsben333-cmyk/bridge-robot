@@ -1,1 +1,1 @@
-{"kind": "effort", "from": 30000, "boards": 2400, "variants": [""]}
+{"from": 10000, "boards": 4000, "variants": ["", "jsure=0.97", "jsure=0.9999,jmin=0.01", "jsure=0.9999,jmin=0.01,jn=256"]}
