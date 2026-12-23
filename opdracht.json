@@ -1,1 +1,1 @@
-{"variant": "nu,vk=0", "van": 3000, "tot": 3025, "basis": "nu,vk=0", "map": "laptop"}
+{"variant": "nu,kap=24,kapv=1,poort=.005", "van": 3050, "tot": 3075, "basis": "nu", "map": "gh"}

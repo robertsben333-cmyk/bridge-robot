@@ -43,12 +43,12 @@ def leer(m, uit=None):
     R = [json.loads(l) for f in glob.glob(os.path.join(m, 'poort.w*.jsonl')) for l in open(f)]; fout = sum('fout' in r for r in R); R = [r for r in R if r.get('x')]
     X = np.array([x for r in R for x in r['x']], np.float32); y = np.array([v for r in R for v in r['y']]); a = np.array([v for r in R for v in r['a']]); sec = np.array([v for r in R for v in r['s']]); I = np.array([r['i'] for r in R for _ in r['x']]); n = len(R)
     print(f'{n} spellen, {fout} fouten, {len(y)} beslissingen; Vkaart kiest anders bij {a.mean():.1%}; te halen {y.sum() / n:.3f} IMP per spel volgens Vkaart zelf')
-    nieuw = lambda: H(max_iter=200, learning_rate=.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.); _, rang = np.unique(I, return_inverse=True); vak = np.random.default_rng(0).permutation(n)[rang] % 5; v = np.zeros(len(y))
+    nieuw = lambda: H(max_iter=200, learning_rate=.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1., loss='poisson'); _, rang = np.unique(I, return_inverse=True); vak = np.random.default_rng(0).permutation(n)[rang] % 5; v = np.zeros(len(y))
     for k in range(5): v[vak == k] = nieuw().fit(X[vak != k], y[vak != k]).predict(X[vak == k])
     print('  drempel  Vkaart aan  verlies IMP per spel (se)  gemist deel   tijd van deze beslissingen met Vkaart aan')
-    for d in (.001, .002, .003, .005, .01, .02, .03, .05):
+    for d in (.002, .003, .004, .005, .006, .008, .01, .015, .02):
         uitz = v < d; per = np.bincount(I, np.where(uitz, y, 0), max(I) + 1)[np.unique(I)]; print(f'  {d:.3f}    {1 - uitz.mean():6.1%}     {per.mean():.4f} ({per.std(ddof=1) / n ** .5:.4f})          {per.sum() / max(y.sum(), 1e-9):6.1%}      {sec[~uitz].sum() / sec.sum():.0%}')
-    M = nieuw().fit(X, y); t = dict(tabellen(M), namen=NAMEN, n=len(y)); uit = uit or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'robot', 'poort.pkl')
+    M = nieuw().fit(X, y); t = dict(tabellen(M), namen=NAMEN, n=len(y), exp=True); uit = uit or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'robot', 'poort.pkl')
     with open(uit, 'wb') as f: pickle.dump(t, f)
     P = Poort(uit); q = X[:: max(1, len(X) // 200)]; d = np.abs(np.array([P.winst(x) for x in q]) - M.predict(q)).max(); print('bewaard in', uit, '; grootste verschil met scikit-learn', f'{d:.1e}'); assert d < 1e-5
 if __name__ == '__main__':

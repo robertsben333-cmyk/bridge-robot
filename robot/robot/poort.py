@@ -1,4 +1,4 @@
-"""Poort: een klein gradient-model dat per beslissing zegt of Vkaart het rekenen waard is.
+"""Poort: een klein gradient-model dat per beslissing zegt of Vkaart het rekenen waard is (idee van Xavier, 23 december 2026).
 
 Het ziet alleen wat double dummy en de speelgewoonte al opleverden, dus niets extra's en niets van andermans hand. Het voorspelt hoeveel
 IMP's de keuze volgens Vkaart erop vooruitgaat; onder de drempel beslist double dummy alleen. Leren: bench/poort.py."""
@@ -20,4 +20,4 @@ class Poort:
             i = 0
             while l[i] >= 0: i = l[i] if x[f[i]] <= dr[i] else r[i]
             t += w[i]
-        return float(t)
+        return float(np.exp(t) if s.m.get('exp') else t)
