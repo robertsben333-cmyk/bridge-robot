@@ -97,13 +97,13 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
         s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk, breed) if kijk else None, gk, marge
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
-        s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket = gelijk, bon_sa, kap, kapv, poort, etiket; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
+        s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket, s.nlead = gelijk, bon_sa, kap, kapv, poort, etiket, nlead; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
         s.dt = torch.bfloat16 if torch.backends.cpu.get_cpu_capability() == 'AVX512' else torch.float32
         s.m0 = api.engine().model('no_auction')
         for net in (s.net.net, s.m0.net): half(net, s.dt)
@@ -309,7 +309,7 @@ class Player:
                 for X in (T, D): Y = X[i].copy(); X[i] = (1 - b) * Y; X[i, :, :-1] += b * Y[:, 1:]; X[i, :, 0] += b * Y[:, 0]
         return T, D
     def lead(s, B, hand, viewer=None):
-        t0 = time.time(); R = s.R; lho = R.LHO[B.dec]; lay, w, h = s.deals(B, {lho: hand}, [], lho); N = len(lay)
+        t0 = time.time(); R = s.R; lho = R.LHO[B.dec]; lay, w, h = s.deals(B, {lho: hand}, [], lho, s.nlead or None); N = len(lay)
         if B.cons is None: B.cons = api._auction_cons(B.calls, B.dealer) or {}
         cases = [dict(hands={x: DL.hand_str(d[x]) if hasattr(DL, 'hand_str') else pbn(d[x]) for x in SEATS}, level=B.level, strain=B.strain, dbl=B.dbl, declarer=B.dec, vul=DL.vul_code(B.vul), scoring=DL.scoring_code(B.scoring), auction=None, dealer=None, constraints=B.cons or None) for d in lay]
         with contextlib.redirect_stdout(io.StringIO()):

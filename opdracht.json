@@ -1,1 +1,1 @@
-{"variant": "n2", "van": 3100, "tot": 3400, "basis": "", "map": "gh"}
+{"variant": "n2,nlead=200", "van": 3100, "tot": 3400, "basis": "n2", "map": "gh"}
