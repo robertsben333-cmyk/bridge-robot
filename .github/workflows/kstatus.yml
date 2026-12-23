@@ -1,0 +1,16 @@
+name: Kaggle status
+on:
+  push:
+    branches: ['kstatus/**']
+permissions: {contents: read}
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    steps:
+      - env: {T: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: |
+          pip install -q kaggle 2>&1 | tail -1; mkdir -p ~/.kaggle ~/uit; python3 -c "import os,re; m=re.search(r'KGAT_[0-9A-Za-z]+', os.environ['T']); open(os.path.expanduser('~/.kaggle/access_token'),'w').write(m[0])"; unset T; chmod 600 ~/.kaggle/*
+          python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').write(k.config_values['username'])"; U=$(cat /tmp/u); echo "::add-mask::$U"
+          kaggle datasets status $U/bridge-bidding-private 2>&1 | sed "s/$U/user/g"; kaggle kernels status $U/bridge-bidding-learn 2>&1 | sed "s/$U/user/g"
+          kaggle kernels output $U/bridge-bidding-learn -p ~/uit 2>&1 | sed "s/$U/user/g" | tail -5; ls -la ~/uit; tail -c 3000 ~/uit/*.log ~/uit/*.txt | sed "s/$U/user/g" || true
+          timeout 20 kaggle kernels logs $U/bridge-bidding-learn 2>&1 | tail -c 3000 | sed "s/$U/user/g" || true
