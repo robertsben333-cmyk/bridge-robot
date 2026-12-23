@@ -49,6 +49,7 @@ def telvugraph(N, goed):
 def meting(d, m):
     """soort 'meting': python -m bench.<variant> meet A B MAP K DEEL, schrijft regels met een i naar MAP/meting.w*.jsonl; 'tel' vat ze samen"""
     p = indeling()[1]; os.makedirs(W, exist_ok=True); schrijf(lees(f'{BRON}/bod.jsonl'), f'{W}/bod.w0.jsonl')
+    if O['basis']: schrijf(lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl')
     Q = [subprocess.Popen([PY, '-W', 'ignore', '-m', 'bench.' + O['variant'], 'meet', str(A), str(B), W, str(m * p), str(d * p + j)], cwd='robot', env=omgeving()) for j in range(p)]
     if any([q.wait() for q in Q]): print('een proces stopte')
     D = lees(f'{W}/meting.w*.jsonl'); print(len(D), 'regels'); schrijf(D, f'deel{d}.jsonl')
