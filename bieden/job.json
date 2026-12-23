@@ -1,1 +1,1 @@
-{"kind": "search", "net": "nets/51310291263/0.pt", "from": 50000, "boards": 4000, "variants": ["hc=1,sure=0.998,pmin=0.003,top=5", "hc=1,n=300,K=5000", "hc=1,prior=0", "hc=1,se=0"]}
+{"kind": "search", "net": "nets/51310291263/0.pt", "from": 50000, "boards": 4000, "variants": ["hc=1,foe=1"]}
