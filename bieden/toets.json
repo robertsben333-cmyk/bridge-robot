@@ -1,0 +1,8 @@
+{"branch": "claude/project-thread-5xi59z", "net": "nets/51510287151/0.pt", "from": 252000, "boards": 8000, "variants": [
+ {"name": "base", "ref": "a2263d3", "env": {"DOC": "1"}},
+ {"name": "ev", "ref": "a2263d3", "env": {"DOC": "1", "OO": "ev=1"}},
+ {"name": "evreal", "ref": "a2263d3", "env": {"DOC": "1", "OO": "ev=1", "REALBE": "1"}},
+ {"name": "evall", "ref": "a2263d3", "env": {"DOC": "1", "OO": "ev=1", "REALBE": "1", "EVC": "0"}},
+ {"name": "condreal", "ref": "a2263d3", "env": {"DOC": "1", "REALC": "1"}},
+ {"name": "plan", "ref": "a2263d3", "env": {"DOC": "1", "PLAN": "1", "PMARG": "0.3", "PZ": "1"}},
+ {"name": "plandd", "ref": "a2263d3", "env": {"DOC": "1", "PLAN": "1", "PMARG": "0.3", "PZ": "1", "PREAL": "0"}}]}
