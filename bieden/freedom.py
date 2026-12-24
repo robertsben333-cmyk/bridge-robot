@@ -3,7 +3,7 @@ At each of our calls: deal the hidden hands again so that they fit the auction, 
 (partner goes on reading every call by the system), pick the best on one half of the layouts and value it on the other half."""
 import sys, time, pickle, numpy as np, torch
 import rl; from rl import *
-import zoek
+import zoek; rl.KEEP = 6000; import ctypes, gc; trim = ctypes.CDLL("libc.so.6").malloc_trim
 from logic import Sum, SU
 N = 96; K0 = 5000
 def replay(H, vul, A, ours, net, ben, book, me, g, M):
@@ -26,7 +26,7 @@ def replay(H, vul, A, ours, net, ben, book, me, g, M):
     k = torch.softmax(w, 0); z = torch.zeros(len(H)).index_add_(0, uid, k); return T, k, float(1 / (z ** 2).sum()), uid
 def sample(A, hand, vul, ours, net, ben, book, g, me):
     X0 = book.X, book.vul
-    for K in (4000, 14000):
+    for K in (4000, 12000):
         book.X, book.vul = X0; rest = (hand == 0).nonzero()[:, 0]; o = torch.rand(K, 39, generator=g).argsort(1); H = torch.zeros(K, 4, 52, dtype=torch.int8); H[:, me] = hand
         for i, q in enumerate([(me + 1) % 4, (me + 2) % 4, (me + 3) % 4]): H[:, q].scatter_(1, rest[o[:, 13 * i:13 * i + 13]], 1)
         T, w, ess, uid = replay(H, vul[None].expand(K, 2), A, ours, net, ben, book, me, g, 800 if K == 4000 else 2000)
@@ -68,5 +68,6 @@ def main(path, a, b, out):
             res.append(dict(k=i, t=T.t, calls=[CALL[q] for q in A], first=fi, sys=CALL[s], base0=CALL[b0], forced=int(fc[0]) > 0, fits=fits, miss=miss, c=[CALL[c[z]] for z in keep], D=D[keep].astype(np.int8), e0=e0, ess=ess, raw=raw.numpy()[[c[z] for z in keep]], gf=S.gf, fc=S.fc, Q=S.Q, Tr=S.T, last=S.last, lw=None if S.lw is None else (S.lw - S.t) % 4, dbl=S.dbl, me=w(ME), pa=w(PA), hand=H[j, p].numpy(), vul=(int(X0[1][0, p % 2]), int(X0[1][0, 1 - p % 2])), s=time.time() - tt, judge=S.judge()))
             T.put(r, torch.tensor([s])); T.t += 1
         pickle.dump(res, open(out, 'wb'))
+        gc.collect(); trim(0)
         if j % 5 == 0: print(j, len(res), f'{time.time() - t0:.0f}s', flush=True)
 main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
