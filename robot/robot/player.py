@@ -97,9 +97,10 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.snelt, s.vol = snelt, (nv, kap, trek)                      # snelt: in troefcontracten de helft van de verdelingen (in SA kostte dat 0,19 IMP per spel)
         s.bijna = bijna                                               # bijna gelijk (IMP's): dan beslist het net, zoals Creole doet
         if lia: from . import lia as LI; LI.zet()                     # seinen met de voorwaarden van Lia (lia.py), voor schrijver en lezer
         s.tel, s.telt, s.meer = tel, telt, 1                          # tellen.py: in SA resp. troef zoveel keer meer verdelingen als de telling zegt dat het erom gaat
@@ -265,8 +266,11 @@ class Player:
         try:
             with contextlib.redirect_stdout(io.StringIO()): return FP.deal_features(s.R, lay, sp, B.strain, s.lab, repr((B.calls, B.dealer, B.vul, B.scoring, LV.CURRENT, hash(B.uid))))
         finally: s.R.static_features = orig
+    def tempo(s, B):
+        if s.snelt: s.nv, s.kap, s.trek = s.vol if B.strain == 'N' else (80, 12, 192)
     def card(s, B, hands, played, viewer=None):
         """hands: {zetel: lijst kaarten} van wie beslist en de dummy (hele handen van 13)"""
+        s.tempo(B)
         t0 = time.time(); R = s.R; seats, winners, mover = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; viewer = B.dec if mover == du else mover
         side = {B.dec, du}; hands = {x: hands[x] for x in {viewer, du}}; p = len(played); left = [c for c in hands[mover] if c not in played]
         if p % 4: left = [c for c in left if c[0] == played[p // 4 * 4][0]] or left
@@ -346,6 +350,7 @@ class Player:
                 for X in (T, D): Y = X[i].copy(); X[i] = (1 - b) * Y; X[i, :, :-1] += b * Y[:, 1:]; X[i, :, 0] += b * Y[:, 0]
         return T, D
     def lead(s, B, hand, viewer=None):
+        s.tempo(B)
         t0 = time.time(); R = s.R; lho = R.LHO[B.dec]; lay, w, h = s.deals(B, {lho: hand}, [], lho, s.nlead or None); N = len(lay)
         if B.cons is None: B.cons = api._auction_cons(B.calls, B.dealer) or {}
         cases = [dict(hands={x: DL.hand_str(d[x]) if hasattr(DL, 'hand_str') else pbn(d[x]) for x in SEATS}, level=B.level, strain=B.strain, dbl=B.dbl, declarer=B.dec, vul=DL.vul_code(B.vul), scoring=DL.scoring_code(B.scoring), auction=None, dealer=None, constraints=B.cons or None) for d in lay]
