@@ -1,1 +1,1 @@
-{"variant": "n4", "van": 4200, "tot": 5700, "basis": "", "map": "gh", "alleen": "TROEF"}
+{"variant": "n4,snelt=1", "van": 4200, "tot": 5700, "basis": "n4", "map": "gh", "alleen": "TROEF"}
