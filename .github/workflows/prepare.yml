@@ -17,3 +17,6 @@ jobs:
         with: {python-version: '3.13'}
       - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
         run: bash bieden/prepare.sh
+      - if: hashFiles('prepared.enc') != ''
+        uses: actions/upload-artifact@v5
+        with: {name: 'prepared', path: 'prepared.enc', retention-days: 30}

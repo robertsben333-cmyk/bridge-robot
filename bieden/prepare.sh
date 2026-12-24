@@ -2,7 +2,7 @@
 # prepare.sh : positions to learn from, made on private Kaggle CPU notebooks (no GPU, no internet). prepare.json: do = launch (starts them and stops) or collect.
 # The code of the second opponent is only downloaded here, never run: it runs in the notebook, in a process of its own that gets hands and calls
 set -euo pipefail
-R=$PWD; J=$R/bieden/prepare.json; BR=claude/project-thread-sq2q9b; pip install -q kaggle 2>&1 | grep -i error || true
+R=$PWD; J=$R/bieden/prepare.json; pip install -q kaggle 2>&1 | grep -i error || true
 get() { python3 -c "import json; j=json.load(open('$J')); print($1)"; }
 mkdir -p ~/.kaggle; python3 -c "import os,re; m=re.search(r'KGAT_[0-9A-Za-z]+', os.environ['KAGGLE_API_TOKEN']); open(os.path.expanduser('~/.kaggle/access_token'),'w').write(m[0])"; unset KAGGLE_API_TOKEN; chmod 600 ~/.kaggle/*
 python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').write(k.config_values['username'])"; U=$(cat /tmp/u); echo "::add-mask::$U"; hide() { sed "s/$U/user/g"; }
@@ -11,6 +11,7 @@ if [ "$(get "j['do']")" = launch ]; then
   mkdir -p ~/v ~/ds; git archive "$(get "j['ref']")" robot "$(get "j['net']")" $(get "' '.join(j['files'])") | tar x -C ~/v
   git init -q ~/v/pidgin; cd ~/v/pidgin; git fetch -q --depth 1 https://github.com/hsperr/pidgin 332715393f4a32c99bbcdfcedb1c75f9c0b72847; git checkout -q FETCH_HEAD; rm -rf .git
   curl -sSfL -o server/models/pidginv3_1_bid_s20000.pt https://huggingface.co/hsperr/pidgin/resolve/main/pidginv3_1_bid_s20000.pt; sha256sum server/models/*.pt; cd ~
+  for v in 3.11 3.12 3.13; do pip download -q endplay==0.5.12 --python-version $v --only-binary=:all: --no-deps -d ~/v/wheels; done
   D=~/ds; tar czf $D/robot.bin -C ~/v .; cp $J $D/job.json; echo $GITHUB_RUN_ID > $D/stamp.txt; DS=$U/bridge-prepare-private
   echo "{\"title\": \"bridge-prepare-private\", \"id\": \"$DS\", \"licenses\": [{\"name\": \"other\"}]}" > $D/dataset-metadata.json
   if kaggle datasets status $DS >/dev/null 2>&1; then kaggle datasets version -p $D -m "$GITHUB_RUN_ID" -q >/dev/null; else kaggle datasets create -p $D -q >/dev/null; fi
@@ -22,7 +23,7 @@ if [ "$(get "j['do']")" = launch ]; then
   done
   sleep 60; for k in $(seq 0 $((N-1))); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; done
 else
-  git checkout -q "$BR"; O=proef/k$GITHUB_RUN_NUMBER; mkdir -p $O
-  for k in $(seq 0 $((N-1))); do for i in $(seq 300); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | grep -qiE 'running|queued' || break; sleep 30; done; kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/bridge-prepare-$k -p ~/o$k >/dev/null 2>&1 || true; cp ~/o$k/*.pt ~/o$k/*.txt $O/ 2>/dev/null || true; grep -hoE 'cores [0-9]+|done \[[0-9, -]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; done
-  cp $J $O/; git config user.name bot; git config user.email bot@users.noreply.github.com; git add proef; git commit -qm "prepared k$GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
+  O=~/uit; mkdir -p $O
+  for k in $(seq 0 $((N-1))); do for i in $(seq 300); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | grep -qiE 'running|queued' || break; sleep 30; done; kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/bridge-prepare-$k -p ~/o$k >/dev/null 2>&1 || true; cp ~/o$k/*.pt* ~/o$k/*.txt $O/ 2>/dev/null || true; grep -hoE 'cores [0-9]+|done \[[0-9, -]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; done
+  git show origin/claude/project-thread-sq2q9b:proef/key.txt > ~/key; cp $J $O/; tar c -C $O . | openssl enc -aes-256-cbc -pbkdf2 -pass file:$HOME/key -out $R/prepared.enc; ls -l $O | awk '{s+=$5} END {print s}'
 fi
