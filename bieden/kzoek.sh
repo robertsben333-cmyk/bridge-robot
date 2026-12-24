@@ -20,6 +20,6 @@ if [ "$(get "j['do']")" = launch ]; then
 else
   mkdir -p ~/uit; for k in $(seq 0 $((N-1))); do kaggle kernels status $U/bridge-search-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/bridge-search-$k -p ~/o$k >/dev/null 2>&1 || true; grep -hoE 'cores [0-9]+|done \[[0-9, ]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; [ ! -f ~/o$k/part$k.jsonl.gz ] || zcat ~/o$k/part$k.jsonl.gz > ~/uit/$k.jsonl; done
   ls ~/uit/*.jsonl >/dev/null; pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu; E=$(get "' '.join(f'{a}={b}' for a,b in j['env'].items())"); O=runs/k$GITHUB_RUN_NUMBER; mkdir -p $O
-  VER=$(get "j['name']") env $E RD=$HOME/v/robot python3 search/group.py ~/uit $O $(get "j['packs']") $(get "j['per']") > ~/g.log 2>&1 || { grep -hoE '^[A-Za-z]+Error' ~/g.log; exit 1; }
+  VER="$(get "j['name']")" env $E RD=$HOME/v/robot python3 search/group.py ~/uit $O $(get "j['packs']") $(get "j['per']") > ~/g.log 2>&1 || { grep -hoE '^[A-Za-z]+Error' ~/g.log; exit 1; }
   tail -n 1 ~/g.log; cp $J $O/; cat ~/uit/*.jsonl | gzip -9 > $O/boards.jsonl.gz; git config user.name bot; git config user.email bot@users.noreply.github.com; git add runs; git commit -qm "search k$GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
 fi
