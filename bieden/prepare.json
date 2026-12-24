@@ -1,5 +1,5 @@
 {
- "do": "launch",
+ "do": "collect",
  "ref": "5a54bf7",
  "net": "nets/51510287151/0.pt",
  "files": ["proef/bank.npz", "proef/match.pt"],
