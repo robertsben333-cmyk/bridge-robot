@@ -9,7 +9,7 @@ _l = torch.load; torch.load = lambda *a, **q: _l(*a, **{**q, 'weights_only': Tru
 from pidgin import load_bidder, engine
 from training.bridge.auction import AuctionState
 torch.set_num_threads(4); bot = load_bidder(os.environ['MODEL']); t0 = time.time(); z = None
-while time.time() - t0 < 900:
+while time.time() - t0 < 1800:
     subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', os.environ['GITHUB_REF_NAME']]); r = subprocess.run(['git', 'show', f'FETCH_HEAD:spel/{tag}/{k}.npz'], capture_output=True)
     if r.returncode == 0: z = np.load(io.BytesIO(r.stdout)); break
     time.sleep(4)

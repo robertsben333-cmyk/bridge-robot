@@ -9,6 +9,7 @@ jobs:
   play:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    permissions: {contents: read}
     env: {MODEL: PidginV4}
     steps:
       - uses: actions/checkout@v5
@@ -91,3 +92,22 @@ jobs:
       - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cut -d" " -f1 pidgin/tag) 23
       - uses: actions/upload-artifact@v5
         with: {name: ans23, path: ans23.npz, retention-days: 1}
+  carry:
+    # runs none of the other robot's code: puts its answers (calls only) on the branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v5
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          T=$(cut -d" " -f1 pidgin/tag); git config user.name bot; git config user.email bot@users.noreply.github.com; k=0; e=0
+          while [ $k -lt 24 ] && [ $e -lt 900 ]; do
+            if gh run download ${{ github.run_id }} -n ans$k -D /tmp/a$k 2>/dev/null; then
+              n=$(stat -c %s /tmp/a$k/ans$k.npz); [ "$n" -lt 100000 ] || exit 1
+              mkdir -p spel/$T; cp /tmp/a$k/ans$k.npz spel/$T/a$k.npz; git add -f spel/$T/a$k.npz; git commit -qm "Answers $T $k"
+              for i in 1 2 3 4 5; do git pull -q --no-rebase --no-edit origin $GITHUB_REF_NAME && git push -q origin HEAD:$GITHUB_REF_NAME && break; sleep 2; done
+              python3 -c "import zipfile,sys; sys.exit('stop.npy' in zipfile.ZipFile('/tmp/a$k/ans$k.npz').namelist())" || break
+              k=$((k+1)); e=0
+            else sleep 5; e=$((e+1)); fi
+          done
