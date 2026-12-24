@@ -1,24 +1,12 @@
 {
  "branch": "claude/project-thread-5xi59z",
  "net": "nets/51510287151/0.pt",
- "boards": 16000,
- "from": 256000,
+ "boards": 8000,
+ "from": 272000,
  "variants": [
   {
    "name": "base",
-   "ref": "7f1f7b1",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3"
-   }
-  },
-  {
-   "name": "plan",
-   "ref": "7f1f7b1",
+   "ref": "e13a5a1",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -26,14 +14,13 @@
     "BSTR": "3",
     "CATCH": "1",
     "EVP": "3",
-    "PMARG": "0.3",
-    "PZ": "1",
-    "PLAN": "1"
+    "OPEN": "1",
+    "HFIT": "1"
    }
   },
   {
-   "name": "loose",
-   "ref": "7f1f7b1",
+   "name": "two",
+   "ref": "e13a5a1",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -41,16 +28,18 @@
     "BSTR": "3",
     "CATCH": "1",
     "EVP": "3",
-    "PMARG": "0.3",
-    "PZ": "1",
+    "OPEN": "1",
+    "HFIT": "1",
     "PLAN": "1",
-    "PDIST": "6",
-    "PUND": "1"
+    "PMARG": "0.3",
+    "PZ": "1",
+    "CH": "25",
+    "PMC": "12"
    }
   },
   {
-   "name": "own",
-   "ref": "7f1f7b1",
+   "name": "one",
+   "ref": "e13a5a1",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -58,10 +47,72 @@
     "BSTR": "3",
     "CATCH": "1",
     "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "1",
+    "PLAN": "1",
     "PMARG": "0.3",
     "PZ": "1",
+    "CH": "25"
+   }
+  },
+  {
+   "name": "big",
+   "ref": "e13a5a1",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "1",
     "PLAN": "1",
-    "PINJ": "0"
+    "PMARG": "0.3",
+    "PZ": "1",
+    "CH": "25",
+    "PMC": "12",
+    "PM": "80"
+   }
+  },
+  {
+   "name": "fast",
+   "ref": "e13a5a1",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "1",
+    "PLAN": "1",
+    "PMARG": "0.3",
+    "PZ": "1",
+    "CH": "25",
+    "PMC": "12",
+    "POVER": "5"
+   }
+  },
+  {
+   "name": "wide",
+   "ref": "e13a5a1",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "1",
+    "PLAN": "1",
+    "PMARG": "0.1",
+    "PZ": "1.5",
+    "CH": "25",
+    "PMC": "12",
+    "PTOP": "6"
    }
   }
  ]
