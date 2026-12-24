@@ -5,15 +5,9 @@
  "from": 286400,
  "variants": [
   {
-   "name": "before",
-   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
+   "name": "main",
+   "ref": "37c38e9d30f8604b842ebea40c53d699dbf5e0cb",
    "env": {
-    "PLAN": "1",
-    "CH": "20",
-    "KEEP": "30000",
-    "PCONF": "0",
-    "PZ": "1",
-    "PDIAG": "0",
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
@@ -26,16 +20,18 @@
     "XW": "7",
     "FIVE": "2",
     "PCN": "2",
-    "COMBO": "2"
-   }
-  },
-  {
-   "name": "again",
-   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
-   "env": {
+    "COMBO": "2",
     "PLAN": "1",
     "CH": "20",
     "KEEP": "30000",
+    "PEXN": "0",
+    "PESS": "6"
+   }
+  },
+  {
+   "name": "fits",
+   "ref": "37c38e9d30f8604b842ebea40c53d699dbf5e0cb",
+   "env": {
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
@@ -48,45 +44,41 @@
     "XW": "7",
     "FIVE": "2",
     "PCN": "2",
-    "COMBO": "2"
+    "COMBO": "2",
+    "PLAN": "1",
+    "CH": "20",
+    "KEEP": "30000"
    }
   },
   {
-   "name": "more",
-   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
+   "name": "fitsmore",
+   "ref": "37c38e9d30f8604b842ebea40c53d699dbf5e0cb",
    "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2",
     "PLAN": "1",
     "CH": "20",
     "KEEP": "30000",
     "PM": "40",
     "PCONF": "100",
-    "PMN": "110",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2"
+    "PMN": "110"
    }
   },
   {
-   "name": "bold",
-   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
+   "name": "mainmore",
+   "ref": "37c38e9d30f8604b842ebea40c53d699dbf5e0cb",
    "env": {
-    "PLAN": "1",
-    "CH": "20",
-    "KEEP": "30000",
-    "PMARG": ".1",
-    "PCONF": "100",
-    "PMN": "110",
-    "PMARG2": ".2",
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
@@ -99,7 +91,38 @@
     "XW": "7",
     "FIVE": "2",
     "PCN": "2",
-    "COMBO": "2"
+    "COMBO": "2",
+    "PLAN": "1",
+    "CH": "20",
+    "KEEP": "30000",
+    "PEXN": "0",
+    "PESS": "6",
+    "PM": "40",
+    "PCONF": "100",
+    "PMN": "110"
+   }
+  },
+  {
+   "name": "ess",
+   "ref": "37c38e9d30f8604b842ebea40c53d699dbf5e0cb",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2",
+    "PLAN": "1",
+    "CH": "20",
+    "KEEP": "30000",
+    "PEXN": "0"
    }
   }
  ]
