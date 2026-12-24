@@ -29,7 +29,7 @@ def plan():
 def speel(d, m):
     os.makedirs(W, exist_ok=True); schrijf(lees(f'{BRON}/bod.jsonl'), f'{W}/bod.w0.jsonl'); p = indeling()[1]; x = []
     if O['basis']: schrijf(lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl'); x = ['oud']
-    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', O['variant'], str(A), str(B), W, str(m * p), *x], cwd='robot', check=True, env={**omgeving(), 'DEEL': f'{d}/{m}'})
+    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', O['variant'], str(A), str(B), W, str(m * p), *x], cwd='robot', check=True, env={**omgeving(), 'DEEL': f'{d}/{m}', **({'ALLEEN_SA': '1'} if O.get('alleen') == 'SA' else {})})
     D = lees(f"{W}/{glob.escape(O['variant'])}.w*.jsonl"); f = [r for r in D.values() if 'fout' in r]; print(len(D), 'spellen klaar,', len(f), 'fouten'); [print(r['i'], r['fout']) for r in f]
     schrijf(D, f'deel{d}.jsonl')
 def poort(d, m):
@@ -61,7 +61,7 @@ def telpoort(N, goed, speelbaar):
     return [t, '', f"{n} beslissingen; Vkaart kiest anders bij {sum(sum(r['a']) for r in goed) / max(n, 1):.1%}; {sum(r['t'] for r in goed) / max(len(goed), 1):.0f} s per spel"]
 def tel():
     N = lees('deel*.jsonl'); os.makedirs(W, exist_ok=True); schrijf(N, f'{W}/nieuw.w0.jsonl'); bod = lees(f'{BRON}/bod.jsonl'); schrijf(bod, f'{W}/bod.w0.jsonl')
-    speelbaar = list(range(A, B)) if VG else [i for i in range(A, B) if i in bod and any(c not in ('PASS', 'X', 'XX') for c in bod[i].get('calls', []))]; goed = [r for r in N.values() if 'fout' not in r]
+    speelbaar = list(range(A, B)) if VG else [i for i in range(A, B) if i in bod and any(c not in ('PASS', 'X', 'XX') for c in bod[i].get('calls', [])) and (O.get('alleen') != 'SA' or [c for c in bod[i]['calls'] if c not in ('PASS', 'X', 'XX')][-1][1] == 'N')]; goed = [r for r in N.values() if 'fout' not in r]
     t = telmeting(N, goed) if MT else telvugraph(N, goed) if VG else telpoort(N, goed, speelbaar) if POORT else [f"**{O['als']}**, spellen {A} tot {B}: {len(goed)} van {len(speelbaar)} klaar, {len(N) - len(goed)} fouten"]
     def verg(*a): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', 'tel', W, *a], cwd='robot', env=omgeving(), capture_output=True, text=True); return r.stdout if r.returncode == 0 else r.stdout + r.stderr[-1500:]
     if not POORT and not VG and not MT: t += ['```', verg('nieuw')]

@@ -55,6 +55,7 @@ def werk(v, a, b, map_, k, K, sp=None, na=None):
                 if i not in base: base = bieding(map_)
                 g = base.get(i)
                 if g is None or 'calls' not in g or all(c in ('PASS', 'X', 'XX') for c in g['calls']): continue
+                if os.environ.get('ALLEEN_SA') and [c for c in g['calls'] if c not in ('PASS', 'X', 'XX')][-1][1] != 'N': continue
                 r = dict(i=i)
                 for n_, (key, d, f) in enumerate((('RB', 'robot', 'ben'), ('BR', 'ben', 'robot'))):
                     T.sleutel = (i, n_) if v != 'ziener' else None; t0 = time.time(); B = None
