@@ -1,0 +1,37 @@
+name: Make training material
+run-name: "Make training material ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-sq2q9b']
+    paths: ['bieden/grow.json']
+permissions: {contents: read}
+concurrency: {group: 'grow', cancel-in-progress: false}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {parts: '${{ steps.p.outputs.parts }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: echo "parts=$(python3 -c "import json; print(list(range(json.load(open('bieden/grow.json'))['parts'])))")" >> $GITHUB_OUTPUT
+  work:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: {part: '${{ fromJSON(needs.plan.outputs.parts) }}'}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'grow1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/grow.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'grow${{ matrix.part }}', path: 'grow*.enc', retention-days: 30}
