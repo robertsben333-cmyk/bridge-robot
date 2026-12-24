@@ -5,7 +5,7 @@ w = '/tmp/b'; os.makedirs(w); tarfile.open(d[0] + '/robot.bin').extractall(w); j
 e = dict(os.environ, RD=w + '/robot', OMP_NUM_THREADS='1', **j['env']); A, B = j['from'], j['boards']; N = S * n; P = []
 for i in range(n):
     k = K * n + i; a, b = A + B * k // N, A + B * (k + 1) // N
-    P.append(subprocess.Popen(f'{sys.executable} robot/toets.py {j["net"]} {a} {b} {i}.pt > {i}.log 2>&1 && {sys.executable} search/sift.py {i}.pt {i}.jsonl >> {i}.log 2>&1', shell=True, cwd=w, env=e))
+    P.append(subprocess.Popen(f'{sys.executable} robot/toets.py {j["net"]} {a} {b} {i}.pt > {i}.log 2>&1; {sys.executable} search/sift.py {i}.pt {i}.jsonl >> {i}.log 2>&1', shell=True, cwd=w, env=e))
 r = [p.wait() for p in P]
 with gzip.open(f'/kaggle/working/part{K}.jsonl.gz', 'wt') as f:
     for i in range(n):
