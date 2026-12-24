@@ -1,7 +1,7 @@
 {
- "do": "collect",
- "name": "v9",
- "ref": "a63bbd3",
+ "do": "launch",
+ "name": "v11",
+ "ref": "096c84f",
  "net": "nets/51510287151/0.pt",
  "env": {
   "GROUP": "1",
@@ -12,7 +12,10 @@
   "EVP": "3",
   "OPEN": "1",
   "HFIT": "2",
-  "GP": "1"
+  "GP": "1",
+  "XW": "7",
+  "FIVE": "2",
+  "PCN": "3"
  },
  "sessions": 5,
  "from": 1500000,
