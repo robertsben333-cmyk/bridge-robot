@@ -12,7 +12,7 @@ if [ "$1" = play ]; then
   cd ~/uit; tar cz *.jsonl | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/zoek$2.enc
 else
   cd ~/uit; for f in $R/zoek*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -in $f | tar xz; done
-  cd ~/data; O=runs/$GITHUB_RUN_NUMBER; mkdir -p $O; VER=$(get "j['name']") python search/group.py ~/uit $O $(get "j['packs']") $(get "j['per']") > ~/g.log 2>&1 || { grep -hoE '^[A-Za-z]+Error' ~/g.log; exit 1; }
+  cd ~/data; O=runs/$GITHUB_RUN_NUMBER; mkdir -p $O; VER=$(get "j['name']") env $E python search/group.py ~/uit $O $(get "j['packs']") $(get "j['per']") > ~/g.log 2>&1 || { grep -hoE '^[A-Za-z]+Error' ~/g.log; exit 1; }
   tail -n 1 ~/g.log; cp $J $O/; cat ~/uit/*.jsonl | gzip -9 > $O/boards.jsonl.gz
   git config user.name bot; git config user.email bot@users.noreply.github.com; git add runs; git commit -qm "search $GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
 fi
