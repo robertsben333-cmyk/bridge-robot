@@ -1,0 +1,27 @@
+name: Learn to bid
+run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['leer/**']
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {n: '${{ steps.a.outputs.n }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: a
+        run: python3 -c "import json; print('n=' + json.dumps(list(range(len(json.load(open('bieden/leer.json'))['variants'])))))" >> $GITHUB_OUTPUT
+  learn:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: {v: '${{ fromJson(needs.plan.outputs.n) }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/leer.sh ${{ matrix.v }}

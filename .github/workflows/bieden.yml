@@ -1,0 +1,34 @@
+name: Bidding match
+run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['bied/**']
+permissions: {contents: read}
+concurrency: {group: 'bied-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/gh.sh play ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'part${{ matrix.part }}', path: 'part*.enc', retention-days: 3}
+  count:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'part*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/gh.sh count
