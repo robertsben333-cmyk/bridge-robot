@@ -2,9 +2,9 @@ name: Wedstrijd
 run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
 on:
   push:
-    branches: ['run/**']
+    branches: ['run/**', 'claude/project-thread-zzgoy5']
 permissions: {contents: read}
-concurrency: {group: 'wedstrijd-${{ github.ref }}', cancel-in-progress: true}
+concurrency: {group: "wedstrijd-${{ startsWith(github.ref_name, 'claude/') && github.sha || github.ref }}", cancel-in-progress: true}
 jobs:
   plan:
     runs-on: ubuntu-24.04
