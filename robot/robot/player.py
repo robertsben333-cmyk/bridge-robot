@@ -97,9 +97,11 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.bijna = bijna                                               # bijna gelijk (IMP's): dan beslist het net, zoals Creole doet
+        if lia: from . import lia as LI; LI.zet()                     # seinen met de voorwaarden van Lia (lia.py), voor schrijver en lezer
         s.tel, s.telt, s.meer = tel, telt, 1                          # tellen.py: in SA resp. troef zoveel keer meer verdelingen als de telling zegt dat het erom gaat
         from . import plan as PL; s.pl, s.plan, s.plan_gew, s.plan_eind = PL.Plan(s) if plan else None, int(plan), plan_gew, plan_eind; s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
@@ -239,7 +241,9 @@ class Player:
         for g, u in zip(groups, U):
             q = lp[k:k + len(g)]; k += len(g); i = int(np.argmax(q)); hum = float(np.log(np.exp(q).sum())); v = sign * u + lam * max(hum, -6.0)
             rows.append(dict(card=g[i], cards=g, value=round(float(sign * u), 3), human=round(float(np.exp(hum)), 3), total=float(v)))
-        rows.sort(key=lambda r: -r['total']); info.update(options=rows); return rows[0]['card'], info
+        rows.sort(key=lambda r: -r['total'])
+        if s.bijna and len(rows) > 1: j = max((k for k, r in enumerate(rows) if rows[0]['total'] - r['total'] <= s.bijna), key=lambda k: (rows[k]['human'], -k)); rows.insert(0, rows.pop(j))
+        info.update(options=rows); return rows[0]['card'], info
     def signaal(s, B, c, info, hands, played, mover):
         """Een tegenspeler kiest uit kaarten van dezelfde kleur die vrijwel evenveel waard zijn de afgesproken kaart."""
         if not s.sig or s.sig['wij'] != 'xavier' or SEATS.index(mover) % 2 == B.di % 2: return c
