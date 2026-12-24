@@ -6,10 +6,88 @@ on:
     paths: ['pidgin/**', '.github/workflows/pidgin.yml']
 permissions: {contents: read}
 jobs:
-  look:
+  play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
+    env: {MODEL: PidginV4}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
-      - run: bash pidgin/job.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - run: |
+          python -m venv ~/venv; ~/venv/bin/pip install -q "numpy>=2" flask; ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          git init -q ~/pidgin; cd ~/pidgin; git fetch -q --depth 1 https://github.com/hsperr/pidgin 332715393f4a32c99bbcdfcedb1c75f9c0b72847; git checkout -q FETCH_HEAD
+          curl -sSfL -o server/models/pidginv3_1_bid_s20000.pt https://huggingface.co/hsperr/pidgin/resolve/main/pidginv3_1_bid_s20000.pt; ls -l server/models; sha256sum server/models/*.pt
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 0
+      - uses: actions/upload-artifact@v5
+        with: {name: ans0, path: ans0.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 1
+      - uses: actions/upload-artifact@v5
+        with: {name: ans1, path: ans1.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 2
+      - uses: actions/upload-artifact@v5
+        with: {name: ans2, path: ans2.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 3
+      - uses: actions/upload-artifact@v5
+        with: {name: ans3, path: ans3.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 4
+      - uses: actions/upload-artifact@v5
+        with: {name: ans4, path: ans4.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 5
+      - uses: actions/upload-artifact@v5
+        with: {name: ans5, path: ans5.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 6
+      - uses: actions/upload-artifact@v5
+        with: {name: ans6, path: ans6.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 7
+      - uses: actions/upload-artifact@v5
+        with: {name: ans7, path: ans7.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 8
+      - uses: actions/upload-artifact@v5
+        with: {name: ans8, path: ans8.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 9
+      - uses: actions/upload-artifact@v5
+        with: {name: ans9, path: ans9.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 10
+      - uses: actions/upload-artifact@v5
+        with: {name: ans10, path: ans10.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 11
+      - uses: actions/upload-artifact@v5
+        with: {name: ans11, path: ans11.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 12
+      - uses: actions/upload-artifact@v5
+        with: {name: ans12, path: ans12.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 13
+      - uses: actions/upload-artifact@v5
+        with: {name: ans13, path: ans13.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 14
+      - uses: actions/upload-artifact@v5
+        with: {name: ans14, path: ans14.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 15
+      - uses: actions/upload-artifact@v5
+        with: {name: ans15, path: ans15.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 16
+      - uses: actions/upload-artifact@v5
+        with: {name: ans16, path: ans16.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 17
+      - uses: actions/upload-artifact@v5
+        with: {name: ans17, path: ans17.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 18
+      - uses: actions/upload-artifact@v5
+        with: {name: ans18, path: ans18.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 19
+      - uses: actions/upload-artifact@v5
+        with: {name: ans19, path: ans19.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 20
+      - uses: actions/upload-artifact@v5
+        with: {name: ans20, path: ans20.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 21
+      - uses: actions/upload-artifact@v5
+        with: {name: ans21, path: ans21.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 22
+      - uses: actions/upload-artifact@v5
+        with: {name: ans22, path: ans22.npz, retention-days: 1}
+      - run: ~/venv/bin/python pidgin/job.py ~/pidgin $(cat pidgin/tag) 23
+      - uses: actions/upload-artifact@v5
+        with: {name: ans23, path: ans23.npz, retention-days: 1}
