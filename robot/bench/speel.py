@@ -64,7 +64,7 @@ def werk(v, a, b, map_, k, K, sp=None, na=None):
                     if key not in r:
                         t, c, _ = T.play(h, dl, vul, g['calls'], d, f, na=(B, vast) if B else None); r[key] = [t, ''.join(CARDS[x] for _, x in c), round(time.time() - t0, 1)]
                         if B: r[key + 'v'] = len(vast) - 1
-                    r[key + 'l'] = [[p, y.get('los', -1), y.get('n', 0), y.get('seconds', 0)] for p, _, _, y in T.log]
+                    r[key + 'l'] = [[p, y.get('los', -1), y.get('n', 0), y.get('seconds', 0), y.get('plan_s', 0)] for p, _, _, y in T.log]
         except Exception as e: r = dict(i=i, fout=repr(e)[:300], tb=traceback.format_exc()[-1500:])
         with open(out, 'a') as o: o.write(json.dumps(r) + '\n')
         ben_env.trim_heap(); n += 1

@@ -97,10 +97,10 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
-        s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
+        from . import plan as PL; s.pl, s.plan, s.plan_gew, s.plan_eind = PL.Plan(s) if plan else None, int(plan), plan_gew, plan_eind; s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
         s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket, s.nlead = gelijk, bon_sa, kap, kapv, poort, etiket, nlead; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
@@ -219,8 +219,16 @@ class Player:
         if len(j) < 2 or len(played) >= 44 or w @ (d.max(0) - d[b]) < 1e-6: return U
         datum = float((np.einsum('cnt,n->t', T, w) / len(T)) @ B.pts); nut = sign * imps(B.pts - datum).astype(float); x = s.vu.waarde(B, lay, w, [CI[c] for c in played], viewer, [CI[reps[k]] for k in j], nut)
         info['kijk'] = {reps[k]: (float(v[k]), float(x[i])) for i, k in enumerate(j)}; info['nop'] = s.vu.nop; v = v.copy(); y = v[j]; v[j] = (y + s.gk * (x - x.mean() + y.mean())) / (1 + s.gk); rest = [k for k in range(len(v)) if k not in j]; v[rest] = np.minimum(v[rest], v[j].min() - 1e-3); return sign * v
+    def plan_deel(s, B, lay, w, played, reps, U, DD, info):
+        """de leider weegt zijn beste kaarten opnieuw met een compleet plan per kaart (plan.py), op de plan zwaarste verdelingen"""
+        j = [k for k in np.argsort(-U) if U[k] >= U.max() - s.marge][:4]
+        if len(j) < 2 or not 1 <= len(played) <= s.plan_eind: return U
+        t0 = time.time(); i = np.argsort(-w, kind='stable')[:s.plan]; v = w[i] / w[i].sum(); datum = float(B.pts[DD[:, i].astype(int)].mean(0) @ v); nut = imps(B.pts - datum).astype(float) + s.slag * np.arange(14.)
+        x = s.pl.waarde(B, [lay[k] for k in i], v, [CI[c] for c in played], [CI[reps[k]] for k in j], nut); y = U[j]; U = U.copy(); U[j] = (y + s.plan_gew * (x - x.mean() + y.mean())) / (1 + s.plan_gew); rest = [k for k in range(len(U)) if k not in j]; U[rest] = np.minimum(U[rest], U[j].min() - 1e-3)
+        info['plan'] = {reps[k]: (round(float(a), 3), round(float(b), 3)) for k, a, b in zip(j, y, x)}; info['plan_s'] = round(time.time() - t0, 2); return U
     def kijk_deel(s, B, lay, w, played, viewer, reps, U, DD, sign, info):
         """vooruitkijken alleen als een tegenspeler in SA voorspeelt, op de kijk_sa zwaarste verdelingen; los van kap en poort"""
+        if s.plan and sign > 0: return s.plan_deel(B, lay, w, played, reps, U, DD, info)
         if not s.kijk_sa or not info.get('voor') or B.strain != 'N' or len(played) < 4: return U
         j = np.argsort(-w, kind='stable')[:int(s.kijk_sa)]; D = DD[:, j]; return s.kijk(B, [lay[i] for i in j], w[j] / w[j].sum(), played, viewer, reps, U, D, np.eye(14)[np.clip(D, 0, 13).astype(int)], sign, info)
     def choose(s, B, sign, groups, U, h, info, lam=None):
@@ -265,7 +273,7 @@ class Player:
         if s.nv and p < 48:                                            # twee trappen: alleen als de keuze ertoe doet, veel meer verdelingen
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv)
-            elif len(lay) > s.nk: j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
+            elif len(lay) > s.nk and not (s.plan and mover in side): j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
         if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
