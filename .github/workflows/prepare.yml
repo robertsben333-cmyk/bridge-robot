@@ -9,7 +9,7 @@ concurrency: {group: 'prepare'}
 jobs:
   run:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}

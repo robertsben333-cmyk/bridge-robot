@@ -23,6 +23,6 @@ if [ "$(get "j['do']")" = launch ]; then
   sleep 60; for k in $(seq 0 $((N-1))); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; done
 else
   git checkout -q "$BR"; O=proef/k$GITHUB_RUN_NUMBER; mkdir -p $O
-  for k in $(seq 0 $((N-1))); do for i in $(seq 60); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | grep -qiE 'running|queued' || break; sleep 30; done; kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/bridge-prepare-$k -p ~/o$k >/dev/null 2>&1 || true; cp ~/o$k/*.pt ~/o$k/*.txt $O/ 2>/dev/null || true; grep -hoE 'cores [0-9]+|done \[[0-9, -]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; done
+  for k in $(seq 0 $((N-1))); do for i in $(seq 300); do kaggle kernels status $U/bridge-prepare-$k 2>&1 | grep -qiE 'running|queued' || break; sleep 30; done; kaggle kernels status $U/bridge-prepare-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/bridge-prepare-$k -p ~/o$k >/dev/null 2>&1 || true; cp ~/o$k/*.pt ~/o$k/*.txt $O/ 2>/dev/null || true; grep -hoE 'cores [0-9]+|done \[[0-9, -]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; done
   cp $J $O/; git config user.name bot; git config user.email bot@users.noreply.github.com; git add proef; git commit -qm "prepared k$GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
 fi
