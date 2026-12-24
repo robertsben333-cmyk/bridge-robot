@@ -44,7 +44,7 @@ def telvugraph(N, goed):
     schrijf(N, f'{W}/nieuw.w0.jsonl'); import shutil; shutil.copy('prive/spellen/vugraph/tafels.jsonl', W); x = []
     if O['basis']: schrijf(lees(f"prive/spellen/vugraph/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl'); x = ['oud']
     t = [f"**{O['als']}** (vugraph), tafels {A} tot {B}: {len(goed)} klaar, {len(N) - len(goed)} fouten", '```']
-    for a in ([], x) if x else ([],): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.vugraph', 'tel', W, 'nieuw', *a], cwd='robot', env=omgeving(), capture_output=True, text=True); t.append(r.stdout + (r.stderr[-1500:] if r.returncode else ''))
+    for a in ([], x, ['ruw'], x + ['ruw']) if x else ([], ['ruw']): r = subprocess.run([PY, '-W', 'ignore', '-m', 'bench.vugraph', 'tel', W, 'nieuw', *a], cwd='robot', env=omgeving(), capture_output=True, text=True); t.append(r.stdout + (r.stderr[-1500:] if r.returncode else ''))
     return t + ['```']
 def meting(d, m):
     """soort 'meting': python -m bench.<variant> meet A B MAP K DEEL, schrijft regels met een i naar MAP/meting.w*.jsonl; 'tel' vat ze samen"""

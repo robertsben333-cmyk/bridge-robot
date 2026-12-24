@@ -97,11 +97,11 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0.):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
-        s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
-        from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk, breed) if kijk else None, gk, marge
+        s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
+        from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
         s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket, s.nlead = gelijk, bon_sa, kap, kapv, poort, etiket, nlead; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
         s.dt = torch.bfloat16 if torch.backends.cpu.get_cpu_capability() == 'AVX512' else torch.float32
@@ -132,6 +132,16 @@ class Player:
         with torch.inference_mode():
             X, left = HN.running(O, M, cnt.expand(n, 4)); lg, b, c = HN.hand_logits_hid(s.hn, h.expand(n, -1), X, left, M)
             return torch.zeros(n).index_add_(0, b, Fn.log_softmax(lg, -1).gather(1, O[b, c].long()[:, None])[:, 0]).numpy().astype(float)
+    def begin(s, B, own, hands, played, viewer):
+        """log-kans van verdelingen (n,52) volgens HandNet vlak na de uitkomst: alleen bieding, eigen hand, dummy en de eerste kaart"""
+        h, m, cnt, _ = s.look(B, hands, played[:1], viewer); return s.logp(h, m, cnt, own)
+    def weeg_mens(s, B, own, hands, played, pc, ps, viewer, wie):
+        """log-gewicht tegen mensen. Een los model van hun bieding is er niet, dus dat deel (met de uitkomst) komt van HandNet;
+        elke kaart daarna telt als kans op die kaart bij die hand."""
+        x = s.begin(B, own, hands, played, viewer)
+        if len(pc) > 1:
+            rz = [r for r in (0, 1, 3) if r != B.rel(viewer)]; x = x + s.kbm * (s.wg.kaart(B, own, pc, ps, rz) - s.wg.kaart(B, own, pc[:1], ps[:1], rz))
+        return x + (s.lz.corr(B, own, pc, ps, wie) if wie else 0)
     def weeg(s, B, own, h, m, cnt, pc, ps, viewer, wie):
         """log-gewicht van verdelingen volgens Bayes (weger.py), gedeeld door de trekkans van HandNet"""
         rz = [r for r in ((0, 1, 3) if pc else (0, 1, 2, 3)) if r != B.rel(viewer)]; x = s.kt * s.wg.kaart(B, own, pc, ps, rz) + (s.wg.bod(B, own, rz) if B.system == 'ben' else 0)
@@ -139,7 +149,7 @@ class Player:
     def deals_bayes(s, B, hands, played, viewer, n):
         """Voorraad van HandNet-trekkingen met Bayes-gewichten; voor het rekenwerk n ervan, met een vaste loting per verdeling
         (prioriteit gewicht / loting), zodat van kaart tot kaart zo veel mogelijk dezelfde verdelingen meedoen."""
-        h, m, cnt, kn = s.look(B, hands, played, viewer); pc = [CI[c] for c in played]; ps = [SEATS.index(x) for x in s.R.history_seats(played, s.R.LHO[B.dec], B.trump)[0]]; wie = s.wie(B, viewer); f = lambda own: s.weeg(B, own, h, m, cnt, pc, ps, viewer, wie)
+        h, m, cnt, kn = s.look(B, hands, played, viewer); pc = [CI[c] for c in played]; ps = [SEATS.index(x) for x in s.R.history_seats(played, s.R.LHO[B.dec], B.trump)[0]]; wie = s.wie(B, viewer); f = (lambda own: s.weeg(B, own, h, m, cnt, pc, ps, viewer, wie)) if B.system == 'ben' else lambda own: s.weeg_mens(B, own, hands, played, pc, ps, viewer, wie)
         O, lb, u = np.zeros((0, 52), np.int8), np.zeros(0), np.zeros(0); pool = s.pool.get(viewer, {})
         if pool.get('key') == B.uid:
             O, lb, u = pool['own'], pool['lb'], pool['u']; ok = np.ones(len(O), bool)
@@ -163,7 +173,7 @@ class Player:
         if s.bl and pc and viewer not in (B.dec, s.R.PARTNER[B.dec]): x = np.log(w + 1e-300) + s.wg.blunder(B, O, pc, s.bl); w = np.exp(x - x.max()); w /= w.sum()      # niet in de voorraad: anders telt het volgende keer dubbel
         return [{B.seat(r): [CARDS[c] for c in range(52) if o[c] == r] for r in range(4)} for o in O], w, h
     def deals(s, B, hands, played, viewer, n=None):
-        if s.bayes and B.system == 'ben': return s.deals_bayes(B, hands, played, viewer, n or s.n)
+        if s.bayes and (B.system == 'ben' or s.bm): return s.deals_bayes(B, hands, played, viewer, n or s.n)
         return s.deals_hn(B, hands, played, viewer, n)
     def deals_hn(s, B, hands, played, viewer, n=None):
         """Verdelingen met gewicht. Wat van de vorige beurt nog past blijft staan en krijgt een nieuw gewicht (kans nu / kans toen);
@@ -207,6 +217,10 @@ class Player:
         if len(j) < 2 or len(played) >= 44 or w @ (d.max(0) - d[b]) < 1e-6: return U
         datum = float((np.einsum('cnt,n->t', T, w) / len(T)) @ B.pts); nut = sign * imps(B.pts - datum).astype(float); x = s.vu.waarde(B, lay, w, [CI[c] for c in played], viewer, [CI[reps[k]] for k in j], nut)
         info['kijk'] = {reps[k]: (float(v[k]), float(x[i])) for i, k in enumerate(j)}; info['nop'] = s.vu.nop; v = v.copy(); y = v[j]; v[j] = (y + s.gk * (x - x.mean() + y.mean())) / (1 + s.gk); rest = [k for k in range(len(v)) if k not in j]; v[rest] = np.minimum(v[rest], v[j].min() - 1e-3); return sign * v
+    def kijk_deel(s, B, lay, w, played, viewer, reps, U, DD, sign, info):
+        """vooruitkijken alleen als een tegenspeler in SA voorspeelt, op de kijk_sa zwaarste verdelingen; los van kap en poort"""
+        if not s.kijk_sa or not info.get('voor') or B.strain != 'N' or len(played) < 4: return U
+        j = np.argsort(-w, kind='stable')[:int(s.kijk_sa)]; D = DD[:, j]; return s.kijk(B, [lay[i] for i in j], w[j] / w[j].sum(), played, viewer, reps, U, D, np.eye(14)[np.clip(D, 0, 13).astype(int)], sign, info)
     def choose(s, B, sign, groups, U, h, info, lam=None):
         lam = (s.lam_voor if s.lam_voor is not None and info.get('voor') else s.lam) if lam is None else lam      # lam_voor: het menselijk oordeel als een tegenspeler voorspeelt
         with torch.inference_mode(): lp = Fn.log_softmax(s.hn.pol(h)[0, [CI[c] for g in groups for c in g]].float(), 0).numpy()
@@ -250,7 +264,7 @@ class Player:
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv)
             elif len(lay) > s.nk: j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
-        if s.kap and s.vk and not s.vu and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
+        if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
         won = sum(x in side for x in winners); k = len(winners); rem = 13 - k; rel = {x: B.rel(x) for x in SEATS}; sign = 1 if mover in side else -1
@@ -268,7 +282,8 @@ class Player:
             P = Fn.softmax(res.float(), -1).numpy()
         T = np.stack([api._tdists(P[i * N:(i + 1) * N], DD[i].astype(int)) for i in range(len(reps))])
         U = s.value(B, T, np.stack(DD), w); need = B.need; info.update(n=N, DD=np.stack(DD).astype(np.int8), p_make=[round(float(w @ T[i][:, need:].sum(1)), 3) for i in range(len(reps))], reps=reps, dd_make=[round(float(w @ (DD[i] >= need)), 3) for i in range(len(reps))])
-        if s.vu: U = s.kijk(B, lay, w, played, viewer, reps, U, np.stack(DD), T, sign, info)
+        if s.kijk_alles: U = s.kijk(B, lay, w, played, viewer, reps, U, np.stack(DD), T, sign, info)
+        else: U = s.kijk_deel(B, lay, w, played, viewer, reps, U, np.stack(DD), sign, info)
         s.sl = {r: float(w @ (x + (P[i * N:(i + 1) * N] @ np.arange(-3, 4)) * .5)) for i, (r, x) in enumerate(zip(reps, DD))}; c, info = s.choose(B, sign, gr, U, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
     def kaart_kap(s, B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0):
         """als het vervolg van card, met Vkaart op alleen de kap zwaarste verdelingen (kap > 0): double dummy oordeelt over alle verdelingen,
@@ -282,7 +297,7 @@ class Player:
             q = np.split(np.exp(lp), np.cumsum([len(g) for g in gr])[:-1]); hum = [float(y.sum()) for y in q]; x = kenmerken(B, p, sign, gr, DD, w, UD, hum, s.__dict__.get('info_ess', 0.))
             if s.pt and s.pt.winst(x) < s.poort:
                 info.update(n=len(lay), kap=0, DD=DD.astype(np.int8), reps=reps, dd_make=[round(float(w @ (d >= B.need)), 3) for d in DD]); info['p_make'] = info['dd_make']
-                s.sl = {r: float(w @ DD[i]) for i, r in enumerate(reps)}; c, info = s.choose(B, sign, gr, UD, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
+                s.sl = {r: float(w @ DD[i]) for i, r in enumerate(reps)}; UD = s.kijk_deel(B, lay, w, played, viewer, reps, UD, DD, sign, info); c, info = s.choose(B, sign, gr, UD, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
         j = np.argsort(-w, kind='stable')[:m]; wj = w[j] / w[j].sum(); sub = [lay[i] for i in j]; Dj = DD[:, j]; S, C, *_, own, _ = s.features(B, sub, hands)
         got = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played + [c]) for c in reps for d in sub]) if p >= 4 else None; XS, XC = [], []
         for i, c in enumerate(reps): h2 = played + [c]; _, w2, mv2 = R.history_seats(h2, R.LHO[B.dec], B.trump); xs, xc = R.state_inputs(S, C, own, h2, Dj[i], B.need, sum(x in side for x in w2), rel[mv2]); XS.append(xs); XC.append(xc)
@@ -291,6 +306,7 @@ class Player:
         U = UD + (oordeel(T, wj) - oordeel(Ej, wj)) / (1 + s.dd)
         if s.etiket:                                                   # wat had Vkaart uitgemaakt? (IMP's volgens het volle oordeel)
             z = s.lam * np.maximum(np.log(np.maximum(hum, 1e-12)), -6.); a, b = int(np.argmax(sign * UD + z)), int(np.argmax(sign * U + z)); info['etiket'] = (x.tolist(), float((sign * U + z)[b] - (sign * U + z)[a]), int(a != b))
+        U = s.kijk_deel(B, lay, w, played, viewer, reps, U, DD, sign, info)
         info.update(n=len(lay), kap=m, DD=DD.astype(np.int8), p_make=[round(float(wj @ t[:, B.need:].sum(1)), 3) for t in T], reps=reps, dd_make=[round(float(w @ (d >= B.need)), 3) for d in DD])
         s.sl = {r: float(w @ DD[i] + wj @ (P[i * m:(i + 1) * m] @ np.arange(-3, 4)) * .5) for i, r in enumerate(reps)}; c, info = s.choose(B, sign, gr, U, h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=round(time.time() - t0, 2))
     def terug(s, B, got, N, reps, played, mover, rem):

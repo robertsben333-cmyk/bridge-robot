@@ -3,7 +3,7 @@
   python -m bench.vugraph haal LINMAP                    haalt de gekozen segmenten van bridgebase.com (een keer, rustig aan)
   python -m bench.vugraph maak LINMAP MAP                lin-bestanden naar MAP/tafels.jsonl, zonder namen, elk spel met beide zalen
   python -m bench.vugraph speel VARIANT A B MAP [K]      tafels A..B; uitvoer MAP/VARIANT.w*.jsonl
-  python -m bench.vugraph tel MAP VARIANT [VARIANT2]
+  python -m bench.vugraph tel MAP VARIANT [VARIANT2] [ruw]  telt een herhaalde vergissing van de robot een keer; ruw: elke keer
 
 De robot krijgt wat de expert zag: eigen hand, dummy, bieding en de kaarten tot dan toe. De spelers aan tafel reageren niet op de robot, dus
 speelt hij niet verder: beide kaarten worden gewogen op het echte spel (double dummy, in IMP's). Dat is per kaart niet eerlijk en gemiddeld wel;
@@ -81,8 +81,27 @@ def speel(v, a, b, m, K=4):
             finally: sys.stdout.flush(); sys.stderr.flush(); os._exit(rc)
         Q.append(pid)
     if any([os.waitstatus_to_exitcode(os.waitpid(q, 0)[1]) for q in Q]): sys.exit('een proces stopte')
-def tel(m, v, v2=None):
-    T = {t['i']: t for t in tafels(m)}; A = lees(m, v); C = lees(m, v2) if v2 else None; I = [i for i, r in A.items() if 'rows' in r and (C is None or 'rows' in C.get(i, {}))]; sp = [T[i]['deal'] for i in I]; U = sorted(set(sp)); g = np.array([U.index(x) for x in sp])
+def zetels(t):
+    """zetel (0..3, NOZW) van elke gespeelde kaart, zonder de rekencode te laden"""
+    pl = [t['kaarten'][j:j + 2] for j in range(0, len(t['kaarten']), 2)]; tr = t['contract'][1]; w = ('NESW'.index(t['dec']) + 1) % 4; uit = []; hoog = lambda c, led: (c[0] == tr, c[0] == led, -'AKQJT98765432'.index(c[1]))
+    for q in range(0, len(pl), 4):
+        s = pl[q:q + 4]; uit += [(w + k) % 4 for k in range(len(s))]; w = (w + max(range(len(s)), key=lambda k: hoog(s[k], s[0][0]))) % 4
+    return uit
+def eenmalig(t, r):
+    """De expert speelt door alsof de robot zijn fout niet maakte, dus dezelfde fout komt bij elke volgende kaart terug. Per zetel en kleur van de
+    gekozen kaart telt daarom alleen het grootste verlies van de robot; bij de andere keren geldt hij als foutloos. Fouten van de expert zijn echt
+    gemaakt en tellen allemaal."""
+    se = zetels(t); groep = {}; rows = [list(x) for x in r['rows']]
+    for j, x in enumerate(rows):
+        if x[4] > 0: groep.setdefault((se[x[0]], x[2][0]), []).append(j)
+    for js in groep.values():
+        k = min(js, key=lambda j: (rows[j][7], -rows[j][4], j))
+        for j in js:
+            if j != k: rows[j][4] = 0; rows[j][6] = -rows[j][8]; rows[j][7] = 0
+    return {**r, 'rows': rows}
+def tel(m, v, v2=None, ruw=None):
+    if v2 == 'ruw': v2, ruw = None, 'ruw'
+    T = {t['i']: t for t in tafels(m)}; een = (lambda D: D) if ruw else lambda D: {i: eenmalig(T[i], r) if 'rows' in r else r for i, r in D.items()}; A = een(lees(m, v)); C = een(lees(m, v2)) if v2 else None; print('elke vergissing telt elke keer' if ruw else 'herhaalde vergissing telt een keer'); I = [i for i, r in A.items() if 'rows' in r and (C is None or 'rows' in C.get(i, {}))]; sp = [T[i]['deal'] for i in I]; U = sorted(set(sp)); g = np.array([U.index(x) for x in sp])
     print(f"{v}: {len(I)} tafels, {len(U)} spellen, {sum('fout' in r for r in A.values())} fouten, {np.mean([A[i]['t'] for i in I]):.0f} s per tafel; per tafel, + is beter voor de robot (standaardfout, per spel gegroepeerd)")
     def rij(naam, f, w):
         y = np.array([sum(f(x) for x in A[i]['rows'] if w(x)) - (sum(f(x) for x in C[i]['rows'] if w(x)) if C else 0) for i in I], float); d = y - y.mean(); return f'{naam} {y.mean():+.3f} ({(np.bincount(g, d, len(U)) ** 2).sum() ** .5 / len(I):.3f})'
