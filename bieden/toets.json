@@ -2,41 +2,19 @@
  "branch": "claude/project-thread-ipdyq0",
  "net": "nets/51510287151/0.pt",
  "boards": 12000,
- "from": 350000,
+ "from": 362000,
  "variants": [
   {
-   "name": "v12",
-   "ref": "294065c",
+   "name": "old",
+   "ref": "e6be117",
    "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "PLAYOUT": "1",
-    "STEP": "25"
+    "PLAYOUT": "0"
    }
   },
   {
-   "name": "v13",
-   "ref": "e0886db",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "PLAYOUT": "1",
-    "STEP": "25"
-   }
+   "name": "v15",
+   "ref": "29388f6",
+   "env": {}
   }
  ]
 }
