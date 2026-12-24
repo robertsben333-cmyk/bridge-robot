@@ -1,0 +1,42 @@
+name: Board search
+run-name: "Board search ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-yemmo4']
+    paths: ['bieden/zoek.json']
+permissions: {contents: read}
+concurrency: {group: 'zoek-${{ github.ref }}', cancel-in-progress: false}
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7]}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'toets1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/zoek.sh play ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'zoek${{ matrix.part }}', path: 'zoek*.enc', retention-days: 1}
+  count:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        with: {path: ~/venv, key: 'toets1-${{ runner.os }}'}
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'zoek*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/zoek.sh count

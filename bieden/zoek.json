@@ -1,0 +1,10 @@
+{
+ "name": "v7",
+ "ref": "da00511",
+ "net": "nets/51510287151/0.pt",
+ "env": {"GROUP": "1", "SCAP": "1", "PCAP": "4", "BSTR": "3", "CATCH": "1", "EVP": "3"},
+ "from": 1002000,
+ "boards": 120000,
+ "packs": 20,
+ "per": 40
+}
