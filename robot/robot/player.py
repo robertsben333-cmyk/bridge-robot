@@ -100,7 +100,7 @@ class Player:
     def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
-        s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
+        s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
         s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket, s.nlead = gelijk, bon_sa, kap, kapv, poort, etiket, nlead; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
@@ -124,6 +124,8 @@ class Player:
         tok = np.empty((1, HN.ML), np.int32); m = np.zeros((1, 52), np.int8); cnt = np.zeros((1, 4), np.int64)
         HN.features(own, pl, B.auc[None], B.meta[None], np.array([len(played)]), np.array([B.rel(viewer)]), tok, m, cnt); L = int((tok != HN.NTOK - 1).sum())
         T = tok[:, :L] if not (B.system == 'ben' and getattr(s.hn, 'dom', 0)) else np.concatenate([tok[:, :L], [[HN.NTOK]]], 1).astype(np.int32)
+        for c, r in (s.orakel or {}).items():                         # alleen voor metingen (bench/seinplafond.py): kaarten waarvan de plek verklapt is
+            if m[0, c]: kn[c] = r; cnt[0, r] -= 1; m[0, c] = 0
         with torch.inference_mode(): h = s.hn.enc(torch.from_numpy(T))
         return h, torch.from_numpy(m), torch.from_numpy(cnt), kn
     def logp(s, h, m, cnt, own):
