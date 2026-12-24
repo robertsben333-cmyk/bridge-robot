@@ -6,7 +6,7 @@
  "variants": [
   {
    "name": "base",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -15,12 +15,13 @@
     "CATCH": "1",
     "EVP": "3",
     "OPEN": "1",
-    "HFIT": "1"
+    "HFIT": "1",
+    "KEEP": "30000"
    }
   },
   {
    "name": "two",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -34,12 +35,14 @@
     "PMARG": "0.3",
     "PZ": "1",
     "CH": "25",
-    "PMC": "12"
+    "PMC": "12",
+    "KEEP": "30000",
+    "PDIAG": "1"
    }
   },
   {
    "name": "one",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -52,12 +55,13 @@
     "PLAN": "1",
     "PMARG": "0.3",
     "PZ": "1",
-    "CH": "25"
+    "CH": "25",
+    "KEEP": "30000"
    }
   },
   {
    "name": "big",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -72,12 +76,13 @@
     "PZ": "1",
     "CH": "25",
     "PMC": "12",
-    "PM": "80"
+    "PM": "80",
+    "KEEP": "30000"
    }
   },
   {
    "name": "fast",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -92,12 +97,13 @@
     "PZ": "1",
     "CH": "25",
     "PMC": "12",
-    "POVER": "5"
+    "POVER": "5",
+    "KEEP": "30000"
    }
   },
   {
    "name": "wide",
-   "ref": "f5f407d",
+   "ref": "641f6db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -112,7 +118,8 @@
     "PZ": "1.5",
     "CH": "25",
     "PMC": "12",
-    "PTOP": "6"
+    "PTOP": "6",
+    "KEEP": "30000"
    }
   }
  ]
