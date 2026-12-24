@@ -1,0 +1,9 @@
+{"branch": "claude/project-thread-ipdyq0", "net": "nets/51510287151/0.pt", "from": 230000, "boards": 16000,
+ "variants": [
+  {"name": "base", "env": {}},
+  {"name": "lcap", "env": {"LCAP": "1"}},
+  {"name": "s1p4", "env": {"SCAP": "1", "PCAP": "4"}},
+  {"name": "s1p3k4", "env": {"SCAP": "1", "PCAP": "3", "SLK": "4"}},
+  {"name": "s1p2k3", "env": {"SCAP": "1", "PCAP": "2", "SLK": "3"}},
+  {"name": "s0p3", "env": {"SCAP": "0.5", "PCAP": "3"}}
+ ]}
