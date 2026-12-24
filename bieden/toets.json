@@ -6,7 +6,7 @@
  "variants": [
   {
    "name": "current",
-   "ref": "e402997",
+   "ref": "f1c724946840c2fd4d4628d3e3f662873917a79a",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -16,59 +16,18 @@
     "EVP": "3",
     "OPEN": "1",
     "HFIT": "2",
-    "KEEP": "30000",
     "GP": "1",
     "XW": "7",
     "FIVE": "2",
     "PCN": "3",
     "PLAN": "1",
-    "CH": "50",
-    "PFIRST": "0",
-    "PM": "40",
-    "POVER": "12",
-    "PMC": "12",
-    "PMN": "80",
-    "PCUT": "99",
-    "PFL": "0.02",
-    "PSH": "2",
-    "PWID": "0",
-    "PTOP": "3",
-    "PMIN": "0.01",
-    "PPTS": "0",
-    "PUNG": "0"
-   }
-  },
-  {
-   "name": "full",
-   "ref": "e402997",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "KEEP": "30000",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
-    "PLAN": "1",
-    "CH": "50",
-    "PFIRST": "0",
-    "PM": "40",
-    "POVER": "12",
-    "PMC": "12",
-    "PMN": "80",
-    "PCUT": "99",
-    "PDIAG": "1"
+    "CH": "10",
+    "KEEP": "30000"
    }
   },
   {
    "name": "fast",
-   "ref": "e402997",
+   "ref": "47f8edb",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -78,18 +37,46 @@
     "EVP": "3",
     "OPEN": "1",
     "HFIT": "2",
-    "KEEP": "30000",
     "GP": "1",
     "XW": "7",
     "FIVE": "2",
     "PCN": "3",
     "PLAN": "1",
-    "CH": "50"
+    "CH": "20",
+    "KEEP": "30000",
+    "PDIAG": "1"
+   }
+  },
+  {
+   "name": "full",
+   "ref": "47f8edb",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "3",
+    "PLAN": "1",
+    "CH": "20",
+    "KEEP": "30000",
+    "PFIRST": "0",
+    "PM": "40",
+    "POVER": "12",
+    "PMC": "12",
+    "PMN": "80",
+    "PCUT": "99"
    }
   },
   {
    "name": "faster",
-   "ref": "e402997",
+   "ref": "47f8edb",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -99,13 +86,13 @@
     "EVP": "3",
     "OPEN": "1",
     "HFIT": "2",
-    "KEEP": "30000",
     "GP": "1",
     "XW": "7",
     "FIVE": "2",
     "PCN": "3",
     "PLAN": "1",
-    "CH": "50",
+    "CH": "20",
+    "KEEP": "30000",
     "PMC": "5",
     "PMN": "40",
     "PTOP": "3",
@@ -113,8 +100,8 @@
    }
   },
   {
-   "name": "pen",
-   "ref": "e402997",
+   "name": "low",
+   "ref": "47f8edb",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -124,14 +111,14 @@
     "EVP": "3",
     "OPEN": "1",
     "HFIT": "2",
-    "KEEP": "30000",
     "GP": "1",
     "XW": "7",
     "FIVE": "2",
     "PCN": "3",
     "PLAN": "1",
-    "CH": "50",
-    "PDPEN": "2.5"
+    "CH": "20",
+    "KEEP": "30000",
+    "PMARG": ".1"
    }
   }
  ]
