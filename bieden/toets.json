@@ -1,9 +1,121 @@
-{"branch": "claude/project-thread-ipdyq0", "net": "nets/51510287151/0.pt", "from": 230000, "boards": 16000,
+{
+ "branch": "claude/project-thread-ipdyq0",
+ "net": "nets/51510287151/0.pt",
+ "from": 230000,
+ "boards": 16000,
  "variants": [
-  {"name": "base", "env": {}},
-  {"name": "lcap", "env": {"LCAP": "1"}},
-  {"name": "s1p4", "env": {"SCAP": "1", "PCAP": "4"}},
-  {"name": "s1p3k4", "env": {"SCAP": "1", "PCAP": "3", "SLK": "4"}},
-  {"name": "s1p2k3", "env": {"SCAP": "1", "PCAP": "2", "SLK": "3"}},
-  {"name": "s0p3", "env": {"SCAP": "0.5", "PCAP": "3"}}
- ]}
+  {
+   "name": "base",
+   "ref": "afcd180",
+   "env": {}
+  },
+  {
+   "name": "nogroup",
+   "ref": "bbffe15",
+   "env": {
+    "SCAP": "1",
+    "PCAP": "4"
+   }
+  },
+  {
+   "name": "g",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4"
+   }
+  },
+  {
+   "name": "nfcap",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "NFCAP": "1"
+   }
+  },
+  {
+   "name": "pull",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "PULL": "1"
+   }
+  },
+  {
+   "name": "cue",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "CUE": "1"
+   }
+  },
+  {
+   "name": "bstr",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "1"
+   }
+  },
+  {
+   "name": "hslk",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "HSLK": "-1"
+   }
+  },
+  {
+   "name": "self",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "SELF": "1"
+   }
+  },
+  {
+   "name": "all",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "NFCAP": "1",
+    "PULL": "1",
+    "CUE": "1",
+    "BSTR": "1",
+    "HSLK": "-1",
+    "SELF": "1"
+   }
+  },
+  {
+   "name": "strict",
+   "ref": "bbffe15",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "2",
+    "NFCAP": "1",
+    "PULL": "1",
+    "CUE": "1",
+    "BSTR": "1",
+    "HSLK": "-1",
+    "SELF": "1",
+    "SLK": "3"
+   }
+  }
+ ]
+}
