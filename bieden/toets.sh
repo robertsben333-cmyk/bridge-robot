@@ -15,7 +15,7 @@ if [ "$1" = play ]; then
   cd ~/uit; tar cz * | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc
 else
   cd ~/uit; for f in $R/part*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -in $f | tar xz; done
-  python ~/data/robot/tel.py ~/uit $J 2>&1 | tee report.txt; { echo '```'; cat report.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY; cat *.log | grep -v ' s$' > errors.txt || true; rm -f *.log
+  python ~/data/robot/ptel.py ~/uit $J 2>&1 | tee report.txt; { echo '```'; cat report.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY; cat *.log | grep -v ' s$' > errors.txt || true; rm -f *.log
   cd ~/data; git checkout -q "$BR"; mkdir -p toets/$GITHUB_RUN_NUMBER; cp ~/uit/* $J toets/$GITHUB_RUN_NUMBER/; git config user.name bot; git config user.email bot@users.noreply.github.com
   git add toets; git commit -qm "test $GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
 fi
