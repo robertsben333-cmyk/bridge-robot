@@ -1,0 +1,31 @@
+name: Oplosser
+# Vergelijkt een andere double-dummy-oplosser met de onze. Bouwt code van derden, dus zonder sleutels en zonder prive bestanden.
+on:
+  push:
+    branches: ['run/oplosser*', 'claude/project-thread-zzgoy5']
+    paths: ['.github/workflows/oplosser.yml', 'robot/bench/oplosser.py']
+permissions: {contents: read}
+jobs:
+  meet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - name: Onze oplosser
+        run: |
+          SDS=2b1084821b1e0d460d333316af88f4b66712676d
+          mkdir ~/sds; cd ~/sds; git init -q; git remote add origin https://github.com/robertsben333-cmyk/single-dummy-solver.git
+          git sparse-checkout set --no-cone /rdd/data/; git fetch -q --depth 1 --filter=blob:none origin $SDS; git checkout -q FETCH_HEAD
+          mkdir -p $GITHUB_WORKSPACE/robot/motor/rdd/data; cp -r rdd/data/. $GITHUB_WORKSPACE/robot/motor/rdd/data/
+      - name: ddfast
+        run: |
+          python3.12 -m venv ~/venv; . ~/venv/bin/activate; pip install -q nanobind numpy
+          git clone -q --recursive https://github.com/randalburns/ddfast.git ~/ddfast; cd ~/ddfast; git rev-parse HEAD
+          git clone -q --depth 1 --branch 1.4.0 https://github.com/google/highway build/highway
+          export ARCH=-march=x86-64-v3; LIBONLY=1 sh scripts/build.sh 2>&1 | tail -5; sh python/build.sh 2>&1 | tail -5; ls -la python/ddfast bin || true
+      - name: Vergelijken
+        run: |
+          . ~/venv/bin/activate; lscpu | grep 'Model name'
+          export DDFAST_TABLES=$HOME/tabellen; mkdir -p $DDFAST_TABLES
+          PYTHONPATH=$HOME/ddfast/python:robot/motor RDD_MSOLVER_THREADS=1 python robot/bench/oplosser.py | tee -a $GITHUB_STEP_SUMMARY

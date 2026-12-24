@@ -57,17 +57,20 @@ def maak(lin, m):
     print(len(T), 'tafels,', len({t['deal'] for t in T}), 'spellen, kaarten per tafel', round(np.mean([len(t['kaarten']) / 2 for t in T]), 1), 'weg:', weg)
 def tafels(m): return [json.loads(l) for l in open(f'{m}/tafels.jsonl')]
 def werk(v, a, b, m, k, K, P):
-    import zlib; from robot.player import Board, SEATS, SU, FP, dds, imps; from rdd import msolver; msolver._pool = None; R = P.R; klaar = set(lees(m, v)); T = tafels(m)[a:b][k::K]
+    import zlib; from robot.player import Board, SEATS, SU, FP, dds, imps; from rdd import msolver; msolver._pool = None; R = P.R; klok = [0.]; f0 = dds.solve
+    def gemeten(*a, **k):
+        t = time.time(); r = f0(*a, **k); klok[0] += time.time() - t; return r
+    dds.solve = gemeten; klaar = set(lees(m, v)); T = tafels(m)[a:b][k::K]
     for t in T:
         if t['i'] in klaar: continue
         try:
-            B = Board(t['dealer'], t['vul'], t['calls'], 'IMPs', 'mens'); H = {z: [SU[j] + y for j, s in enumerate(x.split('.')) for y in s] for z, x in zip(SEATS, t['deal'][2:].split(' '))}; pl = [t['kaarten'][j:j + 2] for j in range(0, len(t['kaarten']), 2)]; du = R.PARTNER[B.dec]; se, win, _ = R.history_seats(pl, R.LHO[B.dec], B.trump); n = min(len(pl), 48); rows = []; t0 = time.time()
+            B = Board(t['dealer'], t['vul'], t['calls'], 'IMPs', 'mens'); H = {z: [SU[j] + y for j, s in enumerate(x.split('.')) for y in s] for z, x in zip(SEATS, t['deal'][2:].split(' '))}; pl = [t['kaarten'][j:j + 2] for j in range(0, len(t['kaarten']), 2)]; du = R.PARTNER[B.dec]; se, win, _ = R.history_seats(pl, R.LHO[B.dec], B.trump); n = min(len(pl), 48); rows = []; t0 = time.time(); klok[0] = 0.
             for p, r in enumerate(dds.solve([FP._position(R, H, B.dec, B.strain, B.trump, pl[:p]) for p in range(n)])):
                 if max(r.values()) == min(r.values()): continue
                 mv = se[p]; decl = mv in (B.dec, du); vw = B.dec if decl else mv; z = zlib.crc32(f"{t['i']}.{p}".encode()); P.pool = {}; P.gen.manual_seed(z); P.rng = np.random.default_rng(z)
                 c = (P.lead(B, H[mv]) if not p else P.card(B, {vw: H[vw], du: H[du]}, pl[:p]))[0]; won = sum(x in (B.dec, du) for x in win[:p // 4]); st = lambda x: B.pts[won + (r[x] if decl else 13 - p // 4 - r[x])]; be = max(r, key=r.get); q = lambda x, y: int(imps(st(x) - st(y))) * (1 if decl else -1)
                 rows.append([p, 'uitkomst' if not p else 'leider' if decl else 'tegen', c, pl[p], max(r.values()) - r[c], max(r.values()) - r[pl[p]], q(c, pl[p]), q(c, be), q(pl[p], be)])
-            u = dict(i=t['i'], sa=B.strain == 'N', rows=rows, t=round(time.time() - t0, 1))
+            u = dict(i=t['i'], sa=B.strain == 'N', rows=rows, t=round(time.time() - t0, 1), dd=round(klok[0], 1))
         except Exception as e: import traceback; u = dict(i=t['i'], fout=repr(e)[:300], tb=traceback.format_exc()[-800:])
         with open(f'{m}/{v}.w{k}.jsonl', 'a') as o: o.write(json.dumps(u) + '\n')
 def speel(v, a, b, m, K=4):
@@ -101,7 +104,7 @@ def eenmalig(t, r):
     return {**r, 'rows': rows}
 def tel(m, v, v2=None, ruw=None):
     if v2 == 'ruw': v2, ruw = None, 'ruw'
-    T = {t['i']: t for t in tafels(m)}; een = (lambda D: D) if ruw else lambda D: {i: eenmalig(T[i], r) if 'rows' in r else r for i, r in D.items()}; A = een(lees(m, v)); C = een(lees(m, v2)) if v2 else None; print('elke vergissing telt elke keer' if ruw else 'herhaalde vergissing telt een keer'); I = [i for i, r in A.items() if 'rows' in r and (C is None or 'rows' in C.get(i, {}))]; sp = [T[i]['deal'] for i in I]; U = sorted(set(sp)); g = np.array([U.index(x) for x in sp])
+    T = {t['i']: t for t in tafels(m)}; een = (lambda D: D) if ruw else lambda D: {i: eenmalig(T[i], r) if 'rows' in r else r for i, r in D.items()}; A = een(lees(m, v)); C = een(lees(m, v2)) if v2 else None; dd = [r['dd'] / max(r['t'], .1) for r in A.values() if 'dd' in r]; print(f'open kaarten oplossen: {np.mean(dd):.0%} van de tijd') if dd else None; print('elke vergissing telt elke keer' if ruw else 'herhaalde vergissing telt een keer'); I = [i for i, r in A.items() if 'rows' in r and (C is None or 'rows' in C.get(i, {}))]; sp = [T[i]['deal'] for i in I]; U = sorted(set(sp)); g = np.array([U.index(x) for x in sp])
     print(f"{v}: {len(I)} tafels, {len(U)} spellen, {sum('fout' in r for r in A.values())} fouten, {np.mean([A[i]['t'] for i in I]):.0f} s per tafel; per tafel, + is beter voor de robot (standaardfout, per spel gegroepeerd)")
     def rij(naam, f, w):
         y = np.array([sum(f(x) for x in A[i]['rows'] if w(x)) - (sum(f(x) for x in C[i]['rows'] if w(x)) if C else 0) for i in I], float); d = y - y.mean(); return f'{naam} {y.mean():+.3f} ({(np.bincount(g, d, len(U)) ** 2).sum() ** .5 / len(I):.3f})'
