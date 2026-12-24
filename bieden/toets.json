@@ -6,7 +6,7 @@
  "variants": [
   {
    "name": "base",
-   "ref": "3461cdc",
+   "ref": "da600c7",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -21,7 +21,7 @@
   },
   {
    "name": "two",
-   "ref": "3461cdc",
+   "ref": "da600c7",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -33,16 +33,33 @@
     "HFIT": "1",
     "KEEP": "30000",
     "PLAN": "1",
-    "PMARG": "0.3",
-    "PZ": "1",
     "CH": "25",
-    "PMC": "12",
+    "PDIAG": "1",
+    "PFL": "0.02",
+    "PSH": "2"
+   }
+  },
+  {
+   "name": "three",
+   "ref": "da600c7",
+   "env": {
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "1",
+    "KEEP": "30000",
+    "PLAN": "1",
+    "CH": "25",
     "PDIAG": "1"
    }
   },
   {
    "name": "pts",
-   "ref": "3461cdc",
+   "ref": "da600c7",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -54,16 +71,14 @@
     "HFIT": "1",
     "KEEP": "30000",
     "PLAN": "1",
-    "PMARG": "0.3",
-    "PZ": "1",
     "CH": "25",
-    "PMC": "12",
+    "PDIAG": "1",
     "PPTS": "6"
    }
   },
   {
    "name": "und",
-   "ref": "3461cdc",
+   "ref": "da600c7",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -75,16 +90,14 @@
     "HFIT": "1",
     "KEEP": "30000",
     "PLAN": "1",
-    "PMARG": "0.3",
-    "PZ": "1",
     "CH": "25",
-    "PMC": "12",
+    "PDIAG": "1",
     "PUNG": "1"
    }
   },
   {
    "name": "low",
-   "ref": "3461cdc",
+   "ref": "da600c7",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -96,33 +109,11 @@
     "HFIT": "1",
     "KEEP": "30000",
     "PLAN": "1",
-    "PMARG": "0.1",
-    "PZ": "1",
     "CH": "25",
-    "PMC": "12",
+    "PDIAG": "1",
     "PPTS": "6",
-    "PUNG": "1"
-   }
-  },
-  {
-   "name": "fast",
-   "ref": "3461cdc",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "1",
-    "KEEP": "30000",
-    "PLAN": "1",
-    "PMARG": "0.3",
-    "PZ": "1",
-    "CH": "25",
-    "PMC": "12",
-    "POVER": "5"
+    "PUNG": "1",
+    "PMARG": "0.1"
    }
   }
  ]
