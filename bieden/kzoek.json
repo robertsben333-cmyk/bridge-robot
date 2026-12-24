@@ -1,7 +1,7 @@
 {
- "do": "collect",
- "name": "v12 with play-out",
- "ref": "294065c",
+ "do": "launch",
+ "name": "v15 with play-out",
+ "ref": "5551ba9",
  "net": "nets/51510287151/0.pt",
  "env": {
   "GROUP": "1",
@@ -17,11 +17,11 @@
   "FIVE": "2",
   "PCN": "3",
   "PLAYOUT": "1",
-  "STEP": "25"
+  "STEP": "20"
  },
  "sessions": 5,
- "from": 1700000,
- "boards": 30000,
+ "from": 1750000,
+ "boards": 40000,
  "packs": 40,
  "per": 40
 }
