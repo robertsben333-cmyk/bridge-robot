@@ -1,19 +1,33 @@
 {
  "branch": "claude/project-thread-ipdyq0",
  "net": "nets/51510287151/0.pt",
- "boards": 12000,
- "from": 362000,
+ "boards": 4000,
+ "from": 272000,
  "variants": [
   {
    "name": "old",
-   "ref": "e6be117",
+   "ref": "2dd1368",
    "env": {
-    "PLAYOUT": "0"
+    "PLAYOUT": "1",
+    "DOC": "1",
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2"
    }
   },
   {
    "name": "new",
-   "ref": "2dd1368",
+   "ref": "41ea789",
    "env": {
     "PLAYOUT": "1",
     "DOC": "1",
