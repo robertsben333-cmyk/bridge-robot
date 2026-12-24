@@ -1,0 +1,11 @@
+{
+ "do": "launch",
+ "ref": "dd41c37",
+ "net": "nets/51510287151/0.pt",
+ "files": ["proef/bank.npz", "proef/match.pt"],
+ "env": {"FOES": "pidgin=.25", "PICC": "500"},
+ "check": 400,
+ "sessions": 1,
+ "from": 32000,
+ "deals": 2400
+}
