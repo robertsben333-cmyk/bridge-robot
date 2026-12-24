@@ -2,7 +2,7 @@
 # zoek.sh play PART | count: bids many boards at both tables and sorts the calls and results that look wrong. Settings in zoek.json.
 # Rules, nets and the sorter come from the private repository. Boards leave the machine encrypted only; the log shows numbers.
 set -euo pipefail
-export OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; R=$PWD; J=$R/bieden/zoek.json; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"; BR=claude/project-thread-yemmo4; PARTS=32
+export OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; R=$PWD; J=$R/bieden/zoek.json; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"; BR=claude/project-thread-yemmo4; PARTS=16
 get() { python -c "import json; j=json.load(open('$J')); print($1)"; }
 git clone -q --filter=blob:none "$U" ~/data; cd ~/data; git checkout -q "$BR"; REF=$(get "j['ref']"); NET=$(get "j['net']"); mkdir -p ~/uit ~/v; git archive "$REF" robot "$NET" | tar x -C ~/v; export RD=$HOME/v/robot
 E=$(get "' '.join(f'{a}={b}' for a,b in j['env'].items())"); A=$(get "j['from']"); B=$(get "j['boards']")
