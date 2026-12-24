@@ -1,5 +1,5 @@
 {
- "do": "launch",
+ "do": "collect",
  "name": "v8",
  "ref": "b9300f9",
  "net": "nets/51510287151/0.pt",
