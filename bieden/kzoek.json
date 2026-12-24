@@ -1,0 +1,12 @@
+{
+ "do": "launch",
+ "name": "v8",
+ "ref": "b9300f9",
+ "net": "nets/51510287151/0.pt",
+ "env": {"GROUP": "1", "SCAP": "1", "PCAP": "4", "BSTR": "3", "CATCH": "1", "EVP": "3", "OPEN": "1", "HFIT": "1"},
+ "sessions": 1,
+ "from": 1400000,
+ "boards": 10000,
+ "packs": 20,
+ "per": 40
+}
