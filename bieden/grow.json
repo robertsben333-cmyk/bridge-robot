@@ -1,9 +1,9 @@
 {
  "do": "gather",
- "ref": "73d2a7f",
+ "ref": "00cbc03",
  "net": "nets/51510287151/0.pt",
- "files": ["nets/51361347828/1.pt"],
- "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "400", "FOES": "own=.15,nets/51361347828/1.pt=.1"},
+ "files": ["proef/old.pt"],
+ "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "400", "FOES": "own=.15,proef/old.pt=.1"},
  "parts": 1,
  "from": 2000000,
  "boards": 20000
