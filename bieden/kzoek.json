@@ -1,5 +1,5 @@
 {
- "do": "launch",
+ "do": "collect",
  "name": "v12 with play-out",
  "ref": "294065c",
  "net": "nets/51510287151/0.pt",
