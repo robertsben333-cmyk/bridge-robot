@@ -1,0 +1,21 @@
+#!/bin/bash
+# toets.sh play PART | count: variants of the bidding robot against BEN, settings in toets.json:
+#   {"branch": .., "net": .., "from": .., "boards": .., "variants": [{"name": .., "ref": commit or "", "env": {..}}]}
+# Rules and nets come from the private repository. Auctions leave the machine encrypted only; the log shows numbers.
+set -euo pipefail
+export OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; R=$PWD; J=$R/bieden/toets.json; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
+get() { python -c "import json; j=json.load(open('$J')); print($1)"; }
+BR=$(get "j['branch']"); git clone -q --filter=blob:none --single-branch -b "$BR" "$U" ~/data; N=$(get "len(j['variants'])"); A=$(get "j['from']"); B=$(get "j['boards']"); mkdir -p ~/uit
+if [ "$1" = play ]; then
+  for v in $(seq 0 $((N-1))); do
+    NAME=$(get "j['variants'][$v]['name']"); REF=$(get "j['variants'][$v].get('ref') or 'HEAD'"); E=$(get "' '.join(f'{a}={b}' for a,b in j['variants'][$v].get('env',{}).items())"); W=~/v$v; mkdir -p $W; git -C ~/data archive "$REF" robot | tar x -C $W
+    for w in 0 1 2 3; do k=$(($2*4+w)); (env $E python $W/robot/toets.py ~/data/$(get "j['net']") $((A+B*k/80)) $((A+B*(k+1)/80)) ~/uit/$NAME.$(printf %02d $k).pt > ~/uit/$NAME.$k.log 2>&1) & done; wait
+    tail -qn 1 ~/uit/$NAME.*.log | grep -E '^[0-9]+ [0-9]+ [0-9]+ s$' || { echo "$NAME failed"; grep -hoE '^[A-Za-z]+Error' ~/uit/$NAME.*.log || true; }
+  done
+  cd ~/uit; tar cz * | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc
+else
+  cd ~/uit; for f in $R/part*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -in $f | tar xz; done
+  python ~/data/robot/duel.py -d ~/uit $(get "' '.join(v['name'] for v in j['variants'])") 2>&1 | tee report.txt; { echo '```'; cat report.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY; cat *.log | grep -v ' s$' > errors.txt || true; rm -f *.log
+  cd ~/data; git checkout -q "$BR"; mkdir -p toets/$GITHUB_RUN_NUMBER; cp ~/uit/* $J toets/$GITHUB_RUN_NUMBER/; git config user.name bot; git config user.email bot@users.noreply.github.com
+  git add toets; git commit -qm "test $GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
+fi
