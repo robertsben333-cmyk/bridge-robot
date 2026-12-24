@@ -97,9 +97,10 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.tel, s.telt, s.meer = tel, telt, 1                          # tellen.py: in SA resp. troef zoveel keer meer verdelingen als de telling zegt dat het erom gaat
         from . import plan as PL; s.pl, s.plan, s.plan_gew, s.plan_eind = PL.Plan(s) if plan else None, int(plan), plan_gew, plan_eind; s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
@@ -269,10 +270,14 @@ class Player:
         if len(gr) == 1:
             if len(left) == 1: return left[0], dict(info, seconds=0.0)
             h = s.look(B, hands, played, viewer)[0]; s.sl = {}; c, info = s.choose(B, 1, gr, [0.0], h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=time.time() - t0)
+        s.meer = 1
+        if (s.tel or s.telt) and mover in side and 4 <= p < 24:
+            from .tellen import spannend
+            if spannend(B, hands, played, sum(x in side for x in winners)): s.meer = (s.tel if B.strain == 'N' else s.telt) or 1
         lay, w, h = s.deals(B, hands, played, viewer)
         if s.nv and p < 48:                                            # twee trappen: alleen als de keuze ertoe doet, veel meer verdelingen
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
-            if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv)
+            if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv * s.meer)
             elif len(lay) > s.nk and not (s.plan and mover in side): j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
         if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
@@ -298,7 +303,7 @@ class Player:
     def kaart_kap(s, B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0):
         """als het vervolg van card, met Vkaart op alleen de kap zwaarste verdelingen (kap > 0): double dummy oordeelt over alle verdelingen,
         en Vkaart telt mee als verschil met double dummy op dezelfde kap verdelingen. Zo valt het toeval van die paar verdelingen grotendeels weg."""
-        R = s.R; seats, winners, _ = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; side = {B.dec, du}; sign = 1 if mover in side else -1; p = len(played); won = sum(x in side for x in winners); rem = 13 - len(winners); rel = {x: B.rel(x) for x in SEATS}; reps = [g[0] for g in gr]; m = min(s.kap, len(lay))
+        R = s.R; seats, winners, _ = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; side = {B.dec, du}; sign = 1 if mover in side else -1; p = len(played); won = sum(x in side for x in winners); rem = 13 - len(winners); rel = {x: B.rel(x) for x in SEATS}; reps = [g[0] for g in gr]; m = min(s.kap * min(s.meer, 2), len(lay))
         now = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); DD = np.array([[won + (r[c] if mover in side else rem - r[c]) for r in now] for c in reps], float)
         E = np.eye(14)[np.clip(DD, 0, 13).astype(int)]; oordeel = lambda X, v: s.utility(B, X, v) + s.slag * ((X @ np.arange(14.)) @ v); UD = oordeel(E, w); x = None
         if s.poort or s.etiket:                                        # poort.py: is Vkaart het rekenen waard?
