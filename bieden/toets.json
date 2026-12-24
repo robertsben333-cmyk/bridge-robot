@@ -1,73 +1,41 @@
 {
  "branch": "claude/project-thread-ipdyq0",
  "net": "nets/51510287151/0.pt",
- "from": 230000,
- "boards": 16000,
+ "boards": 12000,
+ "from": 350000,
  "variants": [
   {
-   "name": "base",
-   "ref": "afcd180",
-   "env": {}
-  },
-  {
-   "name": "new",
-   "ref": "2741f2a",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4"
-   }
-  },
-  {
-   "name": "b1",
-   "ref": "2741f2a",
+   "name": "v12",
+   "ref": "294065c",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
-    "BSTR": "1"
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "PLAYOUT": "1",
+    "STEP": "25"
    }
   },
   {
-   "name": "b2",
-   "ref": "2741f2a",
+   "name": "v13",
+   "ref": "e0886db",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
-    "BSTR": "2"
-   }
-  },
-  {
-   "name": "b2h",
-   "ref": "2741f2a",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "2",
-    "HARD": "1"
-   }
-  },
-  {
-   "name": "b2hp2",
-   "ref": "2741f2a",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "2",
-    "BSTR": "2",
-    "HARD": "1",
-    "SLK": "3"
-   }
-  },
-  {
-   "name": "zero",
-   "ref": "2741f2a",
-   "env": {
-    "GROUP": "1",
-    "SLK": "0",
-    "BSTR": "2"
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "PLAYOUT": "1",
+    "STEP": "25"
    }
   }
  ]

@@ -1,8 +1,9 @@
 # bridge-robot
 
-A bridge robot that plays (and later bids), tested against [BEN](https://github.com/lorserker/ben).
+A bridge robot that bids and plays, tested against [BEN](https://github.com/lorserker/ben).
 
 - `robot/`: the player and its test bench. `robotlab/`: the code that runs BEN.
+- `bieden/`: the bidder, see below and [bieden/README.md](bieden/README.md).
 - `gh/` and `.github/`: spread a match over up to 20 GitHub machines.
 - Trained networks, card agreements and stored games are not in this repository. Without them the robot does not run.
 
@@ -24,6 +25,18 @@ and the result is stored as `poort.w0.jsonl` in `map`, ready for `bench.poort le
 ```json
 {"soort": "poort", "van": 3200, "tot": 4200, "map": "gh"}
 ```
+
+## Bidding
+
+The bidder in `bieden/` joins two ways of deciding. Agreements are written as hand types with a priority. The same description is used to
+choose a call and to read what partner's call shows. Where the agreements leave a choice, a network decides. It starts from BEN's bidding net
+and learns by reinforcement (PPO) from the IMPs it wins against BEN.
+
+- Contracts are valued single dummy: a network estimates the spread of tricks from declarer's and dummy's cards, so no solver runs while
+  learning.
+- Learning runs on GitHub machines (branch `leer/<something>`) or on a Kaggle GPU (branch `kaggle/<something>`). A test match against BEN
+  runs on up to 20 machines (branch `bied/<something>`).
+- The agreements themselves, the trained networks and the data are private and not in this repository.
 
 ## Licence
 

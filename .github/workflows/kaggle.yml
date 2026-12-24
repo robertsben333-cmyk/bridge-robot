@@ -1,0 +1,17 @@
+name: Learn to bid on a GPU
+run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['kaggle/**']
+permissions: {contents: read}
+concurrency: {group: kaggle}
+jobs:
+  learn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash bieden/kaggle.sh
