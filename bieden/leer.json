@@ -1,0 +1,1 @@
+{"minutes": 50, "test": [5000, 6000], "variants": ["sys=0,lr=4e-4", "sys=0,lr=1e-3", "sys=0,lr=1e-3,ent=0.01", "sys=1,lr=4e-4", "sys=1,lr=1e-3", "sys=1,lr=1e-3,ent=0.01", "sys=1,lr=1e-3,comp=0", "sys=1,lr=2e-3"]}
