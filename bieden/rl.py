@@ -6,7 +6,7 @@ from bieding import Biednet
 from engine import SI, TAB, BIDS, IMPS, imp, rank, Rules, OPT
 from hand import F, box
 from pairnet import Pair, HERE
-O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, br=0., slk=0., pg=1., brk=4, full=1, init='', opp='')
+O = dict(sys=1, batch=4096, lr=1e-4, ep=2, mb=8, clip=.15, ent=.003, kl=0., mix=.3, seed=0, thr=4, comp=1, force=1, hon=0., co=0, dfn=0, hc=0, br=0., slk=0., ev=0, dst=0, pg=1., brk=4, full=1, init='', opp='')
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); torch.set_default_device(DEV)          # everything below lives there; the boxes stay on the CPU
 ID = lambda c: 2 if c == 'P' else 3 if c == 'X' else 4 if c == 'XX' else 5 + rank(c)
 CALL = ['', '', 'P', 'X', 'XX'] + BIDS; TABt = torch.from_numpy(np.stack([np.stack([TAB[v, x] for x in (0, 1)]) for v in (0, 1)]).astype(np.float32)).to(DEV); SIt = torch.from_numpy(np.asarray(SI)).to(DEV); IMt = torch.from_numpy(np.asarray(IMPS, np.float32)).to(DEV)
@@ -56,7 +56,7 @@ class Book:
         if O['comp']: import compete; compete.on()
         if O['dfn']: import defend; defend.on()
         if O['full']: import more; more.on()
-        import logic; from lang import phi, NAMES; s.L, s.phi = logic, phi; logic.ROOT.clear(); logic.State.cc.clear(); s.S = {}; s.w = np.array([1. if k in ('p', 'f', 't', 'u') or k[0] in 'pf' and len(k) == 2 else 4. if k == 'k' else 3. for k in NAMES])
+        import logic, lang; lang.EV = lang.BORDER = int(O['ev']); lang.DST = int(O['dst']); from lang import phi, NAMES; s.L, s.phi = logic, phi; logic.ROOT.clear(); logic.State.cc.clear(); s.S = {}; s.w = np.array([1. if k in ('p', 'f', 't', 'u') or k[0] in 'pf' and len(k) == 2 else 4. if k == 'k' else 3. for k in NAMES])
     def start(s, T): s.X = [s.phi(T.H[:, p].cpu().numpy()).astype(np.int8) for p in range(4)]; s.vul = T.vul.cpu().numpy().astype(int); s.st = None
     def state(s, k):
         z = s.S.get(k)
@@ -83,8 +83,8 @@ class Book:
         j0 = np.full(n, nr); j = np.flatnonzero(ok_r & ~qr)[::-1]; j0[hr[j]] = j; ok_r &= np.arange(nr) <= j0[hr]; opt = np.zeros(n, bool); opt[hr[ok_r & qr]] = True; z = (j0 < nr) & ~opt; out[z] = cr[j0[z]]
         ban = np.stack([q[6] for q in P])[K]; ok = ~ban; j = ok_r; ok[hr[j], cr[j]] = True; s.art = np.zeros((n, 40), bool); j = ok_r & ax; s.art[hr[j], cr[j]] = True; fc = np.array([q[5] for q in P])[K]
         # once both sides bid, a hand close to a natural box may use it too: judgement, the meaning stays the same
-        if O['slk'] and nr and (z := np.array([q[7] for q in P])[K] & (out == 0)).any():
-            e = np.flatnonzero(z[h]); v = X[h[e]].astype(np.int16); j = ia[e]; D = (np.maximum(np.maximum(B.lo[j].astype(np.int16) - v, v - B.hi[j]), 0) * s.w).sum(1); dr = np.full(nr, 9999.); np.minimum.at(dr, np.repeat(np.arange(nr), np.diff(np.append(start, tot)))[e], D); j = z[hr] & ~ax & (dr <= O['slk']); ok[hr[j], cr[j]] = True
+        if O['slk'] and nr and (z := ((ju := np.array([int(q[7]) for q in P])[K]) > 0) & (out == 0)).any():
+            e = np.flatnonzero(z[h]); v = X[h[e]].astype(np.int16); j = ia[e]; D = (np.maximum(np.maximum(B.lo[j].astype(np.int16) - v, v - B.hi[j]), 0) * s.w).sum(1); dr = np.full(nr, 9999.); np.minimum.at(dr, np.repeat(np.arange(nr), np.diff(np.append(start, tot)))[e], D); j = z[hr] & ~ax & (dr <= np.where(ju[hr] == 2, 3., O['slk'])) & ((ju[hr] < 2) | qr); ok[hr[j], cr[j]] = True
         s.miss = ~(ok & (np.arange(40) > 1)).any(1);
         # a hand that fits no box takes the calls whose boxes are nearest
         if (z := ~ok[:, 2:].any(1) & (out == 0)).any() and nr:
@@ -210,7 +210,7 @@ def train(sec, out):
 @torch.inference_mode()
 def play(path, a, b):
     """same output as match.play, for grading and comparing"""
-    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), full=z['opt'].get('full', 0), hc=z['opt'].get('hc', 0), slk=z['opt'].get('slk', 0.)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
+    torch.set_num_threads(1); net = Bidder(); ben = Bidder(); z = torch.load(path, map_location=DEV); net.load_state_dict({k: v.float() for k, v in z['net'].items()}); O.update(sys=z['opt']['sys'], hon=z['opt'].get('hon', 0.), dfn=z['opt'].get('dfn', 0), full=z['opt'].get('full', 0), hc=z['opt'].get('hc', 0), slk=z['opt'].get('slk', 0.), ev=z['opt'].get('ev', 0), dst=z['opt'].get('dst', 0)); book = Book() if O['sys'] else None; H, v, own = fixed(a, b); g = torch.Generator(DEV).manual_seed(1); n = b - a; t0 = time.time(); k = np.arange(a, b); TT = []
     for side in (0, 1): TT.append(run(H, v, torch.from_numpy((side - k) % 2).to(DEV), net, ben, book, g, True))
     el = (time.time() - t0) / n / 2; out = []
     for j, i in enumerate(k):

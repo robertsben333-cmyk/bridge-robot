@@ -16,7 +16,7 @@ cp ~/boxes/*.py ~/boxes/pair.pt robot/robot/bieding.py robot/robot/biednet_ben.n
 get() { python3 -c "import json; j=json.load(open('kaggle.json')); print($1)"; }
 mkdir -p ~/uit; F=$(get "j.get('fetch','')"); K=$U/bridge-bidding-learn
 if [ -z "$F" ]; then                 # fetch: only collect the nets of the last session, for a run that stopped halfway
-D=~/ds; mkdir -p $D ~/kn; cp {rl,engine,hand,pairnet,match,bieding,system,compete,defend,lang,logic,rules,more,more2}.py pair.pt biednet_ben.npz kaggle.json $D/; echo $S > $D/stamp.txt; I=$(get "j.get('init','')"); [ -z "$I" ] || cp ~/boxes/$I $D/init.pt
+D=~/ds; mkdir -p $D ~/kn; cp {rl,engine,hand,pairnet,match,bieding,system,compete,defend,lang,logic,rules,more,more2,stops}.py pair.pt biednet_ben.npz kaggle.json $D/; echo $S > $D/stamp.txt; I=$(get "j.get('init','')"); [ -z "$I" ] || cp ~/boxes/$I $D/init.pt
 echo "{\"title\": \"bridge-bidding-private\", \"id\": \"$U/bridge-bidding-private\", \"licenses\": [{\"name\": \"other\"}]}" > $D/dataset-metadata.json
 if kaggle datasets status $U/bridge-bidding-private >/dev/null 2>&1; then kaggle datasets version -p $D -m "$S" -q >/dev/null; else kaggle datasets create -p $D -q >/dev/null; fi
 sed "s/STAMP/$S/" kaggle_kernel.py > ~/kn/run.py; K=$U/bridge-bidding-learn
