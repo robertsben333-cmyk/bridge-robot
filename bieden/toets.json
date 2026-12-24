@@ -2,36 +2,11 @@
  "branch": "claude/project-thread-ipdyq0",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 266000,
+ "from": 251000,
  "variants": [
   {
-   "name": "old",
-   "ref": "1b2af84",
-   "env": {
-    "PLAYOUT": "1",
-    "DOC": "1",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2",
-    "STOPPED": "1",
-    "PSANE": "1",
-    "PCHK": "SH",
-    "PREAD": "2"
-   }
-  },
-  {
-   "name": "new",
-   "ref": "48c31f7",
+   "name": "strict",
+   "ref": "7248698",
    "env": {
     "PLAYOUT": "1",
     "DOC": "1",
@@ -52,8 +27,55 @@
    }
   },
   {
+   "name": "mid",
+   "ref": "7248698",
+   "env": {
+    "PLAYOUT": "1",
+    "DOC": "1",
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2",
+    "STOPPED": "1",
+    "PLIGHT": "5",
+    "PLIGHTM": "5"
+   }
+  },
+  {
+   "name": "lim",
+   "ref": "7248698",
+   "env": {
+    "PLAYOUT": "1",
+    "DOC": "1",
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2",
+    "STOPPED": "1",
+    "PLIM": "4"
+   }
+  },
+  {
    "name": "nolight",
-   "ref": "48c31f7",
+   "ref": "7248698",
    "env": {
     "PLAYOUT": "1",
     "DOC": "1",
@@ -72,29 +94,6 @@
     "COMBO": "2",
     "STOPPED": "1",
     "PCHK": "SHFO"
-   }
-  },
-  {
-   "name": "noover",
-   "ref": "48c31f7",
-   "env": {
-    "PLAYOUT": "1",
-    "DOC": "1",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2",
-    "STOPPED": "1",
-    "OVR": "0"
    }
   }
  ]
