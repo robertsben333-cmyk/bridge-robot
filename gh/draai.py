@@ -21,7 +21,7 @@ def lees(patroon):
 def schrijf(D, f):
     with open(f, 'w') as o: o.writelines(json.dumps(D[i]) + '\n' for i in sorted(D))
 def omgeving(): return {**os.environ, 'ROBOTLAB_HOME': os.path.abspath('robotlab'), 'ATEN_CPU_CAPABILITY': 'avx2', 'BEN_HOME': os.path.expanduser('~/ben')}   # avx2: elke machine rekent gelijk
-def indeling(): n = B - A; m = min(20, n); return m, min(4, math.ceil(n / m))
+def indeling(): n = B - A; m = min(int(O.get('machines', 20)), n); return m, min(4, math.ceil(n / m))
 def plan():
     assert A < B and all(c not in O['als'] + O['map'] + O['naar'] for c in '/\\'), 'opdracht klopt niet'
     m, p = indeling(); print(f'{B - A} spellen, {m} machines, {p} tegelijk per machine')

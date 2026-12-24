@@ -1,1 +1,1 @@
-{"variant": "n4,snelt=1", "van": 4200, "tot": 5700, "basis": "n4", "map": "gh", "alleen": "TROEF"}
+{"soort": "meting", "variant": "tegenverlies", "van": 3100, "tot": 7200, "map": "gh", "basis": "n4", "als": "tegenverlies", "machines": 5}
