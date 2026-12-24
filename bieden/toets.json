@@ -5,53 +5,7 @@
  "from": 266000,
  "variants": [
   {
-   "name": "none",
-   "ref": "1b2af84",
-   "env": {
-    "PLAYOUT": "1",
-    "DOC": "1",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2",
-    "STOPPED": "1",
-    "PSANE": "0"
-   }
-  },
-  {
-   "name": "full",
-   "ref": "1b2af84",
-   "env": {
-    "PLAYOUT": "1",
-    "DOC": "1",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2",
-    "STOPPED": "1",
-    "PSANE": "1"
-   }
-  },
-  {
-   "name": "stop",
+   "name": "old",
    "ref": "1b2af84",
    "env": {
     "PLAYOUT": "1",
@@ -76,8 +30,8 @@
    }
   },
   {
-   "name": "stopf",
-   "ref": "1b2af84",
+   "name": "new",
+   "ref": "48c31f7",
    "env": {
     "PLAYOUT": "1",
     "DOC": "1",
@@ -94,15 +48,12 @@
     "FIVE": "2",
     "PCN": "2",
     "COMBO": "2",
-    "STOPPED": "1",
-    "PSANE": "1",
-    "PCHK": "SHF",
-    "PREAD": "2"
+    "STOPPED": "1"
    }
   },
   {
-   "name": "preold",
-   "ref": "1b2af84",
+   "name": "nolight",
+   "ref": "48c31f7",
    "env": {
     "PLAYOUT": "1",
     "DOC": "1",
@@ -120,10 +71,30 @@
     "PCN": "2",
     "COMBO": "2",
     "STOPPED": "1",
-    "PSANE": "1",
-    "PCHK": "SH",
-    "PREAD": "2",
-    "OLDPRE": "1"
+    "PCHK": "SHFO"
+   }
+  },
+  {
+   "name": "noover",
+   "ref": "48c31f7",
+   "env": {
+    "PLAYOUT": "1",
+    "DOC": "1",
+    "GROUP": "1",
+    "SCAP": "1",
+    "PCAP": "4",
+    "BSTR": "3",
+    "CATCH": "1",
+    "EVP": "3",
+    "OPEN": "1",
+    "HFIT": "2",
+    "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2",
+    "STOPPED": "1",
+    "OVR": "0"
    }
   }
  ]
