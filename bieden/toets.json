@@ -2,11 +2,11 @@
  "branch": "claude/project-thread-5xi59z",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 272000,
+ "from": 286400,
  "variants": [
   {
    "name": "current",
-   "ref": "f1c724946840c2fd4d4628d3e3f662873917a79a",
+   "ref": "ad3be6a",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -21,13 +21,13 @@
     "FIVE": "2",
     "PCN": "3",
     "PLAN": "1",
-    "CH": "10",
+    "CH": "20",
     "KEEP": "30000"
    }
   },
   {
-   "name": "fast",
-   "ref": "47f8edb",
+   "name": "again",
+   "ref": "3d3eb8f",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -43,13 +43,12 @@
     "PCN": "3",
     "PLAN": "1",
     "CH": "20",
-    "KEEP": "30000",
-    "PDIAG": "1"
+    "KEEP": "30000"
    }
   },
   {
-   "name": "full",
-   "ref": "47f8edb",
+   "name": "close",
+   "ref": "3d3eb8f",
    "env": {
     "GROUP": "1",
     "SCAP": "1",
@@ -66,59 +65,10 @@
     "PLAN": "1",
     "CH": "20",
     "KEEP": "30000",
-    "PFIRST": "0",
-    "PM": "40",
-    "POVER": "12",
-    "PMC": "12",
-    "PMN": "80",
-    "PCUT": "99"
-   }
-  },
-  {
-   "name": "faster",
-   "ref": "47f8edb",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
-    "PLAN": "1",
-    "CH": "20",
-    "KEEP": "30000",
-    "PMC": "5",
-    "PMN": "40",
-    "PTOP": "3",
-    "PMIN": ".02"
-   }
-  },
-  {
-   "name": "low",
-   "ref": "47f8edb",
-   "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
-    "PLAN": "1",
-    "CH": "20",
-    "KEEP": "30000",
-    "PMARG": ".1"
+    "PZ": "1",
+    "PCZ": "4",
+    "PCW": "0",
+    "PMARG2": ".3"
    }
   }
  ]
