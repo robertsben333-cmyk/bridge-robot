@@ -5,70 +5,49 @@
  "from": 286400,
  "variants": [
   {
-   "name": "current",
-   "ref": "ad3be6a",
+   "name": "before",
+   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
    "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
     "PLAN": "1",
     "CH": "20",
-    "KEEP": "30000"
+    "KEEP": "30000",
+    "PCONF": "0",
+    "PZ": "1",
+    "PDIAG": "0"
    }
   },
   {
    "name": "again",
-   "ref": "3d3eb8f",
+   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
    "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
     "PLAN": "1",
     "CH": "20",
     "KEEP": "30000"
    }
   },
   {
-   "name": "close",
-   "ref": "3d3eb8f",
+   "name": "more",
+   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
    "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "3",
     "PLAN": "1",
     "CH": "20",
     "KEEP": "30000",
-    "PZ": "1",
-    "PCZ": "4",
-    "PCW": "0",
-    "PMARG2": ".3"
+    "PM": "40",
+    "PCONF": "100",
+    "PMN": "110"
+   }
+  },
+  {
+   "name": "bold",
+   "ref": "6aa0979d1f890f9c7c475491e3293f3b00621cb3",
+   "env": {
+    "PLAN": "1",
+    "CH": "20",
+    "KEEP": "30000",
+    "PMARG": ".1",
+    "PCONF": "100",
+    "PMN": "110",
+    "PMARG2": ".2"
    }
   }
  ]
