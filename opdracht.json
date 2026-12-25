@@ -1,1 +1,1 @@
-{"variant": "n4,dd=.33,dd_lead=1", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "machines": 10}
+{"variant": "n4,lam_lead=.4", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "machines": 6, "uitkomst": 1}
