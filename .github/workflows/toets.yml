@@ -2,7 +2,7 @@ name: Bidding test
 run-name: "Bidding test: ${{ github.event.head_commit.message }}"
 on:
   push:
-    branches: ['claude/project-thread-boae3n']
+    branches: ['claude/project-thread-boae3n', 'claude/project-thread-h5myc5']
     paths: ['bieden/toets.json']
 permissions: {contents: read}
 concurrency: {group: 'toets-${{ github.ref }}', cancel-in-progress: false}

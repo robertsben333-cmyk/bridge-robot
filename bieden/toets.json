@@ -1,44 +1,12 @@
 {
- "branch": "claude/project-thread-boae3n",
+ "branch": "claude/project-thread-h5myc5",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 446000,
+ "from": 1200000,
  "variants": [
-  {
-   "name": "v17",
-   "ref": "2dd1368",
-   "env": {
-    "PLAYOUT": "1",
-    "DOC": "1",
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1",
-    "XW": "7",
-    "FIVE": "2",
-    "PCN": "2",
-    "COMBO": "2"
-   }
-  },
-  {
-   "name": "frozen",
-   "ref": "c028d78",
-   "env": {
-    "PLAYOUT": "1"
-   }
-  },
-  {
-   "name": "full",
-   "ref": "c028d78",
-   "env": {
-    "PLAYOUT": "1",
-    "MATCH": "1"
-   }
-  }
+  {"name": "frozen", "ref": "c028d78", "env": {"PLAYOUT": "1"}},
+  {"name": "mean", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "0"}},
+  {"name": "deal", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "1"}},
+  {"name": "view", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
  ]
 }
