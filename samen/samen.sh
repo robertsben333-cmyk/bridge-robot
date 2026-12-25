@@ -11,7 +11,7 @@ if [ "$1" = play ]; then
   cd ~/uit; tar cz *.jsonl | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc
 else
   mkdir -p ~/uit; cd ~/uit; for f in $R/part*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -in $f | tar xz; done
-  $PY -W ignore $S tel ~/uit 2>/dev/null | tee report.txt; { echo '```'; cat report.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+  $PY -W ignore $S tel ~/uit 2>/dev/null | tee report.txt; [ "$1" = peek ] && exit 0; { echo '```'; cat report.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
   cd ~/data; mkdir -p samen/$GITHUB_RUN_NUMBER; cat ~/uit/*.jsonl | gzip > samen/$GITHUB_RUN_NUMBER/boards.jsonl.gz; cp ~/uit/report.txt $R/samen/samen.json samen/$GITHUB_RUN_NUMBER/; git config user.name bot; git config user.email bot@users.noreply.github.com
   git add samen; git commit -qm "whole-robot match $GITHUB_RUN_NUMBER"; for i in 1 2 3; do git pull -q --rebase origin "$B" && git push -q origin "$B" && break; sleep 5; done
 fi
