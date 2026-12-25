@@ -13,9 +13,17 @@
   },
   {
    "name": "book",
-   "ref": "fbd4a80",
+   "ref": "ed3bb78",
    "env": {
     "PLAYOUT": "1"
+   }
+  },
+  {
+   "name": "tells",
+   "ref": "ed3bb78",
+   "env": {
+    "PLAYOUT": "1",
+    "SHOW": "1"
    }
   }
  ]
