@@ -1,0 +1,22 @@
+name: Geheel
+# Eenmalige proef: netten met hele getallen, hoeveel sneller en kiest de robot dezelfde kaart?
+on:
+  push:
+    branches: ['claude/project-thread-5cix9u']
+    paths: ['robot/bench/geheel.py', '.github/workflows/geheel.yml']
+permissions: {contents: read}
+jobs:
+  meet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/omgeving
+        with: {token: '${{ secrets.DATA_TOKEN }}'}
+      - name: Meten
+        env: {ATEN_CPU_CAPABILITY: avx2}
+        run: |
+          lscpu | grep 'Model name'; W=$PWD/werk; mkdir -p $W; cp prive/spellen/gh/bod.jsonl $W/bod.w0.jsonl; cp prive/spellen/gh/n4.jsonl $W/oud.w0.jsonl
+          export ROBOTLAB_HOME=$PWD/robotlab BEN_HOME=$HOME/ben; ~/venv/bin/pip install -q onnx onnxscript; cd robot
+          for d in 0 1 2 3; do ~/venv/bin/python -W ignore -m bench.geheel meet n5 3100 3120 $W 4 $d & done; wait
+          ~/venv/bin/python -m bench.geheel tel $W | tee -a $GITHUB_STEP_SUMMARY
