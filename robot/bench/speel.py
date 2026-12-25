@@ -59,6 +59,7 @@ def werk(v, a, b, map_, k, K, sp=None, na=None):
                 r = dict(i=i)
                 if getattr(T.robot, 'startben', 0): T.robot.dwang = oud[i]['RB'][1][:2]
                 for n_, (key, d, f) in enumerate((('RB', 'robot', 'ben'), ('BR', 'ben', 'robot'))):
+                    if na and os.environ.get('KANT') and key != os.environ['KANT']: r[key] = [*oud[i][key][:2], 0.]; r[key + 'v'] = 52; continue      # een idee voor een kant: de andere tafel blijft zoals hij was
                     T.sleutel = (i, n_) if v != 'ziener' else None; t0 = time.time(); B = None
                     if na:
                         tot = int(os.environ.get('NASPEEL_TOT', 52)); x = oud[i][key][1]; T.log = []; B, vast = (None, None) if tot == 1 and key == 'RB' else T.volg(h, dl, vul, g['calls'], [x[j:j + 2] for j in range(0, 104, 2)], key == 'RB', tot)
@@ -66,7 +67,7 @@ def werk(v, a, b, map_, k, K, sp=None, na=None):
                     if key not in r:
                         t, c, _ = T.play(h, dl, vul, g['calls'], d, f, na=(B, vast) if B else None); r[key] = [t, ''.join(CARDS[x] for _, x in c), round(time.time() - t0, 1)]
                         if B: r[key + 'v'] = len(vast) - 1
-                    r[key + 'l'] = [[p, y.get('los', -1), y.get('n', 0), y.get('seconds', 0), y.get('plan_s', 0)] for p, _, _, y in T.log]
+                    r[key + 'l'] = [[p, y.get('los', -1), y.get('n', 0), y.get('seconds', 0), y.get('plan_s', 0), *([y['spiegel'][2] if y['spiegel'][0] != y['spiegel'][1] else 0] if 'spiegel' in y else [])] for p, _, _, y in T.log]
         except Exception as e: r = dict(i=i, fout=repr(e)[:300], tb=traceback.format_exc()[-1500:])
         with open(out, 'a') as o: o.write(json.dumps(r) + '\n')
         ben_env.trim_heap(); n += 1

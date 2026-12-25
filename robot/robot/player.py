@@ -97,9 +97,12 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, startben=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, startben=0, spiegel=0., door=0., heel=0, beeld=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.beeld, s.laat, s.beelden = beeld, None, {}                  # beeld.py: 1 = het leesbare beeld van de vier handen in info['beeld'] (kiest zelf niets)
+        s.heel = heel                                                 # heel.py: netten met hele getallen, gezet in bench.varianten.warm
+        s.spiegel, s.door, s.mir, s.lijn = spiegel, door, None, None     # spiegel.py: bij hoogstens zoveel IMP's verschil de kaart die de tegenstanders het minst vertelt; door: idem, doorgaan met de kleur waaraan de leider bezig was
         s.startben, s.dwang = startben, None                         # meting: uitkomen met de kaart die Ben in dezelfde hand en hetzelfde contract koos (bench.speel vult dwang)
         s.snelt, s.vol = snelt, (nv, kap, trek)                      # snelt: in troefcontracten de helft van de verdelingen (in SA kostte dat 0,19 IMP per spel)
         s.bijna = bijna                                               # bijna gelijk (IMP's): dan beslist het net, zoals Creole doet
@@ -245,6 +248,14 @@ class Player:
             rows.append(dict(card=g[i], cards=g, value=round(float(sign * u), 3), human=round(float(np.exp(hum)), 3), total=float(v)))
         rows.sort(key=lambda r: -r['total'])
         if s.bijna and len(rows) > 1: j = max((k for k, r in enumerate(rows) if rows[0]['total'] - r['total'] <= s.bijna), key=lambda k: (rows[k]['human'], -k)); rows.insert(0, rows.pop(j))
+        if sign > 0 and s.lijn and s.door:                             # het plan van de vorige slagen blijft staan zolang het vrijwel niets kost
+            j = next((k for k, r in enumerate(rows) if r['card'][0] == s.lijn and rows[0]['total'] - r['total'] <= s.door), 0)
+            if j: info['door'] = (rows[0]['card'], rows[j]['card']); rows.insert(0, rows.pop(j))
+        if sign > 0 and s.mir and s.spiegel:
+            from .spiegel import verraad
+            K = [(k, c) for k, r in enumerate(rows) if rows[0]['total'] - r['total'] <= s.spiegel for c in r['cards']]
+            if len(K) > 1:
+                x = verraad(s, B, *s.mir, [c for _, c in K]); j, c = K[int(np.argmin(x))]; info['spiegel'] = (rows[0]['card'], c, round(float(x[[k[1] for k in K].index(rows[0]['card'])] - x.min()), 2)); rows.insert(0, rows.pop(j)); rows[0]['card'] = c
         info.update(options=rows); return rows[0]['card'], info
     def signaal(s, B, c, info, hands, played, mover):
         """Een tegenspeler kiest uit kaarten van dezelfde kleur die vrijwel evenveel waard zijn de afgesproken kaart."""
@@ -270,15 +281,24 @@ class Player:
     def tempo(s, B):
         if s.snelt: s.nv, s.kap, s.trek = s.vol if B.strain == 'N' else (80, 12, 192)
     def card(s, B, hands, played, viewer=None):
+        if not s.beeld: return s.kaart(B, hands, played, viewer)
+        from .beeld import beeld, tekst
+        s.laat = None; c, info = s.kaart(B, hands, played, viewer); mv = s.R.history_seats(played, s.R.LHO[B.dec], B.trump)[2]; v = viewer or (B.dec if mv == s.R.PARTNER[B.dec] else mv)
+        if s.laat is None: return c, info                              # maar een kaart mogelijk: niets gewogen, het beeld blijft staan
+        k = (B.dealer, tuple(B.calls), v, tuple(sorted(hands[v]))); wie, n, oud = s.beelden.get(v, (None, 0, None)); b = beeld(B, {x: hands[x] for x in {v, s.R.PARTNER[B.dec]}}, played, v, *s.laat, oud if wie == k and n < len(played) else None, getattr(B, 'getoond', None)); s.beelden[v] = (k, len(played), b); return c, dict(info, beeld=tekst(b))
+    def kaart(s, B, hands, played, viewer=None):
         """hands: {zetel: lijst kaarten} van wie beslist en de dummy (hele handen van 13)"""
         s.tempo(B)
         t0 = time.time(); R = s.R; seats, winners, mover = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; viewer = B.dec if mover == du else mover
         side = {B.dec, du}; hands = {x: hands[x] for x in {viewer, du}}; p = len(played); left = [c for c in hands[mover] if c not in played]
         if p % 4: left = [c for c in left if c[0] == played[p // 4 * 4][0]] or left
-        gr = O.equivalent_groups(left, played[:p // 4 * 4] if s.gelijk else played); info = dict(mover=mover, voor=p % 4 == 0 and mover not in side)
+        gr = O.equivalent_groups(left, played[:p // 4 * 4] if s.gelijk else played); info = dict(mover=mover, voor=p % 4 == 0 and mover not in side); s.mir = s.lijn = None; kijkt = s.spiegel and mover == B.dec and p < 44
+        if s.door and mover in side and p % 4 == 0: from .spiegel import lijn; s.lijn = lijn(s, B, hands, played, seats)
         if len(gr) == 1:
             if len(left) == 1: return left[0], dict(info, seconds=0.0)
-            h = s.look(B, hands, played, viewer)[0]; s.sl = {}; c, info = s.choose(B, 1, gr, [0.0], h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=time.time() - t0)
+            h = s.look(B, hands, played, viewer)[0]; s.sl = {}
+            if kijkt: l_, w_, h = s.deals(B, hands, played, viewer); s.mir = (l_, w_, played)
+            c, info = s.choose(B, 1, gr, [0.0], h, info); c = s.signaal(B, c, info, hands, played, mover); return c, dict(info, seconds=time.time() - t0)
         s.meer = 1
         if (s.tel or s.telt) and mover in side and 4 <= p < 24:
             from .tellen import spannend
@@ -288,6 +308,8 @@ class Player:
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv * s.meer)
             elif len(lay) > s.nk and not (s.plan and mover in side): j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
+        if kijkt: s.mir = (lay, w, played)
+        s.laat = (lay, w)
         if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
@@ -351,7 +373,7 @@ class Player:
                 for X in (T, D): Y = X[i].copy(); X[i] = (1 - b) * Y; X[i, :, :-1] += b * Y[:, 1:]; X[i, :, 0] += b * Y[:, 0]
         return T, D
     def lead(s, B, hand, viewer=None):
-        s.tempo(B)
+        s.tempo(B); s.mir = s.lijn = None
         if s.startben and s.dwang: assert s.dwang in hand; return s.dwang, dict(mover=s.R.LHO[B.dec], n=0, seconds=0.)
         t0 = time.time(); R = s.R; lho = R.LHO[B.dec]; lay, w, h = s.deals(B, {lho: hand}, [], lho, s.nlead or None); N = len(lay)
         if B.cons is None: B.cons = api._auction_cons(B.calls, B.dealer) or {}
