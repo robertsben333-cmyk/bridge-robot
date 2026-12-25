@@ -1,1 +1,1 @@
-{"variant": "n4,lam_lead=.4", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "machines": 6, "uitkomst": 1}
+{"variant": "n4,plan=48,plan_gew=9,marge=3,vers=12", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "kant": "RB", "machines": 12}
