@@ -1,0 +1,18 @@
+name: Bidding test on Kaggle
+run-name: "Bidding test on Kaggle ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-9hgctg']
+    paths: ['bieden/ktoets.json']
+permissions: {contents: read}
+concurrency: {group: 'ktoets-${{ github.ref }}'}
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash bieden/ktoets.sh
