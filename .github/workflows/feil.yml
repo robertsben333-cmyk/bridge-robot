@@ -18,6 +18,9 @@ jobs:
         run: |
           lscpu | grep 'Model name'; W=$PWD/werk; mkdir -p $W; cp prive/spellen/gh/bod.jsonl $W/bod.w0.jsonl; cp prive/spellen/gh/n4.jsonl $W/oud.w0.jsonl
           export ROBOTLAB_HOME=$PWD/robotlab BEN_HOME=$HOME/ben; cd robot
-          mkdir -p $W/rook; cp $W/*.jsonl $W/rook/; ~/venv/bin/python -W ignore -m bench.feiltoets meet n5 3199 3200 $W/rook 1 0; ~/venv/bin/python -m bench.feiltoets tel $W/rook
-          for d in 0 1 2 3; do ~/venv/bin/python -W ignore -m bench.feiltoets meet n5 3200 3288 $W 4 $d & done; wait
-          ~/venv/bin/python -m bench.feiltoets tel $W | tee -a $GITHUB_STEP_SUMMARY
+          cp ../prive/spellen/vugraph/tafels.jsonl $W/; mkdir -p $W/rook; cp $W/*.jsonl $W/rook/; PY="$HOME/venv/bin/python -W ignore -m"
+          $PY bench.feiltoets meet n5 3199 3200 $W/rook 1 0; $PY bench.feiltoets tel $W/rook
+          for d in 0 1 2 3; do $PY bench.ijking meet $W 4 $d 600 & done; wait
+          $PY bench.ijking tel $W | tee -a $GITHUB_STEP_SUMMARY
+          for d in 0 1 2 3; do $PY bench.feiltoets meet n5 3300 3440 $W 4 $d & done; wait
+          $PY bench.feiltoets tel $W | tee -a $GITHUB_STEP_SUMMARY
