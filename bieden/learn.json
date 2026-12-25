@@ -1,14 +1,8 @@
 {
- "ref": "54d9b5e",
- "runs": [51692537557, 51686412676, 51693724902],
- "keep": 0,
- "at_once": 3,
- "nets": {
-  "top1": "wd=.1,drop=.2,lr=1e-3,ep=4,mb=1024,look=proef/less/*.pt",
-  "top2": "wd=.3,drop=.3,lr=5e-4,ep=5,mb=1024,width=96,look=proef/less/*.pt",
-  "t1": "wd=.05,drop=.05,lr=1e-3,ep=6,mb=1024,width=384,look=proef/less/*.pt,soft=4,cal=1",
-  "t2": "wd=.05,drop=.05,lr=1e-3,ep=6,mb=1024,width=384,look=proef/less/*.pt,soft=4,cal=1,seed=1",
-  "t3": "wd=.05,drop=.05,lr=1e-3,ep=6,mb=1024,width=256,look=proef/less/*.pt,soft=4,cal=1,sub=.5",
-  "t4": "wd=.05,drop=.05,lr=1e-3,ep=6,mb=1024,width=384,less=proef/less/*.pt,wl=.3,soft=4,cal=1,seed=2"
- }
+ "ref": "bd3a096",
+ "runs": [
+  51711567908
+ ],
+ "nets": {},
+ "keep": 0
 }
