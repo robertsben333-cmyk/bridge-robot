@@ -2,23 +2,14 @@
  "branch": "claude/project-thread-lhod8b",
  "jobs": [
   {
-   "name": "pack",
-   "script": "shk.py",
-   "env": {
-    "NB": 300,
-    "MIN": 8,
-    "B0": 44000000,
-    "FAM": "open.pre,resp.new,d.later.own,later.own,d.later.NT,over.cue,adv.new,adv.raise,over.new,c.resp.new,c.rebid.own,c.rebid.game",
-    "FIX": "open.pre:-1,resp.new:-1,d.later.own:1,later.own:-1,d.later.NT:-1,over.cue:1,adv.new:-1,adv.raise:-1,over.new:-1,c.resp.new:-1,c.rebid.own:1,c.rebid.game:-1"
-   }
-  },
-  {
-   "name": "opp",
+   "name": "learn",
    "script": "opp.py",
    "env": {
-    "NB": 8000,
+    "NB": 20000,
     "PARTS": 80,
-    "B0": 42000000
+    "B0": 70000000,
+    "TYPES": "hum,agg,pas",
+    "ARMS": "ben,learn"
    }
   }
  ]
