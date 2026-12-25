@@ -1,0 +1,41 @@
+{
+ "branch": "claude/project-thread-us8zdb",
+ "net": "nets/51510287151/0.pt",
+ "boards": 16000,
+ "from": 1304000,
+ "variants": [
+  {
+   "name": "now",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "0"
+   }
+  },
+  {
+   "name": "hands1",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "1"
+   }
+  },
+  {
+   "name": "hands7",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "7"
+   }
+  },
+  {
+   "name": "hands7swap25",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "7",
+    "PMC": "25"
+   }
+  }
+ ]
+}
