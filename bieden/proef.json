@@ -1,0 +1,1 @@
+{"branch": "claude/project-thread-mjwumx", "jobs": [{"name": "self", "script": "selfplay.py", "env": {"NB": 8000, "PARTS": 80, "B0": 80000000}}]}
