@@ -1,0 +1,13 @@
+{
+ "do": "launch",
+ "branch": "claude/project-thread-h5myc5",
+ "net": "nets/51510287151/0.pt",
+ "sessions": 5,
+ "boards": 8000,
+ "from": 1208000,
+ "variants": [
+  {"name": "frozen", "ref": "c028d78", "env": {"PLAYOUT": "1"}},
+  {"name": "new", "ref": "f1d4283", "env": {"PLAYOUT": "1", "PVIEW": "0"}},
+  {"name": "new_view", "ref": "f1d4283", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
+ ]
+}
