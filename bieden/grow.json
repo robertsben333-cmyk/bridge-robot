@@ -1,6 +1,6 @@
 {
  "do": "test",
- "ref": "9db96f0",
+ "ref": "244ba5c",
  "net": "nets/51510287151/0.pt",
  "files": [
   "proef/nets"
@@ -9,9 +9,10 @@
   "PLAYOUT": "1"
  },
  "versions": [
-  "alone=proef/nets/zs4.pt@.3@alone",
-  "first=proef/nets/zs4.pt@.3@first",
-  "roll=proef/nets/zs4.pt@.3@roll"
+  "ab=proef/nets/a4.pt,proef/nets/b4.pt@.15@alone",
+  "in=proef/nets/zs4.pt@.3@inside",
+  "in2=proef/nets/b4.pt@.15@inside",
+  "roll2=proef/nets/b4.pt@.15@roll"
  ],
  "parts": 8,
  "from": 500000,
