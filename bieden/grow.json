@@ -1,10 +1,19 @@
 {
- "do": "gather",
- "ref": "08047ef",
+ "do": "test",
+ "ref": "9db96f0",
  "net": "nets/51510287151/0.pt",
- "files": ["proef/old.pt"],
- "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "6000", "FOES": "own=.15,proef/old.pt=.1", "RULES": "c028d78"},
- "parts": 12,
- "from": 10000000,
- "boards": 20000
+ "files": [
+  "proef/nets"
+ ],
+ "env": {
+  "PLAYOUT": "1"
+ },
+ "versions": [
+  "alone=proef/nets/zs4.pt@.3@alone",
+  "first=proef/nets/zs4.pt@.3@first",
+  "roll=proef/nets/zs4.pt@.3@roll"
+ ],
+ "parts": 8,
+ "from": 500000,
+ "boards": 8000
 }
