@@ -97,9 +97,10 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, startben=0, spiegel=0., door=0., heel=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, startben=0, spiegel=0., door=0., heel=0, beeld=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.beeld, s.laat, s.beelden = beeld, None, {}                  # beeld.py: 1 = het leesbare beeld van de vier handen in info['beeld'] (kiest zelf niets)
         s.heel = heel                                                 # heel.py: netten met hele getallen, gezet in bench.varianten.warm
         s.spiegel, s.door, s.mir, s.lijn = spiegel, door, None, None     # spiegel.py: bij hoogstens zoveel IMP's verschil de kaart die de tegenstanders het minst vertelt; door: idem, doorgaan met de kleur waaraan de leider bezig was
         s.startben, s.dwang = startben, None                         # meting: uitkomen met de kaart die Ben in dezelfde hand en hetzelfde contract koos (bench.speel vult dwang)
@@ -280,6 +281,12 @@ class Player:
     def tempo(s, B):
         if s.snelt: s.nv, s.kap, s.trek = s.vol if B.strain == 'N' else (80, 12, 192)
     def card(s, B, hands, played, viewer=None):
+        if not s.beeld: return s.kaart(B, hands, played, viewer)
+        from .beeld import beeld, tekst
+        s.laat = None; c, info = s.kaart(B, hands, played, viewer); mv = s.R.history_seats(played, s.R.LHO[B.dec], B.trump)[2]; v = viewer or (B.dec if mv == s.R.PARTNER[B.dec] else mv)
+        if s.laat is None: return c, info                              # maar een kaart mogelijk: niets gewogen, het beeld blijft staan
+        k = (B.dealer, tuple(B.calls), v, tuple(sorted(hands[v]))); wie, n, oud = s.beelden.get(v, (None, 0, None)); b = beeld(B, {x: hands[x] for x in {v, s.R.PARTNER[B.dec]}}, played, v, *s.laat, oud if wie == k and n < len(played) else None, getattr(B, 'getoond', None)); s.beelden[v] = (k, len(played), b); return c, dict(info, beeld=tekst(b))
+    def kaart(s, B, hands, played, viewer=None):
         """hands: {zetel: lijst kaarten} van wie beslist en de dummy (hele handen van 13)"""
         s.tempo(B)
         t0 = time.time(); R = s.R; seats, winners, mover = R.history_seats(played, R.LHO[B.dec], B.trump); du = R.PARTNER[B.dec]; viewer = B.dec if mover == du else mover
@@ -302,6 +309,7 @@ class Player:
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv * s.meer)
             elif len(lay) > s.nk and not (s.plan and mover in side): j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
         if kijkt: s.mir = (lay, w, played)
+        s.laat = (lay, w)
         if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
