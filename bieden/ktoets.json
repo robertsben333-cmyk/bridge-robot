@@ -1,10 +1,10 @@
 {
- "do": "collect",
+ "do": "launch",
  "branch": "claude/project-thread-h5myc5",
  "net": "nets/51510287151/0.pt",
  "sessions": 5,
  "boards": 8000,
- "from": 1208000,
+ "from": 1216000,
  "variants": [
   {
    "name": "frozen",
@@ -14,19 +14,28 @@
    }
   },
   {
-   "name": "new",
-   "ref": "f1d4283",
+   "name": "book",
+   "ref": "9aef87e",
    "env": {
-    "PLAYOUT": "1",
-    "PVIEW": "0"
+    "PLAYOUT": "1"
    }
   },
   {
-   "name": "new_view",
-   "ref": "f1d4283",
+   "name": "own_one",
+   "ref": "9aef87e",
    "env": {
     "PLAYOUT": "1",
-    "PVIEW": "7"
+    "ASK": "1",
+    "OWN": "1"
+   }
+  },
+  {
+   "name": "own_two",
+   "ref": "9aef87e",
+   "env": {
+    "PLAYOUT": "1",
+    "ASK": "1",
+    "OWN": "2"
    }
   }
  ]
