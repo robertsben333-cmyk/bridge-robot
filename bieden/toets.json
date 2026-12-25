@@ -1,29 +1,40 @@
 {
- "branch": "claude/project-thread-h5myc5",
+ "branch": "claude/project-thread-us8zdb",
  "net": "nets/51510287151/0.pt",
- "boards": 8000,
- "from": 1216000,
+ "boards": 16000,
+ "from": 1304000,
  "variants": [
   {
-   "name": "frozen",
-   "ref": "c028d78",
-   "env": {
-    "PLAYOUT": "1"
-   }
-  },
-  {
-   "name": "book",
-   "ref": "ed3bb78",
-   "env": {
-    "PLAYOUT": "1"
-   }
-  },
-  {
-   "name": "tells",
-   "ref": "ed3bb78",
+   "name": "now",
+   "ref": "2ae4ec2",
    "env": {
     "PLAYOUT": "1",
-    "SHOW": "1"
+    "HANDS": "0"
+   }
+  },
+  {
+   "name": "hands1",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "1"
+   }
+  },
+  {
+   "name": "hands7",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "7"
+   }
+  },
+  {
+   "name": "hands7swap25",
+   "ref": "2ae4ec2",
+   "env": {
+    "PLAYOUT": "1",
+    "HANDS": "7",
+    "PMC": "25"
    }
   }
  ]
