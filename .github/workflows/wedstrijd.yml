@@ -2,7 +2,8 @@ name: Wedstrijd
 run-name: "${{ github.ref_name }}: ${{ github.event.head_commit.message }}"
 on:
   push:
-    branches: ['run/**', 'claude/project-thread-zzgoy5']
+    branches: ['claude/project-thread-5cix9u']
+    paths: ['opdracht.json']
 permissions: {contents: read}
 concurrency: {group: "wedstrijd-${{ startsWith(github.ref_name, 'claude/') && github.sha || github.ref }}", cancel-in-progress: true}
 jobs:

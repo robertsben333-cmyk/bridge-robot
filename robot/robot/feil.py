@@ -29,3 +29,9 @@ def verdeling(p, B, lay, played, reps, wie):
                 for x, v in y.items(): X[k][i, j, v] += Q[j, CI[x]]
             X[k][i] /= np.maximum(X[k][i].sum(-1, keepdims=True), 1e-9)
     return E, X
+def bijstellen(p, B, lay, w, played, reps, U, deel, most=48):
+    """U per kaart (voor de leider), met in de helft die double dummy oordeelt voor een deel van de gevallen het antwoord van een gewoon spelersveld.
+    deel: het net ziet drie tot vier keer zoveel fouten als er echt vallen (bench/ijking.py), dus .3 is eerlijk."""
+    if len(reps) < 2: return U
+    j = np.argsort(-w, kind='stable')[:most]; v = w[j] / w[j].sum(); E, X = verdeling(p, B, [lay[i] for i in j], played, reps, {'veld': lambda own, h, mv: antwoord(p, B, own, h, mv, 0)})
+    o = lambda T: p.utility(B, T, v) + p.slag * ((T @ np.arange(14.)) @ v); return U + (o((1 - deel) * E + deel * X['veld']) - o(E)) / (1 + p.dd)

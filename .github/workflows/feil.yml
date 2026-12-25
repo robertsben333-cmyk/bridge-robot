@@ -1,9 +1,6 @@
 name: Feil
 # Proef: wat levert het op om op fouten van de volgende tegenstander te rekenen?
-on:
-  push:
-    branches: ['claude/project-thread-5cix9u']
-    paths: ['robot/robot/feil.py', 'robot/bench/feiltoets.py', '.github/workflows/feil.yml']
+on: workflow_dispatch
 permissions: {contents: read}
 jobs:
   meet:
