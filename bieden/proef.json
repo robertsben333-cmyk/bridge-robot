@@ -2,34 +2,23 @@
  "branch": "claude/project-thread-lhod8b",
  "jobs": [
   {
-   "name": "base",
-   "script": "tst.py",
+   "name": "pack",
+   "script": "shk.py",
    "env": {
-    "NB": 24000,
-    "PARTS": 80,
-    "B0": 41000000
+    "NB": 300,
+    "MIN": 8,
+    "B0": 44000000,
+    "FAM": "open.pre,resp.new,d.later.own,later.own,d.later.NT,over.cue,adv.new,adv.raise,over.new,c.resp.new,c.rebid.own,c.rebid.game",
+    "FIX": "open.pre:-1,resp.new:-1,d.later.own:1,later.own:-1,d.later.NT:-1,over.cue:1,adv.new:-1,adv.raise:-1,over.new:-1,c.resp.new:-1,c.rebid.own:1,c.rebid.game:-1"
    }
   },
   {
-   "name": "read35",
-   "script": "tst.py",
+   "name": "opp",
+   "script": "opp.py",
    "env": {
-    "NB": 24000,
+    "NB": 8000,
     "PARTS": 80,
-    "B0": 41000000,
-    "RDW": 0.35,
-    "PBENW": 0.5
-   }
-  },
-  {
-   "name": "read20",
-   "script": "tst.py",
-   "env": {
-    "NB": 24000,
-    "PARTS": 80,
-    "B0": 41000000,
-    "RDW": 0.2,
-    "PBENW": 0.6
+    "B0": 42000000
    }
   }
  ]
