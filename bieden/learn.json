@@ -1,12 +1,12 @@
 {
- "ref": "c35bdf7",
- "runs": [51692537557],
- "keep": 1,
+ "ref": "1c27b20",
+ "runs": [51692537557, 51686412676],
+ "keep": 0,
  "more": ["proef/match/*.xz"],
  "nets": {
-  "half": "wd=.1,drop=.2,lr=1e-3,ep=4,mb=512,sub=.5,look=proef/less/*.pt",
-  "all": "wd=.1,drop=.2,lr=1e-3,ep=4,mb=512,look=proef/less/*.pt",
-  "small": "wd=.3,drop=.3,lr=5e-4,ep=4,mb=512,width=96,look=proef/less/*.pt",
-  "less": "wd=.1,drop=.2,lr=1e-3,ep=4,mb=512,less=proef/less/*.pt,wl=.5"
+  "a": "wd=.05,drop=.05,lr=1e-3,ep=5,mb=512,look=proef/less/*.pt,soft=4,cal=1",
+  "b": "wd=.05,drop=.05,lr=1e-3,ep=5,mb=512,look=proef/less/*.pt,soft=4,cal=1,width=384",
+  "c": "wd=.05,drop=.05,lr=1e-3,ep=5,mb=512,less=proef/less/*.pt,wl=1,soft=4,cal=1",
+  "d": "wd=.05,drop=.05,lr=1e-3,ep=5,mb=512,look=proef/less/*.pt,soft=16,cal=1"
  }
 }
