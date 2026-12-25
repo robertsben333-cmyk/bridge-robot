@@ -1,0 +1,24 @@
+{
+ "branch": "claude/project-thread-lhod8b",
+ "jobs": [
+  {
+   "name": "shake",
+   "script": "shk.py",
+   "env": {
+    "NB": 300,
+    "MIN": 14,
+    "B0": 3000000,
+    "FAM": "open.pre,over.new,over.game,d.later.game,later.new,resp.new,c.rebid.game,c.rebid.new,later.game,over.X,adv.new,rebid.new,over.cue,adv.game,c.resp.new,d.later.new,over.NT,later.NT,c.resp.game,adv.cue,adv.NT,c.later.game,d.later.cue,c.rebid.NT,d.later.NT,adv.raise,resp.game,later.raise,rebid.game,rebid.NT,c.resp.NT,resp.NT,c.rebid.cue,later.own,c.rebid.raise,d.later.X,d.later.own,c.resp.raise,d.later.raise,c.later.new,c.rebid.X,c.rebid.own,adv.X,rebid.own,c.resp.cue,c.resp.X,resp.raise,rebid.raise"
+   }
+  },
+  {
+   "name": "who",
+   "script": "who.py",
+   "env": {
+    "NB": 16000,
+    "PARTS": 80,
+    "B0": 40000000
+   }
+  }
+ ]
+}
