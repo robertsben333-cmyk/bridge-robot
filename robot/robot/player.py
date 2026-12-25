@@ -97,14 +97,15 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, startben=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.startben, s.dwang = startben, None                         # meting: uitkomen met de kaart die Ben in dezelfde hand en hetzelfde contract koos (bench.speel vult dwang)
         s.snelt, s.vol = snelt, (nv, kap, trek)                      # snelt: in troefcontracten de helft van de verdelingen (in SA kostte dat 0,19 IMP per spel)
         s.bijna = bijna                                               # bijna gelijk (IMP's): dan beslist het net, zoals Creole doet
         if lia: from . import lia as LI; LI.zet()                     # seinen met de voorwaarden van Lia (lia.py), voor schrijver en lezer
         s.tel, s.telt, s.meer = tel, telt, 1                          # tellen.py: in SA resp. troef zoveel keer meer verdelingen als de telling zegt dat het erom gaat
-        from . import plan as PL; s.pl, s.plan, s.plan_gew, s.plan_eind = PL.Plan(s) if plan else None, int(plan), plan_gew, plan_eind; s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); s.bayes, s.trek, s.kt = bayes, trek, kt
+        from . import plan as PL; s.pl, s.plan, s.plan_gew, s.plan_eind = PL.Plan(s) if plan else None, int(plan), plan_gew, plan_eind; s.orakel = None; s.bm, s.kbm, s.kijk_sa = bm, kbm, kijk_sa; s.bl = bl; s.afg, s.trouw, s.lam_voor = afg, trouw, lam_voor; s.lz = AF.Lezer(s); c0 = s.lz.corr; s.lz.corr = (lambda B, own, pc, ps, wie: c0(B, own, pc, ps, wie) - c0(B, own, pc[:1], ps[:1], wie)) if startben else c0; s.bayes, s.trek, s.kt = bayes, trek, kt
         from . import vooruit as VU; s.vu, s.gk, s.marge = VU.Vooruit(s, kijk or 1, breed) if kijk or kijk_sa else None, gk, marge; s.kijk_alles = kijk
         if bayes: from . import weger as WG; s.wg = WG.Weger(s, macht, vloer, kben=kben, rij=rij)
         s.slag, s.nv, s.nk, s.vk = slag, nv, nk, vk; s.gelijk, s.bon_sa, s.kap, s.kapv, s.poort, s.etiket, s.nlead = gelijk, bon_sa, kap, kapv, poort, etiket, nlead; s.pt = __import__('robot.poort', fromlist=['Poort']).Poort() if poort > 0 else None; s.dd_lead = dd if dd_lead is None else dd_lead; s.n, s.lam, s.dd, s.lam_lead = n, lam, dd, lam_lead; s.pool = {}; O._rdd_play(); cache_expect(); s.net, s.lab = O.load(); s.R = O._rdd_play(); s.hn = load_handnet(handnet or os.path.join(HERE, 'handnet.pt')); s.gen = torch.Generator().manual_seed(seed); s.rng = np.random.default_rng(seed); LV.set_level(level, level)
@@ -351,6 +352,7 @@ class Player:
         return T, D
     def lead(s, B, hand, viewer=None):
         s.tempo(B)
+        if s.startben and s.dwang: assert s.dwang in hand; return s.dwang, dict(mover=s.R.LHO[B.dec], n=0, seconds=0.)
         t0 = time.time(); R = s.R; lho = R.LHO[B.dec]; lay, w, h = s.deals(B, {lho: hand}, [], lho, s.nlead or None); N = len(lay)
         if B.cons is None: B.cons = api._auction_cons(B.calls, B.dealer) or {}
         cases = [dict(hands={x: DL.hand_str(d[x]) if hasattr(DL, 'hand_str') else pbn(d[x]) for x in SEATS}, level=B.level, strain=B.strain, dbl=B.dbl, declarer=B.dec, vul=DL.vul_code(B.vul), scoring=DL.scoring_code(B.scoring), auction=None, dealer=None, constraints=B.cons or None) for d in lay]

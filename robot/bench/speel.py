@@ -57,6 +57,7 @@ def werk(v, a, b, map_, k, K, sp=None, na=None):
                 if g is None or 'calls' not in g or all(c in ('PASS', 'X', 'XX') for c in g['calls']): continue
                 if os.environ.get('ALLEEN') and (os.environ['ALLEEN'] == 'SA') != ([c for c in g['calls'] if c not in ('PASS', 'X', 'XX')][-1][1] == 'N'): continue      # SA of TROEF
                 r = dict(i=i)
+                if getattr(T.robot, 'startben', 0): T.robot.dwang = oud[i]['RB'][1][:2]
                 for n_, (key, d, f) in enumerate((('RB', 'robot', 'ben'), ('BR', 'ben', 'robot'))):
                     T.sleutel = (i, n_) if v != 'ziener' else None; t0 = time.time(); B = None
                     if na:

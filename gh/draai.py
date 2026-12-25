@@ -29,7 +29,7 @@ def plan():
 def speel(d, m):
     os.makedirs(W, exist_ok=True); schrijf(lees(f'{BRON}/bod.jsonl'), f'{W}/bod.w0.jsonl'); p = indeling()[1]; x = []
     if O['basis']: schrijf(lees(f"{BRON}/{glob.escape(O['basis'])}.jsonl"), f'{W}/oud.w0.jsonl'); x = ['oud']
-    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', O['variant'], str(A), str(B), W, str(m * p), *x], cwd='robot', check=True, env={**omgeving(), 'DEEL': f'{d}/{m}', 'ALLEEN': O.get('alleen', '')})
+    subprocess.run([PY, '-W', 'ignore', '-m', 'bench.speel', O['variant'], str(A), str(B), W, str(m * p), *x], cwd='robot', check=True, env={**omgeving(), 'DEEL': f'{d}/{m}', 'ALLEEN': O.get('alleen', ''), **({'NASPEEL_TOT': '1'} if O.get('uitkomst') else {})})
     D = lees(f"{W}/{glob.escape(O['variant'])}.w*.jsonl"); f = [r for r in D.values() if 'fout' in r]; print(len(D), 'spellen klaar,', len(f), 'fouten'); [print(r['i'], r['fout']) for r in f]
     schrijf(D, f'deel{d}.jsonl')
 def poort(d, m):
