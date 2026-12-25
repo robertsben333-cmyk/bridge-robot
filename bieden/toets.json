@@ -5,8 +5,7 @@
  "from": 1200000,
  "variants": [
   {"name": "frozen", "ref": "c028d78", "env": {"PLAYOUT": "1"}},
-  {"name": "mean", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "0"}},
-  {"name": "deal", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "1"}},
-  {"name": "view", "ref": "8cb73f9", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
+  {"name": "new", "ref": "96ca5b1", "env": {"PLAYOUT": "1", "PVIEW": "0"}},
+  {"name": "new_view", "ref": "96ca5b1", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
  ]
 }
