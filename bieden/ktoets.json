@@ -1,5 +1,5 @@
 {
- "do": "launch",
+ "do": "collect",
  "branch": "claude/project-thread-h5myc5",
  "net": "nets/51510287151/0.pt",
  "sessions": 5,
