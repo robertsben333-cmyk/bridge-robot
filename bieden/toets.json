@@ -4,8 +4,19 @@
  "boards": 8000,
  "from": 1216000,
  "variants": [
-  {"name": "frozen", "ref": "c028d78", "env": {"PLAYOUT": "1"}},
-  {"name": "answers", "ref": "6223661", "env": {"PLAYOUT": "1", "PVIEW": "7"}},
-  {"name": "book", "ref": "5a790d5", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
+  {
+   "name": "frozen",
+   "ref": "c028d78",
+   "env": {
+    "PLAYOUT": "1"
+   }
+  },
+  {
+   "name": "book",
+   "ref": "78c97ec",
+   "env": {
+    "PLAYOUT": "1"
+   }
+  }
  ]
 }
