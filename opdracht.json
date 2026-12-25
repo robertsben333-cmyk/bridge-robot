@@ -1,1 +1,1 @@
-{"variant": "n4,door=.1", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "kant": "RB", "machines": 10}
+{"variant": "n4,heel=1", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "machines": 10}

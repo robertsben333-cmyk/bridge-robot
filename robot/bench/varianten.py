@@ -26,4 +26,6 @@ def tafel(v, ben, sp=None): return ZienerTafel(ben, Ziener()) if v == 'ziener' e
 def warm(P):
     """een uitkomst en twee kaarten laten rekenen, zodat alle tabellen geladen zijn voordat de processen splitsen"""
     B = Board('N', 'none', '1N P 3N P P P', 'IMPs', 'ben'); h = [sorted(np.random.default_rng(0).permutation(52)[i * 13:i * 13 + 13]) for i in range(4)]; H = {SEATS[i]: [CARDS[c] for c in x] for i, x in enumerate(h)}
-    c, _ = P.lead(B, H['E']); d, _ = P.card(B, {'N': H['N'], 'S': H['S']}, [c]); P.pool = {}
+    def proef(): P.pool = {}; c, _ = P.lead(B, H['E']); P.card(B, {'N': H['N'], 'S': H['S']}, [c]); P.pool = {}
+    proef()
+    if getattr(P, 'heel', 0): from robot import heel; heel.zet(P, proef)
