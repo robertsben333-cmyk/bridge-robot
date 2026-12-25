@@ -5,7 +5,7 @@
  "from": 1216000,
  "variants": [
   {"name": "frozen", "ref": "c028d78", "env": {"PLAYOUT": "1"}},
-  {"name": "before", "ref": "f1d4283", "env": {"PLAYOUT": "1", "PVIEW": "7"}},
-  {"name": "answers", "ref": "6223661", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
+  {"name": "answers", "ref": "6223661", "env": {"PLAYOUT": "1", "PVIEW": "7"}},
+  {"name": "book", "ref": "d8439ed", "env": {"PLAYOUT": "1", "PVIEW": "7"}}
  ]
 }
