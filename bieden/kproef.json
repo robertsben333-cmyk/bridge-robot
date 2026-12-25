@@ -1,6 +1,6 @@
 {
  "do": "launch",
- "name": "a",
+ "name": "b",
  "branch": "claude/project-thread-lhod8b",
  "sessions": 5,
  "jobs": [

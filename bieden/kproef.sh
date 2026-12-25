@@ -12,7 +12,7 @@ if [ "$(get "j['do']")" = launch ]; then
   if kaggle datasets status $DS >/dev/null 2>&1; then kaggle datasets version -p $D -m "$GITHUB_RUN_ID" -q >/dev/null; else kaggle datasets create -p $D -q >/dev/null; fi
   sleep 45; for i in $(seq 20); do [ "$(kaggle datasets status $DS 2>/dev/null)" = ready ] && break; sleep 10; done; sleep 20
   for k in $(seq 0 $((N-1))); do
-    W=~/kn$k; mkdir -p $W; sed "s/STAMP/$GITHUB_RUN_ID/; s/PART/$k/" $R/bieden/kproef_kernel.py > $W/run.py
+    W=~/kn$k; mkdir -p $W; sed "s/STAMP/$GITHUB_RUN_ID/; s/KNUM/$k/" $R/bieden/kproef_kernel.py > $W/run.py
     echo "{\"id\": \"$U/$NM-$k\", \"title\": \"$NM-$k\", \"code_file\": \"run.py\", \"language\": \"python\", \"kernel_type\": \"script\", \"is_private\": true, \"enable_gpu\": false, \"enable_internet\": false, \"dataset_sources\": [\"$DS\"], \"competition_sources\": [], \"kernel_sources\": []}" > $W/kernel-metadata.json
     kaggle kernels push -p $W 2>&1 | hide; sleep 3
   done
