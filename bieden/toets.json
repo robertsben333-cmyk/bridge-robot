@@ -1,33 +1,15 @@
 {
  "branch": "claude/project-thread-boae3n",
  "net": "nets/51510287151/0.pt",
- "boards": 12000,
- "from": 420000,
+ "boards": 8000,
+ "from": 446000,
  "variants": [
   {
-   "name": "old",
-   "ref": "e6be117",
-   "env": {}
-  },
-  {
-   "name": "v9",
-   "ref": "0f28d7e",
+   "name": "v17",
+   "ref": "2dd1368",
    "env": {
-    "GROUP": "1",
-    "SCAP": "1",
-    "PCAP": "4",
-    "BSTR": "3",
-    "CATCH": "1",
-    "EVP": "3",
-    "OPEN": "1",
-    "HFIT": "2",
-    "GP": "1"
-   }
-  },
-  {
-   "name": "v9p",
-   "ref": "0f28d7e",
-   "env": {
+    "PLAYOUT": "1",
+    "DOC": "1",
     "GROUP": "1",
     "SCAP": "1",
     "PCAP": "4",
@@ -37,8 +19,25 @@
     "OPEN": "1",
     "HFIT": "2",
     "GP": "1",
+    "XW": "7",
+    "FIVE": "2",
+    "PCN": "2",
+    "COMBO": "2"
+   }
+  },
+  {
+   "name": "frozen",
+   "ref": "c028d78",
+   "env": {
+    "PLAYOUT": "1"
+   }
+  },
+  {
+   "name": "full",
+   "ref": "c028d78",
+   "env": {
     "PLAYOUT": "1",
-    "STEP": "25"
+    "MATCH": "1"
    }
   }
  ]
