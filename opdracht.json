@@ -1,1 +1,1 @@
-{"variant": "n4,lam_lead=.05", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "uitkomst": 1, "machines": 10}
+{"variant": "n4,spiegel=.001", "van": 3100, "tot": 7200, "basis": "n4", "map": "gh", "kant": "RB", "machines": 10}
