@@ -1,8 +1,8 @@
 {
- "do": "launch",
+ "do": "collect",
  "name": "a",
  "branch": "claude/project-thread-lhod8b",
- "sessions": 5,
+ "sessions": 0,
  "jobs": [
   {
    "name": "learn",
@@ -14,5 +14,6 @@
     "ARMS": "ben,learn"
    }
   }
- ]
+ ],
+ "run": "51778137569"
 }
