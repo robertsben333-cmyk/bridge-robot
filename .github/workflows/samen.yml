@@ -1,0 +1,65 @@
+name: Whole-robot match
+run-name: "Whole-robot match: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-boae3n']
+    paths: ['samen/samen.json']
+permissions: {contents: read}
+concurrency: {group: 'samen-${{ github.ref }}', cancel-in-progress: false}
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: {ref: 'claude/project-thread-zzgoy5', path: br, fetch-depth: 0}
+      - run: git -C br checkout -q $(python3 -c "import json; print(json.load(open('samen/samen.json'))['code'])")
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            ~/venv
+            ~/ben
+            ~/sds
+          key: samen1-${{ runner.os }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: br
+        run: bash gh/omgeving.sh
+      - working-directory: br
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash gh/prive.sh
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash samen/samen.sh play ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'match${{ matrix.part }}', path: 'part*.enc', retention-days: 3}
+  count:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: {ref: 'claude/project-thread-zzgoy5', path: br, fetch-depth: 0}
+      - run: git -C br checkout -q $(python3 -c "import json; print(json.load(open('samen/samen.json'))['code'])")
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            ~/venv
+            ~/ben
+            ~/sds
+          key: samen1-${{ runner.os }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: br
+        run: bash gh/omgeving.sh
+      - working-directory: br
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash gh/prive.sh
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'match*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash samen/samen.sh count
