@@ -20,6 +20,11 @@ if [ "$(get "j['do']")" = launch ]; then
 else
   O=~/data/proef/k$GITHUB_RUN_NUMBER; mkdir -p $O ~/uit
   for k in $(seq 0 $((N-1))); do kaggle kernels status $U/$NM-$k 2>&1 | hide; mkdir -p ~/o$k; kaggle kernels output $U/$NM-$k -p ~/o$k >/dev/null 2>&1 || true; grep -hoE 'cores [0-9]+|done \[[0-9, -]+\] [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | head -5 || true; cp ~/o$k/*.pt ~/uit/ 2>/dev/null || true; done
+  X=$(get "j.get('run','')")                 # finished parts of a stopped run on GitHub
+  if [ -n "$X" ]; then
+    mkdir -p ~/x; cd ~/x; for a in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$X/artifacts?per_page=100" --jq '.artifacts[].id'); do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$a/zip" > a.zip; unzip -qo a.zip; rm a.zip; done
+    for f in part*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -in $f | tar xz -C ~/uit; done; rm -f ~/uit/*.log; echo "parts $(ls part*.enc | wc -l)"
+  fi
   ls ~/uit/*.pt >/dev/null; tar cJf $O/results.tar.xz -C ~/uit .; cp $J $O/; cd ~/data; git config user.name bot; git config user.email bot@users.noreply.github.com; git add proef; git commit -qm "experiment k$GITHUB_RUN_NUMBER"
   for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done
 fi
