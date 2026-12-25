@@ -1,10 +1,10 @@
 {
  "do": "gather",
- "ref": "1983f41",
+ "ref": "08047ef",
  "net": "nets/51510287151/0.pt",
  "files": ["proef/old.pt"],
- "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "2100", "FOES": "own=.15,proef/old.pt=.1", "RULES": "649af28"},
- "parts": 8,
- "from": 3000000,
+ "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "6000", "FOES": "own=.15,proef/old.pt=.1", "RULES": "c028d78"},
+ "parts": 12,
+ "from": 10000000,
  "boards": 20000
 }
