@@ -1,8 +1,9 @@
 {
  "ref": "bd3a096",
- "runs": [
-  51711567908
- ],
- "nets": {},
- "keep": 0
+ "runs": [51686412676, 51714721699],
+ "keep": 0,
+ "nets": {
+  "pid": "wd=.1,drop=.2,lr=1e-3,ep=4,mb=512,look=proef/less/*.pt,foe=1",
+  "pid2": "wd=.3,drop=.3,lr=5e-4,ep=5,mb=512,width=96,look=proef/less/*.pt,foe=1"
+ }
 }
