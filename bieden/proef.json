@@ -8,7 +8,7 @@
     "NB": 24000,
     "PARTS": 80,
     "B0": 72000000,
-    "ARMS": "moved=open.pre:-1,resp.new:-1,d.later.own:1,later.own:-1,d.later.NT:-1,over.cue:1,adv.new:-1,adv.raise:-1,over.new:-1,c.resp.new:-1,c.rebid.own:1,c.rebid.game:-1"
+    "ARMS": "moved=open.pre:-1,resp.new:-1,d.later.own:1,later.own:-1,d.later.NT:-1,over.cue:1,adv.new:-1,adv.raise:-1,over.new:-1,c.resp.new:-1,c.rebid.own:1,c.rebid.game:-1;free=open.pre:-1,d.later.own:1,d.later.NT:-1,over.cue:1,adv.new:-1,adv.raise:-1,over.new:-1,c.resp.new:-1,c.rebid.own:1,c.rebid.game:-1"
    }
   }
  ]
