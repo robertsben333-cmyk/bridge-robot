@@ -13,7 +13,7 @@
   },
   {
    "name": "book",
-   "ref": "78c97ec",
+   "ref": "fbd4a80",
    "env": {
     "PLAYOUT": "1"
    }
