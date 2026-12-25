@@ -1,11 +1,12 @@
 {
- "do": "collect",
- "ref": "5a54bf7",
+ "do": "launch",
+ "ref": "9db96f0",
  "net": "nets/51510287151/0.pt",
- "files": ["proef/bank.npz", "proef/match.pt"],
- "env": {"FOES": "pidgin=.25,own=.1", "PICC": "500", "PLAYED": "1", "CH": "30"},
+ "files": ["proef/old.pt", "proef/match.pt"],
+ "env": {"PLAYED": "1", "CH": "30", "PICC": "500", "SECS": "9000", "FOES": "pidgin=.3,own=.1", "RULES": "c028d78"},
  "check": 0,
+ "new": 1,
  "sessions": 5,
- "from": 0,
- "deals": 30000
+ "from": 20000000,
+ "deals": 20000
 }
