@@ -1,0 +1,9 @@
+{
+ "do": "launch",
+ "name": "a",
+ "branch": "claude/project-thread-lhod8b",
+ "sessions": 2,
+ "jobs": [
+  {"name": "learn", "script": "opp.py", "env": {"NB": 8000, "B0": 70000000, "TYPES": "hum,agg,pas,dbl", "ARMS": "ben,learn"}}
+ ]
+}
