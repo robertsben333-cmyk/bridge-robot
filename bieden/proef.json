@@ -2,22 +2,34 @@
  "branch": "claude/project-thread-lhod8b",
  "jobs": [
   {
-   "name": "shake",
-   "script": "shk.py",
+   "name": "base",
+   "script": "tst.py",
    "env": {
-    "NB": 300,
-    "MIN": 14,
-    "B0": 3000000,
-    "FAM": "open.pre,over.new,over.game,d.later.game,later.new,resp.new,c.rebid.game,c.rebid.new,later.game,over.X,adv.new,rebid.new,over.cue,adv.game,c.resp.new,d.later.new,over.NT,later.NT,c.resp.game,adv.cue,adv.NT,c.later.game,d.later.cue,c.rebid.NT,d.later.NT,adv.raise,resp.game,later.raise,rebid.game,rebid.NT,c.resp.NT,resp.NT,c.rebid.cue,later.own,c.rebid.raise,d.later.X,d.later.own,c.resp.raise,d.later.raise,c.later.new,c.rebid.X,c.rebid.own,adv.X,rebid.own,c.resp.cue,c.resp.X,resp.raise,rebid.raise"
+    "NB": 24000,
+    "PARTS": 80,
+    "B0": 41000000
    }
   },
   {
-   "name": "who",
-   "script": "who.py",
+   "name": "read35",
+   "script": "tst.py",
    "env": {
-    "NB": 16000,
+    "NB": 24000,
     "PARTS": 80,
-    "B0": 40000000
+    "B0": 41000000,
+    "RDW": 0.35,
+    "PBENW": 0.5
+   }
+  },
+  {
+   "name": "read20",
+   "script": "tst.py",
+   "env": {
+    "NB": 24000,
+    "PARTS": 80,
+    "B0": 41000000,
+    "RDW": 0.2,
+    "PBENW": 0.6
    }
   }
  ]
