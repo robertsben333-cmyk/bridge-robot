@@ -3,8 +3,9 @@
 # Rules, nets and auctions come from the private repository. Played boards leave the machine encrypted only; the log shows numbers.
 set -euo pipefail
 export OMP_NUM_THREADS=1 ATEN_CPU_CAPABILITY=avx2 BEN_HOME=$HOME/ben BR=$PWD/br; R=$PWD; PY=$HOME/venv/bin/python; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
-get() { python3 -c "import json; print(json.load(open('$R/samen/samen.json'))['$1'])"; }
+get() { python3 -c "import json; print(json.load(open('$R/samen/samen.json')).get('$1', ''))"; }
 B=$(get branch); git clone -q --filter=blob:none --single-branch -b "$B" "$U" ~/data; REF=$(get ref); mkdir -p ~/code; git -C ~/data archive "${REF:-HEAD}" | tar x -C ~/code; S=~/code/tafel/samen.py
+OLD=$(get old); if [ -n "$OLD" ]; then mkdir -p ~/oud; zcat ~/data/$OLD/boards.jsonl.gz > ~/oud/old.jsonl; export OUD=$HOME/oud NASPEEL=$(get replay); fi      # only tables with another auction (replay 1: or card) than in the stored match
 if [ "$1" = play ]; then
   $PY -W ignore $S speel ~/data/$(get auctions) $(get from) $(get to) ~/uit 4 $(get variants) $2/20 2> ~/fout.txt || { echo failed; grep -hoE '^[A-Za-z]+Error' ~/fout.txt || true; }
   grep -hoE '^[A-Za-z]+Error' ~/uit/*.log | sort | uniq -c || true
