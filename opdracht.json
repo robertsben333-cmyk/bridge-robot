@@ -1,1 +1,1 @@
-{"soort": "meting", "variant": "gericht", "als": "gericht vers SA slag 2-6", "basis": "n4", "nieuw": "n4,plan=48,plan_gew=9,marge=3,vers=12", "van": 3100, "tot": 4200, "map": "gh", "kies": "SA", "slagen": [2, 6], "n": 6, "machines": 10}
+{"soort": "meting", "variant": "gericht", "als": "gericht vers SA slag 2-6 b", "basis": "n4", "nieuw": "n4,plan=48,plan_gew=9,marge=3,vers=12", "van": 4200, "tot": 5300, "map": "gh", "kies": "SA", "slagen": [2, 6], "n": 6, "machines": 10}
