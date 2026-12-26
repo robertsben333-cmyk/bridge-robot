@@ -1,0 +1,52 @@
+name: Random deals
+run-name: "Random deals: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-gglqak']
+    paths: ['leer/deals.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py B 20)" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - run: |
+          pip install -q numpy endplay
+          N=$(python -c "import json; print(json.load(open('leer/deals.json'))['deals'])"); F=$(python -c "import json; print(json.load(open('leer/deals.json'))['first'])")
+          python leer/deals.py $N $((F + ${{ matrix.part }})) part${{ matrix.part }}.bin
+      - uses: actions/upload-artifact@v5
+        with: {name: 'part${{ matrix.part }}', path: 'part*.bin', retention-days: 1}
+  store:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'part*', merge-multiple: true}
+      - uses: actions/download-artifact@v5        # the parts an earlier, stopped run had ready
+        with: {pattern: 'part*', merge-multiple: true, path: early, run-id: '51943764238', github-token: '${{ github.token }}'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: |
+          BR=$(python3 -c "import json; print(json.load(open('leer/deals.json'))['branch'])"); F=$(python3 -c "import json; print(json.load(open('leer/deals.json'))['first'])")
+          git clone -q --filter=blob:none --single-branch -b "$BR" "https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git" ~/data
+          mkdir -p ~/data/deals; cat part*.bin early/part*.bin > ~/data/deals/d$F.bin; ls -l ~/data/deals; cd ~/data; git config user.name bot; git config user.email bot@users.noreply.github.com; git add deals; git commit -qm "random deals with double dummy tricks, from seed $F"
+          for i in 1 2 3; do git pull -q --rebase origin "$BR" && git push -q origin "$BR" && break; sleep 5; done

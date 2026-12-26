@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-wrb8s8']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-concurrency: {group: 'toets-${{ github.ref }}', cancel-in-progress: false}
+env: {PARTS: 50}
 jobs:
   plan:
     name: B-run plan
@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v5
       - id: s
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: echo "matrix=$(python3 gh/slots.py B 60)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 gh/slots.py B $PARTS)" >> "$GITHUB_OUTPUT"
   play:
-    name: B-run play ${{ matrix.part }} on ${{ matrix.slot }}
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -31,15 +31,14 @@ jobs:
         with: {python-version: '3.13'}
       - uses: actions/cache@v4
         id: cache
-        with: {path: ~/venv, key: 'toets1-${{ runner.os }}'}
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
       - if: steps.cache.outputs.cache-hit != 'true'
-        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', PARTS: '60'}
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
         run: bash bieden/toets.sh play ${{ matrix.part }}
       - uses: actions/upload-artifact@v5
         with: {name: 'part${{ matrix.part }}', path: 'part*.enc', retention-days: 1}
   count:
-    name: B-run count
     needs: play
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
@@ -48,7 +47,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: '3.13'}
       - uses: actions/cache@v4
-        with: {path: ~/venv, key: 'toets1-${{ runner.os }}'}
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
       - uses: actions/download-artifact@v5
         with: {pattern: 'part*', merge-multiple: true}
       - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}

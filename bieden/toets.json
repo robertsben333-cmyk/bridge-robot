@@ -1,96 +1,59 @@
 {
  "branch": "claude/project-thread-wrb8s8",
  "net": "nets/51510287151/0.pt",
+ "from": 200310000,
  "boards": 8000,
- "from": 200300000,
  "variants": [
   {
    "name": "base",
-   "ref": "044d94e",
+   "ref": "9bf00ca59353ff5d4ec4f7996939ed0507e63cf6",
    "env": {
-    "MATCH": "1"
+    "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt"
    }
   },
   {
-   "name": "noview",
-   "ref": "044d94e",
+   "name": "lean",
+   "ref": "9bf00ca59353ff5d4ec4f7996939ed0507e63cf6",
    "env": {
     "MATCH": "1",
-    "PVIEW": "0"
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
+    "KEEP": "0",
+    "ASK": "0",
+    "PWID": "0",
+    "PDPEN": "0"
    }
   },
   {
-   "name": "viewdeal",
-   "ref": "044d94e",
+   "name": "lean2",
+   "ref": "9bf00ca59353ff5d4ec4f7996939ed0507e63cf6",
    "env": {
     "MATCH": "1",
-    "PVIEW": "1"
-   }
-  },
-  {
-   "name": "noextra",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "PEXN": "0"
-   }
-  },
-  {
-   "name": "nopup",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "PUP": "0"
-   }
-  },
-  {
-   "name": "nowid",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "PWID": "0"
-   }
-  },
-  {
-   "name": "nohands",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
+    "KEEP": "0",
+    "ASK": "0",
+    "PWID": "0",
+    "PDPEN": "0",
     "HANDS": "0",
     "PMC": "8"
    }
   },
   {
-   "name": "nostraight",
-   "ref": "044d94e",
+   "name": "nokeep",
+   "ref": "9bf00ca59353ff5d4ec4f7996939ed0507e63cf6",
    "env": {
     "MATCH": "1",
-    "KEEP": "0",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
+    "KEEP": "0"
+   }
+  },
+  {
+   "name": "noask",
+   "ref": "9bf00ca59353ff5d4ec4f7996939ed0507e63cf6",
+   "env": {
+    "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
     "ASK": "0"
-   }
-  },
-  {
-   "name": "noung",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "PUNG": "0"
-   }
-  },
-  {
-   "name": "nopen",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "PDPEN": "0"
-   }
-  },
-  {
-   "name": "nohon",
-   "ref": "044d94e",
-   "env": {
-    "MATCH": "1",
-    "NETO": "hon=0"
    }
   }
  ]
