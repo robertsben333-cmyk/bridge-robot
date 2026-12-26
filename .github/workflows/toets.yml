@@ -1,0 +1,54 @@
+name: Bidding test
+run-name: "Bidding test: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-gglqak']
+    paths: ['bieden/toets.json']
+permissions: {contents: read, actions: read}
+env: {PARTS: 40}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py B $PARTS)" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/toets.sh play ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'part${{ matrix.part }}', path: 'part*.enc', retention-days: 1}
+  count:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'part*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/toets.sh count
