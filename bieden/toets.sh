@@ -1,6 +1,6 @@
 #!/bin/bash
 # toets.sh play PART | count: variants of the bidding robot against BEN, settings in toets.json:
-#   {"branch": .., "net": .., "from": .., "boards": .., "variants": [{"name": .., "ref": commit or "", "env": {..}}]}
+#   {"branch": .., "net": .., "from": .., "boards": .., "variants": [{"name": .., "ref": full commit (any branch) or "", "env": {..}}]}
 # Rules and nets come from the private repository. Auctions leave the machine encrypted only; the log shows numbers.
 set -euo pipefail
 export OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; R=$PWD; J=$R/bieden/toets.json; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
@@ -8,7 +8,7 @@ get() { python -c "import json; j=json.load(open('$J')); print($1)"; }
 BR=$(get "j['branch']"); git clone -q --filter=blob:none --single-branch -b "$BR" "$U" ~/data; N=$(get "len(j['variants'])"); A=$(get "j['from']"); B=$(get "j['boards']"); mkdir -p ~/uit; Q=$(( ${PARTS:-20} * 4 ))
 if [ "$1" = play ]; then
   for v in $(seq 0 $((N-1))); do
-    NAME=$(get "j['variants'][$v]['name']"); REF=$(get "j['variants'][$v].get('ref') or 'HEAD'"); E=$(get "' '.join(f'{a}={b}' for a,b in j['variants'][$v].get('env',{}).items())"); W=~/v$v; mkdir -p $W; git -C ~/data archive "$REF" robot $(git -C ~/data ls-tree -d --name-only "$REF" posttrain/m7) | tar x -C $W
+    NAME=$(get "j['variants'][$v]['name']"); REF=$(get "j['variants'][$v].get('ref') or 'HEAD'"); E=$(get "' '.join(f'{a}={b}' for a,b in j['variants'][$v].get('env',{}).items())"); W=~/v$v; mkdir -p $W; [ "$REF" = HEAD ] || git -C ~/data cat-file -e "$REF^{commit}" 2>/dev/null || git -C ~/data fetch -q origin "$REF"; git -C ~/data archive "$REF" robot $(git -C ~/data ls-tree -d --name-only "$REF" posttrain/m7 posttrain/m8) | tar x -C $W
     for w in 0 1 2 3; do k=$(($2*4+w)); (env $E python $W/robot/toets.py ~/data/$(get "j['net']") $((A+B*k/Q)) $((A+B*(k+1)/Q)) ~/uit/$NAME.$(printf %03d $k).pt > ~/uit/$NAME.$k.log 2>&1) & done; wait
     tail -qn 1 ~/uit/$NAME.*.log | grep -E '^[0-9]+ [0-9]+ [0-9]+ s$' || { echo "$NAME failed"; grep -hoE '^[A-Za-z]+Error' ~/uit/$NAME.*.log || true; }
   done
