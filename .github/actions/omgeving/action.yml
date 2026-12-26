@@ -15,6 +15,7 @@ runs:
         key: omg1-${{ runner.os }}-${{ hashFiles('requirements.txt', 'gh/omgeving.sh') }}
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
+      env: {DATA_TOKEN: '${{ inputs.token }}'}
       run: bash gh/omgeving.sh
     - shell: bash
       env: {DATA_TOKEN: '${{ inputs.token }}'}
