@@ -1,0 +1,1 @@
+{"branch": "claude/project-thread-cd5hev", "jobs": [{"name": "value", "script": "../posttrain/gh.py", "env": {"JOB": "value", "DATA": "iv1"}}]}
