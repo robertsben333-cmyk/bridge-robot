@@ -1,0 +1,97 @@
+{
+ "branch": "claude/project-thread-wrb8s8",
+ "net": "nets/51510287151/0.pt",
+ "boards": 8000,
+ "from": 200300000,
+ "variants": [
+  {
+   "name": "base",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1"
+   }
+  },
+  {
+   "name": "noview",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PVIEW": "0"
+   }
+  },
+  {
+   "name": "viewdeal",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PVIEW": "1"
+   }
+  },
+  {
+   "name": "noextra",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PEXN": "0"
+   }
+  },
+  {
+   "name": "nopup",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PUP": "0"
+   }
+  },
+  {
+   "name": "nowid",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PWID": "0"
+   }
+  },
+  {
+   "name": "nohands",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "HANDS": "0",
+    "PMC": "8"
+   }
+  },
+  {
+   "name": "nostraight",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "KEEP": "0",
+    "ASK": "0"
+   }
+  },
+  {
+   "name": "noung",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PUNG": "0"
+   }
+  },
+  {
+   "name": "nopen",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "PDPEN": "0"
+   }
+  },
+  {
+   "name": "nohon",
+   "ref": "044d94e",
+   "env": {
+    "MATCH": "1",
+    "NETO": "hon=0"
+   }
+  }
+ ]
+}
