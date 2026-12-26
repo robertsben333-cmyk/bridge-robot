@@ -2,7 +2,7 @@
  "branch": "claude/project-thread-gglqak",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 200228000,
+ "from": 200236000,
  "variants": [
   {
    "name": "v1",
@@ -12,20 +12,10 @@
    }
   },
   {
-   "name": "rules8",
-   "ref": "6256d014a5fbd84b1c73d791060a9ed43734267f",
+   "name": "v2",
+   "ref": "997a2d835d7d6e70c9004ab85e9a47cfa55237b3",
    "env": {
     "MATCH": "1"
-   }
-  },
-  {
-   "name": "rules7",
-   "ref": "6256d014a5fbd84b1c73d791060a9ed43734267f",
-   "env": {
-    "MATCH": "1",
-    "COACHM": "/home/runner/v2/posttrain/m7",
-    "SURE": ".83",
-    "GUARD": "-.5"
    }
   }
  ]
