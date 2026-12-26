@@ -1,0 +1,25 @@
+{
+ "branch": "claude/project-thread-gglqak",
+ "net": "nets/51510287151/0.pt",
+ "boards": 8000,
+ "from": 200220000,
+ "variants": [
+  {
+   "name": "v1",
+   "ref": "1414090",
+   "env": {
+    "MATCH": "1"
+   }
+  },
+  {
+   "name": "more",
+   "ref": "1414090",
+   "env": {
+    "MATCH": "1",
+    "PMORE": "5",
+    "PCONF": "0",
+    "PFK": "1.2"
+   }
+  }
+ ]
+}
