@@ -5,10 +5,12 @@
  "from": 200220000,
  "variants": [
   {
-   "name": "rules",
-   "ref": "86e2e1c6667b21c3861876800fe6837e3e32295d",
+   "name": "worth",
+   "ref": "393392cd31d7b355fd91f0bd0ae2aaeadc2c95bf",
    "env": {
-    "MATCH": "1"
+    "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
+    "WORTH": "/home/runner/data/nets/worth/w134k.pt"
    }
   }
  ]
