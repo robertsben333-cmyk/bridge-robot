@@ -2,15 +2,13 @@
  "branch": "claude/project-thread-gglqak",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 200270000,
+ "from": 200262000,
  "variants": [
   {
-   "name": "duel",
-   "ref": "d2d6e80b5b7875d90d68ccdcb9f441d227a23e75",
+   "name": "v3c",
+   "ref": "bb30726bcd20242f8d1617a21197c438ad533314",
    "env": {
-    "MATCH": "1",
-    "DUEL": "PDBL=5,PXL=5,PFAIR=1",
-    "DUEL2": "PDBL=0,PXL=0,PFAIR=0"
+    "MATCH": "1"
    }
   }
  ]
