@@ -1,0 +1,43 @@
+# bids a list of boards on the shared machines (gh/slots.py); robot, lists and results are in the private repository
+name: Bid boards again
+on:
+  push:
+    branches: ['claude/project-thread-ul1sbz']
+    paths: ['gh/rebid.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: A-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}', robot: '${{ steps.s.outputs.robot }}', parts: '${{ steps.s.outputs.parts }}', only: '${{ steps.s.outputs.only }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json, subprocess, os
+          o = json.load(open('gh/rebid.json')); m = json.loads(subprocess.run(['python3', 'gh/slots.py', 'A', str(o['parts'])], check=True, capture_output=True, text=True).stdout)
+          if o.get('only'): m['include'] = [x for x in m['include'] if x['part'] in o['only']]
+          print('matrix=' + json.dumps(m)); print('robot=' + o['robot']); print('parts=' + str(o['parts']))
+          P
+  bid:
+    name: A-run part ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - run: pip install -q numpy==2.5.5 PyYAML==6.0.3 scipy==1.18.1 && pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Bid
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', ROBOT: '${{ needs.plan.outputs.robot }}'}
+        run: |
+          U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
+          mkdir r && cd r && git init -q && git remote add origin "$U" && git sparse-checkout set --no-cone /robot/ /nets/worth/ /nets/pair/ /nets/51510287151/ && git fetch -q --depth 1 --filter=blob:none origin "$ROBOT" && git checkout -q FETCH_HEAD && cd ..
+          git clone -q --depth 1 --filter=blob:none --sparse -b claude/project-thread-ul1sbz "$U" w && cd w && git sparse-checkout set biedapp/gen/boards/rebid && git show HEAD:biedapp/mass11.py > biedapp/mass11.py && git show HEAD:biedapp/rebid.sh > biedapp/rebid.sh && cd ..
+          BRD="$PWD/r" bash w/biedapp/rebid.sh ${{ matrix.part }} ${{ needs.plan.outputs.parts }}
