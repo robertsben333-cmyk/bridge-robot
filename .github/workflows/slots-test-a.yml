@@ -1,0 +1,27 @@
+name: Shared machines test A
+on:
+  push:
+    branches: ['claude/project-thread-w6y4n9']
+    paths: ['gh/slots-test.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: A-run plan                      # keep "A-run" or "B-run" in this name: slots.py recognises the project by it
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py A 7 2)" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45                   # short parts, so that a borrowed machine comes back soon
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - run: sleep 25
