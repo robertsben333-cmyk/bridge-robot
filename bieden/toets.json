@@ -6,12 +6,11 @@
  "variants": [
   {
    "name": "duel",
-   "ref": "616b8185d37e4397c586e0af01cdea8691ad160c",
+   "ref": "c9b937c3c72cfbd7a1f19c8b55c8bfd91d07396d",
    "env": {
     "MATCH": "1",
-    "GRAND": "109",
-    "DUEL": "FOURX=0.5",
-    "DUEL2": "FOURX=0"
+    "DUEL": "PLIKE=1,PDBL=0,FOURX=1.5,XMARG=2.5",
+    "DUEL2": "PLIKE=0,PDBL=5,FOURX=0,XMARG=0"
    }
   }
  ]
