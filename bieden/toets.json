@@ -5,25 +5,10 @@
  "from": 200262000,
  "variants": [
   {
-   "name": "v2",
-   "ref": "997a2d835d7d6e70c9004ab85e9a47cfa55237b3",
+   "name": "v3b",
+   "ref": "d2d6e80b5b7875d90d68ccdcb9f441d227a23e75",
    "env": {
     "MATCH": "1"
-   }
-  },
-  {
-   "name": "v3",
-   "ref": "0f897600e3c5317dfb66c15b97600b2c15dbb548",
-   "env": {
-    "MATCH": "1"
-   }
-  },
-  {
-   "name": "v3nog",
-   "ref": "0f897600e3c5317dfb66c15b97600b2c15dbb548",
-   "env": {
-    "MATCH": "1",
-    "GRAND": "0"
    }
   }
  ]
