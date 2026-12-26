@@ -5,17 +5,19 @@
  "from": 200220000,
  "variants": [
   {
-   "name": "v1",
-   "ref": "1414090",
-   "env": {
-    "MATCH": "1"
-   }
-  },
-  {
-   "name": "more",
+   "name": "net",
    "ref": "1414090",
    "env": {
     "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt"
+   }
+  },
+  {
+   "name": "netmore",
+   "ref": "1414090",
+   "env": {
+    "MATCH": "1",
+    "PAIR": "/home/runner/data/nets/pair/d400k.pt",
     "PMORE": "5",
     "PCONF": "0",
     "PFK": "1.2"
