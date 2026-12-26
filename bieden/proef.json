@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-mjwumx", "jobs": [{"name": "sets", "script": "sets.py", "env": {"N": 1500, "PARTS": 80}}]}
+{"branch": "claude/project-thread-mjwumx", "jobs": [{"name": "round1", "script": "round.py", "env": {"MATCH": 1, "NB": 50000, "PARTS": 80, "B0": 91000000, "SECS": 13000, "FOES": "own=.5,old1.pt=.15,old2.pt=.15,own~P.7=.1,own~P-.7~X.6=.1"}}]}
