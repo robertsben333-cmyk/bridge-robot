@@ -8,7 +8,7 @@ get() { python -c "import json; j=json.load(open('$J')); print($1)"; }
 BR=$(get "j['branch']"); git clone -q --filter=blob:none --single-branch -b "$BR" "$U" ~/data; N=$(get "len(j['variants'])"); A=$(get "j['from']"); B=$(get "j['boards']"); mkdir -p ~/uit; Q=$(( ${PARTS:-20} * 4 ))
 if [ "$1" = play ]; then
   for v in $(seq 0 $((N-1))); do
-    NAME=$(get "j['variants'][$v]['name']"); REF=$(get "j['variants'][$v].get('ref') or 'HEAD'"); E=$(get "' '.join(f'{a}={b}' for a,b in j['variants'][$v].get('env',{}).items())"); W=~/v$v; mkdir -p $W; git -C ~/data archive "$REF" robot | tar x -C $W
+    NAME=$(get "j['variants'][$v]['name']"); REF=$(get "j['variants'][$v].get('ref') or 'HEAD'"); E=$(get "' '.join(f'{a}={b}' for a,b in j['variants'][$v].get('env',{}).items())"); W=~/v$v; mkdir -p $W; git -C ~/data archive "$REF" robot $(git -C ~/data ls-tree -d --name-only "$REF" posttrain/m7) | tar x -C $W
     for w in 0 1 2 3; do k=$(($2*4+w)); (env $E python $W/robot/toets.py ~/data/$(get "j['net']") $((A+B*k/Q)) $((A+B*(k+1)/Q)) ~/uit/$NAME.$(printf %03d $k).pt > ~/uit/$NAME.$k.log 2>&1) & done; wait
     tail -qn 1 ~/uit/$NAME.*.log | grep -E '^[0-9]+ [0-9]+ [0-9]+ s$' || { echo "$NAME failed"; grep -hoE '^[A-Za-z]+Error' ~/uit/$NAME.*.log || true; }
   done
