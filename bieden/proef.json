@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-cd5hev", "jobs": [{"name": "value", "script": "../posttrain/gh.py", "env": {"JOB": "value", "DATA": "iv1"}}], "round": 2}
+{"branch": "claude/project-thread-cd5hev", "jobs": [{"name": "rebid", "script": "../posttrain/gh.py", "env": {"JOB": "rebid", "DATA": "rebid1", "COACH": "m3"}}]}
