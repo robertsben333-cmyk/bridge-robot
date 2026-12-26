@@ -7,7 +7,9 @@ Uit twee bewaarde wedstrijden (oud en nieuw, tafel RB) komt per spel de eerste a
 andere kaarten die bij bieding en spel passen. Op elke verdeling speelt de oude robot zijn kaart uit en de nieuwe robot de zijne, tegen
 tegenspelers die double dummy spelen. De telling weegt mee hoe vaak zo'n stand voorkomt.
 
-opdracht.json: basis (oud), nieuw (bewaarde naam van de verandering), spelers [oud, nieuw] (anders dezelfde namen), kies 'SA', 'TROEF' of '',
+Is 'nieuw' nooit bewaard, dan loopt de nieuwe robot zelf de spellen van de basis na en vraagt het programma hem bij elke beurt een kaart.
+
+opdracht.json: basis (oud), nieuw (naam van de verandering, bewaard of niet), spelers [oud, nieuw] (anders dezelfde namen), kies 'SA', 'TROEF' of '',
 slagen [van, tot], n (verdelingen per stand)."""
 import contextlib, glob, io, json, os, sys, time, traceback, zlib
 os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ['RDD_MSOLVER_THREADS'] = '1'
@@ -38,7 +40,8 @@ def meet(a, b, map_, K, deel):
     from robot.player import Board, SEATS, CARDS, CI, FP, dds, imps
     from robot.table import deal
     O = opdracht(); f = open(os.path.join(map_, f'meting.w{deel}.jsonl'), 'a'); bron = os.path.join(HIER, '..', 'prive', 'spellen', O['map']); vn = O.get('spelers') or [O['basis'], O['nieuw']]
-    X, tot = standen(O, lees(f'{bron}/bod.jsonl'), lees(f"{bron}/{O['basis']}.jsonl"), lees(f"{bron}/{O['nieuw']}.jsonl"), a, b)
+    bod, oud, nf = lees(f'{bron}/bod.jsonl'), lees(f"{bron}/{O['basis']}.jsonl"), f"{bron}/{O['nieuw']}.jsonl"; zelf = not os.path.exists(nf)
+    X, tot = standen(O, bod, oud, oud if zelf else lees(nf), a, b); X = [] if zelf else X
     if deel == 0: f.write(json.dumps(dict(i=-1, tot=tot, standen=len(X))) + '\n'); f.flush()
     W = [(j, z) for j in range(O['n']) for z in range(len(X))][deel::K]                                # per verdeling eerst alle standen: na de tijd is de telling toch evenwichtig
     with contextlib.redirect_stdout(io.StringIO()): S = [V.speler(v) for v in vn]; [V.warm(P) for P in S]
@@ -69,9 +72,23 @@ def meet(a, b, map_, K, deel):
             else: c = tegen(B, H, pl, mv)
             pl.append(c)
         return sum(x in (B.dec, du) for x in R.history_seats(pl, R.LHO[B.dec], B.trump)[1])
-    bod = lees(f'{bron}/bod.jsonl')
-    for j, z in W:
-        i, pl, k0, k1 = X[z]; r = dict(i=z * 1000 + j, spel=i, slag=len(pl) // 4 + 1, kaart=[k0, k1]); t = time.time()
+    def zoek():
+        """de eerste stand waar de nieuwe robot afwijkt, voor de spellen van dit proces"""
+        for i in [i for i in range(a, b) if standen(O, bod, oud, oud, i, i + 1)[1]][deel::K]:
+            g = bod[i]; B = Board(SEATS[i % 4], g['vul'], g['calls'], 'IMPs', 'ben'); d = {SEATS[x]: [CARDS[c] for c in h] for x, h in enumerate(deal(i))}; du = P0.R.PARTNER[B.dec]; x = oud[i]['RB'][1]; x = [x[j:j + 2] for j in range(0, len(x), 2)]; P = S[1]
+            for k in range(max(1, 4 * O['slagen'][0] - 4), min(len(x), 4 * O['slagen'][1])):
+                pl = x[:k]; mv = P0.R.history_seats(pl, P0.R.LHO[B.dec], B.trump)[2]
+                if mv not in (B.dec, du) or len({c for c in d[mv] if c not in pl and (k % 4 == 0 or c[0] == x[k // 4 * 4][0])}) == 1: continue
+                P.pool = {}; zaai(P, 'zoek', i, k); H = {B.dec: d[B.dec], du: d[du]}
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()): c = P.card(B, H, pl)[0]
+                    if c != x[k]:                                                                      # alleen echt door de verandering: de oude robot kiest met hetzelfde toeval de oude kaart
+                        P0.pool = {}; zaai(P0, 'zoek', i, k)
+                        with contextlib.redirect_stdout(io.StringIO()): c0 = P0.card(B, H, pl)[0]
+                        if c0 != c: X.append((i, pl, c0, c)); yield from ((j, len(X) - 1) for j in range(O['n'])); break
+                except Exception as e: f.write(json.dumps(dict(i=i * 1000 + 999, spel=i, fout=repr(e)[:300])) + '\n')
+    for j, z in zoek() if zelf else W:
+        i, pl, k0, k1 = X[z]; r = dict(i=i * 1000 + j, spel=i, slag=len(pl) // 4 + 1, kaart=[k0, k1]); t = time.time()
         try:
             g = bod[i]; B = Board(SEATS[i % 4], g['vul'], g['calls'], 'IMPs', 'ben'); d = {SEATS[x]: [CARDS[c] for c in h] for x, h in enumerate(deal(i))}
             if z not in verd:
@@ -87,7 +104,7 @@ def tel(map_):
         if 'imp' in r: G.setdefault(r['spel'], []).append(r)
     m = np.array([np.mean([r['imp'] for r in g]) for g in G.values()]); n = len(m); print(f"{len(D)} uitgespeeld, {len(fout)} fouten{': ' + fout[0]['fout'] if fout else ''}")
     if n < 2 or not kop: return
-    d = kop['standen'] / kop['tot']; se = m.std(ddof=1) / n ** .5; mk = np.mean([np.mean([r['maakt'] for r in g], 0) for g in G.values()], 0)
+    kop['standen'] = kop['standen'] or n; d = kop['standen'] / kop['tot']; se = m.std(ddof=1) / n ** .5; mk = np.mean([np.mean([r['maakt'] for r in g], 0) for g in G.values()], 0)
     print(f"{kop['standen']} standen in {kop['tot']} spellen van deze soort ({100 * d:.0f}%)\n  per stand   {m.mean():+.2f} IMP (se {se:.2f}, n {n}); contract gemaakt {100 * mk[0]:.0f}% -> {100 * mk[1]:.0f}%\n  per spel van deze soort   {d * m.mean():+.3f} IMP (se {d * se:.3f})")
     for a, b in ((1, 1), (2, 3), (4, 6), (7, 13)):
         y = np.array([np.mean([r['imp'] for r in g]) for g in G.values() if a <= g[0]['slag'] <= b])
