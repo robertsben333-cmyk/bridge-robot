@@ -21,7 +21,7 @@ jobs:
         id: cache
         with: {path: ~/venv, key: 'toets1-${{ runner.os }}'}
       - if: steps.cache.outputs.cache-hit != 'true'
-        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
       - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
         run: bash bieden/toets.sh play ${{ matrix.part }}
       - uses: actions/upload-artifact@v5
