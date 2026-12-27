@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/setup-python@v6
         with: {python-version: '3.13'}
-      - run: pip install -q numpy==2.5.5 PyYAML==6.0.3 scipy==1.18.1 && pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q numpy==2.5.5 PyYAML==6.0.3 scipy==1.18.1 lightgbm endplay && python -c 'import lightgbm, endplay.dds' && pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
       - name: Bid
         env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', ROBOT: '${{ needs.plan.outputs.robot }}'}
         run: |
