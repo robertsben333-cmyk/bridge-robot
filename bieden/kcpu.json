@@ -1,0 +1,10 @@
+{
+ "job": "tune-r1",
+ "store": "claude/project-thread-j1w7mi",
+ "sessions": 3,
+ "hours": 4,
+ "parts": 240,
+ "trees": {"t": {"ref": "42a50decbe5b18a8878305fbf321ae19fd498c15", "paths": ["robot", "sim", "tune", "posttrain/m8", "nets/51510287151/0.pt"]}},
+ "cmd": "python {root}/t/tune/screen.py {root}/t/tune/r1/kaggle.json {out} {part} {parts}",
+ "env": {"MATCH": "1"}
+}
