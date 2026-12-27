@@ -1,0 +1,48 @@
+name: Card play decisions
+run-name: "Card play decisions: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-h1jyg7']
+    paths: ['kaart.json']
+permissions: {contents: read, actions: read}
+env: {PARTS: 40, DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py B $PARTS)" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'kaart1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && ~/venv/bin/pip install -q numpy==2.0.2 'scipy>=1.14' pandas numba pyyaml endplay lightgbm
+      - run: bash gh/kaart.sh speel ${{ matrix.part }} $PARTS
+      - uses: actions/upload-artifact@v5
+        with: {name: 'deel${{ matrix.part }}', path: 'deel*.enc', retention-days: 1}
+  save:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'deel*', merge-multiple: true}
+      - run: bash gh/kaart.sh bewaar

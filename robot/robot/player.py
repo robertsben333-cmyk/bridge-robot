@@ -97,9 +97,10 @@ def mogelijk(O, m):
 # partner en tegenpartij spelen onze afspraken; tegen Ben of onbekenden: zij='mens', en tegen Ben ook kben=1 (Bens kaarten lezen met Bens netten)
 SIG = dict(wij='xavier', zij='xavier'); TEGEN_BEN = dict(kben=1, rij=1, sig=dict(wij='xavier', zij='mens')); SNEL = dict(kap=24, kapv=1, poort=.005); OUD = dict(gelijk=0, bayes=0, sig=None, slag=0., nv=0, trek=256, vloer=.005, kt=.75)
 class Player:
-    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0):
+    def __init__(s, n=48, lam=0.02, dd=1.0, lam_lead=0.2, handnet=None, seed=0, level=None, sig=SIG, ruim=4, tol=.15, tol_sl=.08, bayes=1, trek=384, macht=12., vloer=.002, kt=1., kijk=0, gk=1.0, marge=.6, breed=3, slag=.5, nv=160, nk=24, kben=0, dd_lead=None, vk=1, gelijk=1, rij=0, bon_sa=0., kap=0, kapv=4, poort=0., etiket=0, nlead=0, trouw=0, afg=0., lam_voor=None, bl=0., bm=0, kbm=1., kijk_sa=0, plan=0, plan_gew=1., plan_eind=36, tel=0, telt=0, bijna=0., lia=0, snelt=0, imp=0):
         from . import afspraken as AF
         s.AF, s.sig, s.ruim, s.tol, s.tol_sl = AF, sig, ruim, tol, tol_sl     # sig: None of {'wij': soort, 'zij': soort} (zie afspraken.py)
+        s.imp, s.elders = imp, None                                   # imp: hoe IMP's geteld worden (zie utility); 0 = v1card, tegen een gemiddelde score
         s.snelt, s.vol = snelt, (nv, kap, trek)                      # snelt: in troefcontracten de helft van de verdelingen (in SA kostte dat 0,19 IMP per spel)
         s.bijna = bijna                                               # bijna gelijk (IMP's): dan beslist het net, zoals Creole doet
         if lia: from . import lia as LI; LI.zet()                     # seinen met de voorwaarden van Lia (lia.py), voor schrijver en lezer
@@ -210,24 +211,38 @@ class Player:
         """T (kaarten, verdelingen, 14) -> verwachte IMP's (of matchpunten) voor de leider per kaart"""
         if B.scoring[:1].upper() == 'M' or B.scoring[:1].upper() == 'B':
             tot = np.einsum('cnt,n->nt', T, w * 0 + 1) / len(T); cum = np.cumsum(tot, -1) - tot / 2; return 10 * np.einsum('cnt,nt,n->c', T, cum, w)
+        if s.imp: return np.einsum('cnt,nt,n->c', T, s.telling(B, T), w)
         mean = np.einsum('cnt,n->t', T, w) / len(T); datum = float(mean @ B.pts); return np.einsum('cnt,t,n->c', T, imps(B.pts - datum), w)
+    def telling(s, B, T):
+        """(verdelingen, 14) IMP's per aantal slagen van de leider, uitkomst tegen uitkomst op dezelfde verdeling. De andere tafel speelt hetzelfde contract en
+        kiest hier een kaart: imp=1 elke kaart even vaak, imp=2 zo vaak als mensen haar spelen (s.elders). Een gemiddelde score als 260 haalt niemand:
+        daartegen telde een kwetsbare manche 16 IMP's in plaats van 12, en een overslag 0 of 1 in plaats van 1."""
+        q = s.elders if s.imp == 2 and s.elders is not None else np.full(len(T), 1 / len(T)); return np.einsum('c,cnu->nu', q, T) @ imps(B.pts[:, None] - B.pts[None]).T
+    def mensen(s, h, gr):
+        """kans per groep kaarten dat een mens haar speelt (HandNet), samen 1"""
+        with torch.inference_mode(): q = Fn.log_softmax(s.hn.pol(h)[0, [CI[c] for g in gr for c in g]].float(), 0).numpy()
+        q = np.array([np.exp(x).sum() for x in np.split(q, np.cumsum([len(g) for g in gr])[:-1])], float); return q / q.sum()
     def value(s, B, T, dd, w, g=None, D=None):
         """Vkaart en double dummy samen, elk in IMP's; samen kiezen ze beter dan los (bank van 1.147 beslissingen)"""
         U = s.utility(B, T, w)
         if D is None: D = np.eye(14)[np.clip(dd, 0, 13).astype(int)]
         else: dd = D @ np.arange(14.)
         g = s.dd if g is None else g; return (U + g * s.utility(B, D, w)) / (1 + g) + (s.slag * (T @ np.arange(14.) + g * dd) @ w / (1 + g) if s.slag else 0)
+    def nut(s, B, T, w):
+        """(14,) IMP's per aantal slagen, een rij voor alle verdelingen samen: voor vooruit.py en plan.py"""
+        if s.imp: return w @ s.telling(B, T)
+        return imps(B.pts - float((np.einsum('cnt,n->t', T, w) / len(T)) @ B.pts)).astype(float)
     def kijk(s, B, lay, w, played, viewer, reps, U, DD, T, sign, info):
         """eerlijk vooruitkijken (vooruit.py) op beslissingen die ertoe doen; telt gk keer mee naast de rest. De afgewezen kaarten houden hun achterstand."""
         v = sign * U; j = [k for k in np.argsort(-v) if v[k] >= v.max() - s.marge][:4]; d = sign * DD; b = j[0]
         if len(j) < 2 or len(played) >= 44 or w @ (d.max(0) - d[b]) < 1e-6: return U
-        datum = float((np.einsum('cnt,n->t', T, w) / len(T)) @ B.pts); nut = sign * imps(B.pts - datum).astype(float); x = s.vu.waarde(B, lay, w, [CI[c] for c in played], viewer, [CI[reps[k]] for k in j], nut)
+        nut = sign * s.nut(B, T, w); x = s.vu.waarde(B, lay, w, [CI[c] for c in played], viewer, [CI[reps[k]] for k in j], nut)
         info['kijk'] = {reps[k]: (float(v[k]), float(x[i])) for i, k in enumerate(j)}; info['nop'] = s.vu.nop; v = v.copy(); y = v[j]; v[j] = (y + s.gk * (x - x.mean() + y.mean())) / (1 + s.gk); rest = [k for k in range(len(v)) if k not in j]; v[rest] = np.minimum(v[rest], v[j].min() - 1e-3); return sign * v
     def plan_deel(s, B, lay, w, played, reps, U, DD, info):
         """de leider weegt zijn beste kaarten opnieuw met een compleet plan per kaart (plan.py), op de plan zwaarste verdelingen"""
         j = [k for k in np.argsort(-U) if U[k] >= U.max() - s.marge][:4]
         if len(j) < 2 or not 1 <= len(played) <= s.plan_eind: return U
-        t0 = time.time(); i = np.argsort(-w, kind='stable')[:s.plan]; v = w[i] / w[i].sum(); datum = float(B.pts[DD[:, i].astype(int)].mean(0) @ v); nut = imps(B.pts - datum).astype(float) + s.slag * np.arange(14.)
+        t0 = time.time(); i = np.argsort(-w, kind='stable')[:s.plan]; v = w[i] / w[i].sum(); nut = s.nut(B, np.eye(14)[DD[:, i].astype(int)], v) + s.slag * np.arange(14.)
         x = s.pl.waarde(B, [lay[k] for k in i], v, [CI[c] for c in played], [CI[reps[k]] for k in j], nut); y = U[j]; U = U.copy(); U[j] = (y + s.plan_gew * (x - x.mean() + y.mean())) / (1 + s.plan_gew); rest = [k for k in range(len(U)) if k not in j]; U[rest] = np.minimum(U[rest], U[j].min() - 1e-3)
         info['plan'] = {reps[k]: (round(float(a), 3), round(float(b), 3)) for k, a, b in zip(j, y, x)}; info['plan_s'] = round(time.time() - t0, 2); return U
     def kijk_deel(s, B, lay, w, played, viewer, reps, U, DD, sign, info):
@@ -287,6 +302,7 @@ class Player:
             r = dds.solve([FP._position(R, d, B.dec, B.strain, B.trump, played) for d in lay]); V = np.array([[x[g[0]] for x in r] for g in gr], float); k = int(np.argmax(V @ w)); los = float((V.max(0) - V[k]) @ w); info['los'] = round(los, 4)
             if los > 1e-3: lay, w, h = s.deals(B, hands, played, viewer, s.nv * s.meer)
             elif len(lay) > s.nk and not (s.plan and mover in side): j = np.sort(np.argsort(-w * (1 + 1e-9 * np.arange(len(w))))[:s.nk]); lay, w = [lay[i] for i in j], w[j] / w[j].sum()
+        if s.imp == 2: s.elders = s.mensen(h, gr)
         if s.kap and s.vk and not s.kijk_alles and (len(lay) > s.kap or s.poort or s.etiket) and s.kapv <= p < 51: return s.kaart_kap(B, lay, w, h, hands, played, viewer, mover, gr, left, info, t0)
         N = len(lay)
         if s.vk: S, C, *_, own, _ = s.features(B, lay, hands)
@@ -358,7 +374,7 @@ class Player:
             df = api.make_rows(cases); P, Le, Q, held, ddl = s.m0.run(df, after='all')
         gr = O.equivalent_groups(sorted(hand, key=lambda c: CI[c]), []); T = []
         for g in gr: j = CI[g[0]]; T.append(api._tdists(Q[:, j], ddl[:, j].astype(int)))
-        T = np.stack(T); dd = np.stack([ddl[:, CI[g[0]]] for g in gr]); D = None
+        T = np.stack(T); dd = np.stack([ddl[:, CI[g[0]]] for g in gr]); D = None; s.elders = s.mensen(h, gr) if s.imp == 2 else None
         if s.bon_sa and B.strain == 'N': T, D = s.gok(T, dd, gr, hand)
         U = s.value(B, T, dd, w, s.dd_lead, D=D); info = dict(mover=lho, n=N, DD=np.stack([ddl[:, CI[g[0]]] for g in gr]).astype(np.int8), reps=[g[0] for g in gr], p_make=[round(float(w @ t[:, B.need:].sum(1)), 3) for t in T])
         s.sl = {}; c, info = s.choose(B, -1, gr, U, h, info, s.lam_lead); c = s.signaal(B, c, info, {lho: hand}, [], lho); return c, dict(info, seconds=round(time.time() - t0, 2))
