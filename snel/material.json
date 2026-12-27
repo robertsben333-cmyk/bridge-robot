@@ -1,2 +1,2 @@
-{"branch": "claude/project-thread-kab5zh", "ref": "db574fbea904f369f6a70de0625193a10426da91", "out": "student/material", "seed": 3000, "secs": 1080, "procs": 4, "parts": 10,
- "env": {"MATCH": "1", "VAR": "0.1", "QUIET": "1", "ADDP": "1", "OFF": "0.4"}}
+{"branch": "claude/project-thread-kab5zh", "ref": "7930174666106190b780c1100c0ed6e136ea0e58", "out": "student/material", "seed": 5000, "secs": 1800, "procs": 4, "parts": 20,
+ "env": {"MATCH": "1", "VAR": "0.15", "LONE": "0.15", "QUIET": "0.25", "ADDP": "1", "OFF": "0.5"}}
