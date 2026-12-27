@@ -1,0 +1,60 @@
+name: Second opponent
+run-name: "Second opponent, bidding: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-9ufc92']
+    paths: ['bieden/pidgin.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py B $(python3 -c "import json; print(json.load(open('bieden/pidgin.json'))['parts'])"))" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: sudo install -d -o "$USER" /opt/other
+      - uses: actions/cache@v4
+        id: other
+        with: {path: /opt/other, key: 'other-332715393f-1'}
+      # the other program is fetched before anything private is on this machine
+      - if: steps.other.outputs.cache-hit != 'true'
+        run: |
+          python -m venv /opt/other/venv; /opt/other/venv/bin/pip install -q "numpy>=2" flask; /opt/other/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          git init -q /opt/other/pidgin; cd /opt/other/pidgin; git fetch -q --depth 1 https://github.com/hsperr/pidgin 332715393f4a32c99bbcdfcedb1c75f9c0b72847; git checkout -q FETCH_HEAD
+          curl -sSfL -o server/models/pidginv3_1_bid_s20000.pt https://huggingface.co/hsperr/pidgin/resolve/main/pidginv3_1_bid_s20000.pt
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/pidgin.sh play ${{ matrix.part }} ${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v5
+        with: {name: 'part${{ matrix.part }}', path: 'part*.enc', retention-days: 1}
+  store:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'part*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/pidgin.sh store
