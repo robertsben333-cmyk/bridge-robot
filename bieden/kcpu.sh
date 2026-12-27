@@ -8,7 +8,7 @@ python3 -c "import kaggle; k=kaggle.api; k.authenticate(); open('/tmp/u','w').wr
 state() { kaggle kernels status "$U/bridge-cpu-$1" 2>&1 || true; }
 busy() { grep -qiE 'running|queued|50[0-9]|429|timed|connection'; }
 NAME=$(get "j['job']"); [[ "$NAME" =~ ^[a-z0-9-]+$ ]] || { echo "job name: small letters, digits and - only"; exit 1; }
-STAMP=$GITHUB_RUN_ID; git config --global user.name bot; git config --global user.email bot@users.noreply.github.com
+STAMP=${STAMP_OF:-$GITHUB_RUN_ID}; git config --global user.name bot; git config --global user.email bot@users.noreply.github.com
 URL="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
 seen() { curl -s -o /dev/null -w '%{http_code}' "https://www.kaggle.com/api/v1/$1"; }      # what somebody without our key sees: 200 = public
 closed() { bad=0; echo "control, a public dataset: $(seen datasets/view/uciml/iris)"; for x in $(kaggle datasets list --mine --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "datasets/view/$x"); n=$((${n:-0}+1)); [ "$c" != 200 ] || { bad=1; echo "public dataset"; }; done
@@ -44,7 +44,7 @@ P
 else
   shift; mkdir -p ~/o; bad=0
   for k in "$@"; do
-    while state $k | busy; do sleep 60; done; state $k | hide; mkdir -p ~/o$k; kaggle kernels output "$U/bridge-cpu-$k" -p ~/o$k >/dev/null 2>&1 || true
+    while [ -z "${NOWAIT:-}" ] && state $k | busy; do sleep 60; done; state $k | hide; mkdir -p ~/o$k; kaggle kernels output "$U/bridge-cpu-$k" -p ~/o$k >/dev/null 2>&1 || true
     grep -hoE 'cores [0-9]+|parts [0-9]+ done, [0-9]+ failed, [0-9]+ left, [0-9]+ s|dataset not ready|[A-Za-z]+Error' ~/o$k/*.log | sort | uniq -c | head -9 || true
     if [ "$(cat ~/o$k/stamp.txt 2>/dev/null)" = "$STAMP" ] && [ -f ~/o$k/out.tgz ]; then tar xzf ~/o$k/out.tgz -C ~/o; else echo "session $k: no results of this run"; bad=1; fi
   done
