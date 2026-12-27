@@ -3,11 +3,11 @@
  "store": "claude/project-thread-bm940k",
  "sessions": 3,
  "hours": 5,
- "parts": 32,
+ "parts": 24,
  "trees": {
-  "v20": "81552d64803ea6a00361c4632ca994d9d1981aef"
+  "v20": "4a8e3589a89678d9bc9052e3111dfada32472269"
  },
- "cmd": "python {root}/v20/main/boxpart.py {part} {parts} {out} 2-5 v0:VETO=0 vm:VETO=-.5",
+ "cmd": "python {root}/v20/main/boxpart.py {part} {parts} {out} 2-5 doubt:VETO=0,VETOM=2.",
  "env": {
   "MATCH": "1"
  }
