@@ -15,6 +15,17 @@ def lees(f):
         try: r = json.loads(l); D[r['i']] = r
         except ValueError: pass
     return D
+def per_paar(J, n=2):
+    """de spellen in J, elke n in een eigen kindproces: de tabellen van de netten groeien met elk spel en gaan zo weer weg"""
+    import gc; gc.collect(); gc.freeze()
+    for s in range(0, len(J), n):
+        pid = os.fork()
+        if not pid:
+            rc = 1
+            try: import signal; signal.alarm(1200); from rdd import msolver; msolver._pool = None; yield from J[s:s + n]; rc = 0
+            except BaseException: traceback.print_exc()
+            finally: sys.stdout.flush(); sys.stderr.flush(); os._exit(rc)
+        os.waitpid(pid, 0)
 def maak(a, b, map_, K, deel):
     import torch; torch.set_num_threads(1)
     from bench import varianten as V
@@ -59,8 +70,7 @@ def maak(a, b, map_, K, deel):
             while True:
                 try: klaar.add(pickle.load(f)['i'])
                 except EOFError: break
-    for i in range(a, b):
-        if i % K != deel or i in klaar or i not in oud or 'RB' not in oud[i] or i not in bod: continue
+    for i in per_paar([i for i in range(a, b) if i % K == deel and i not in klaar and i in bod and 'RB' in oud.get(i, {})]):
         g = bod[i]; d = {SEATS[x]: [CARDS[c] for c in h] for x, h in enumerate(deal(i))}; rij = []; t1 = time.time(); fout = []
         for tafel in ('RB', 'BR'):
             B = Board(SEATS[i % 4], g['vul'], g['calls'], 'IMPs', 'ben'); du = R.PARTNER[B.dec]; x = oud[i][tafel][1]; x = [x[q:q + 2] for q in range(0, len(x), 2)]; se, win, _ = R.history_seats(x, R.LHO[B.dec], B.trump); P.pool = {}; PL.EXPECT.clear(); st = []
