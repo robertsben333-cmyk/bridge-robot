@@ -1,0 +1,32 @@
+# a batch of CPU work on private Kaggle notebooks, described in bieden/kcpu.json; how to use it: bieden/KAGGLE-CPU.md. No GPU
+name: CPU batch on Kaggle
+run-name: "CPU batch on Kaggle ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-*']
+    paths: ['bieden/kcpu.json']
+permissions: {contents: read}
+jobs:
+  launch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    concurrency: {group: kcpu-launch, queue: max}
+    outputs: {slots: '${{ steps.s.outputs.slots }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - id: s
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash bieden/kcpu.sh launch
+  collect:
+    needs: launch
+    if: ${{ !cancelled() && needs.launch.outputs.slots != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash bieden/kcpu.sh collect ${{ needs.launch.outputs.slots }}

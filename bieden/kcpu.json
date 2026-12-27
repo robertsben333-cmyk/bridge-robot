@@ -1,0 +1,10 @@
+{
+ "job": "pthink-fresh",
+ "store": "claude/project-thread-xd173u",
+ "sessions": 3,
+ "hours": 5,
+ "parts": 200,
+ "trees": {"new": "dc85b0bf54468d30ce07d9b9dc7263e27bac9605"},
+ "split": {"a": [203250000, 203258000]},
+ "cmd": "python {root}/new/main/freshpart.py {a} {a_end} {out} now think:PTHINK=1.0"
+}
