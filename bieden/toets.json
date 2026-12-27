@@ -13,9 +13,18 @@
   },
   {
    "name": "v20",
-   "ref": "295b29274086eb6adf7091170b566de6023ca2f0",
+   "ref": "52438f42d7aadb51f63361ebd2df0549ab3134e6",
    "env": {
     "MATCH": "1"
+   }
+  },
+  {
+   "name": "v20base",
+   "ref": "52438f42d7aadb51f63361ebd2df0549ab3134e6",
+   "env": {
+    "MATCH": "1",
+    "ADV": "99",
+    "NEAR6": "0"
    }
   }
  ]
