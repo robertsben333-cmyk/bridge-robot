@@ -1,5 +1,5 @@
 {
- "job": "box-exact",
+ "job": "box-exact5",
  "store": "claude/project-thread-ewzn37",
  "sessions": 3,
  "hours": 4,
@@ -7,7 +7,7 @@
  "trees": {
   "new": "c666465daa29eba92208a6a2543a26dd2c287f1a"
  },
- "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 e:EXACT=1.0 ep:EXACT=1.0,PAIRS=1.0 h:EXACT=0.5 hp:EXACT=0.5,PAIRS=1.0",
+ "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 e5:EXACT=1.0,PAIRS=0.5 e:EXACT=1.0 n5:PAIRS=0.5",
  "env": {
   "MATCH": "1"
  }
