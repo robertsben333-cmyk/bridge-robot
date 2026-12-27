@@ -1,11 +1,11 @@
 {
- "job": "ask-branch",
+ "job": "ask-branch2",
  "store": "claude/project-thread-hf8xzm",
  "sessions": 3,
  "hours": 4,
  "parts": 60,
- "split": {"a": [205100000, 205160000]},
- "trees": {"v": {"ref": "99810c3e3aa26f5e73a08b59ce75dd55e318b7b8", "paths": ["robot", "sim", "ask", "posttrain", "nets/51510287151/0.pt"]}},
+ "split": {"a": [205200000, 205260000]},
+ "trees": {"v": {"ref": "b108cdbfdad9f48a60600023051c8d9af0d1368c", "paths": ["robot", "sim", "ask", "posttrain", "nets/51510287151/0.pt"]}},
  "cmd": "python -W ignore {root}/v/ask/branch.py {a} {a_end} {out}/b{part}.pkl 900",
- "env": {"MATCH": "1"}
+ "env": {"MATCH": "1", "KEYED": "1"}
 }
