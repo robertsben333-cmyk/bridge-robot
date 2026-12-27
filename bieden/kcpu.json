@@ -4,7 +4,11 @@
  "sessions": 3,
  "hours": 4,
  "parts": 60,
- "trees": {"new": "1a2e804ecd069a3762edde0ae18452c8d6de29ae"},
- "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 base p1:PAIRS=1.0 p5:PAIRS=0.5 p1c:PAIRS=1.0,CTAB=2 p1t:PAIRS=1.0,PTHINK=1.0",
- "env": {"MATCH": "1"}
+ "trees": {
+  "new": "33ee6610f9ba294135c062ac9ef9859071c73320"
+ },
+ "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 base p11:PAIRS=1.0,PAIRK=11.0 p6:PAIRS=1.0 p11t:PAIRS=1.0,PAIRK=11.0,PTHINK=1.0",
+ "env": {
+  "MATCH": "1"
+ }
 }
