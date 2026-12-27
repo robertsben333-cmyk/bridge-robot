@@ -1,8 +1,8 @@
 {
  "branch": "claude/project-thread-gglqak",
  "net": "nets/51510287151/0.pt",
- "boards": 12000,
- "from": 206000000,
+ "boards": 20000,
+ "from": 206020000,
  "variants": [
   {
    "name": "v11",
