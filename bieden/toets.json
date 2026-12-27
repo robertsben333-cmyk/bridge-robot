@@ -1,25 +1,23 @@
 {
  "branch": "claude/project-thread-gglqak",
  "net": "nets/51510287151/0.pt",
- "boards": 4000,
- "from": 204700000,
+ "boards": 12000,
+ "from": 206000000,
  "variants": [
   {
-   "name": "avg",
-   "ref": "7458b8520e9b9899a2e6d409a2e79804286ad11d",
+   "name": "v11",
+   "ref": "6b98ce2783979761b17b8992011069167b8b8527",
    "env": {
     "MATCH": "1",
-    "KEYED": "1",
-    "IMPS": "0"
+    "KEYED": "1"
    }
   },
   {
-   "name": "each",
-   "ref": "7458b8520e9b9899a2e6d409a2e79804286ad11d",
+   "name": "v20",
+   "ref": "5f197b003c285aeffeb6389935d0a6e733a441a8",
    "env": {
     "MATCH": "1",
-    "KEYED": "1",
-    "IMPS": "12"
+    "KEYED": "1"
    }
   }
  ]
