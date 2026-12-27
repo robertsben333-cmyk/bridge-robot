@@ -1,22 +1,14 @@
 {
- "job": "strong-deals",
+ "job": "box-e5",
  "store": "claude/project-thread-ewzn37",
  "sessions": 3,
- "hours": 2.5,
- "parts": 120,
+ "hours": 4,
+ "parts": 60,
  "trees": {
-  "new": {
-   "ref": "6dd047c5092cd8d114d00f1c9bdb891818d6c6a9",
-   "paths": [
-    "robot/strongdeals.py"
-   ]
-  }
+  "new": "3d397cacf85059864958877639ddeeaea2c3ac15"
  },
- "split": {
-  "a": [
-   0,
-   600000
-  ]
- },
- "cmd": "python {root}/new/robot/strongdeals.py {a} {a_end} {out}/{part}.npz 2400"
+ "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 base:X=0 e5:EXACT=1.0,PAIRS=0.5",
+ "env": {
+  "MATCH": "1"
+ }
 }
