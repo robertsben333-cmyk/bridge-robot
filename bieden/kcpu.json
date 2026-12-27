@@ -1,0 +1,10 @@
+{
+ "job": "box-pairs",
+ "store": "claude/project-thread-ewzn37",
+ "sessions": 3,
+ "hours": 4,
+ "parts": 60,
+ "trees": {"new": "1a2e804ecd069a3762edde0ae18452c8d6de29ae"},
+ "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-5 base p1:PAIRS=1.0 p5:PAIRS=0.5 p1c:PAIRS=1.0,CTAB=2 p1t:PAIRS=1.0,PTHINK=1.0",
+ "env": {"MATCH": "1"}
+}
