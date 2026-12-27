@@ -10,7 +10,11 @@ busy() { grep -qiE 'running|queued|50[0-9]|429|timed|connection'; }
 NAME=$(get "j['job']"); [[ "$NAME" =~ ^[a-z0-9-]+$ ]] || { echo "job name: small letters, digits and - only"; exit 1; }
 STAMP=$GITHUB_RUN_ID; git config --global user.name bot; git config --global user.email bot@users.noreply.github.com
 URL="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
+seen() { curl -s -o /dev/null -w '%{http_code}' "https://www.kaggle.com/api/v1/$1"; }      # what somebody without our key sees: 200 = public
+closed() { bad=0; echo "control, a public dataset: $(seen datasets/view/uciml/iris)"; for x in $(kaggle datasets list --mine --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "datasets/view/$x"); echo "dataset ${x#*/}: $c"; [ "$c" != 200 ] || bad=1; done
+  for x in $(kaggle kernels list --mine --page-size 100 --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "kernels/pull?userName=$U&kernelSlug=${x#*/}"); echo "notebook ${x#*/}: $c"; [ "$c" != 200 ] || bad=1; done; [ $bad = 0 ] || { echo "SOMETHING IS PUBLIC"; return 1; }; }
 if [ "$1" = launch ]; then
+  if [ "$(get "j.get('check', False)")" = True ]; then closed; exit; fi
   WANT=$(get "min(int(j.get('sessions',$MAX)),$MAX)"); FREE=()
   for try in $(seq 300); do      # sessions that work are never stopped: wait for a free one
     FREE=(); for k in $(seq 0 $((MAX-1))); do state $k | busy || FREE+=($k); done; [ ${#FREE[@]} -gt 0 ] && break; [ $((try % 15)) = 1 ] && echo "$(date -u +%H:%M) all sessions are working"; sleep 60; done
@@ -36,8 +40,7 @@ P
     kaggle kernels push -p $W 2>&1 | hide; sleep 3
   done
   echo "slots=${FREE[*]}" >> $GITHUB_OUTPUT; sleep 60; for k in "${FREE[@]}"; do state $k | hide; done
-  # both must be private; anything else is an error
-  kaggle datasets list --mine --csv 2>/dev/null | grep -c bridge-cpu || true
+  closed      # everything on Kaggle must be private
 else
   shift; mkdir -p ~/o; bad=0
   for k in "$@"; do
