@@ -2,7 +2,7 @@
  "branch": "claude/project-thread-gglqak",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 200370000,
+ "from": 200390000,
  "variants": [
   {
    "name": "v11",
@@ -13,7 +13,7 @@
   },
   {
    "name": "v20",
-   "ref": "39cb1d43e3ab912cd3443068bec8e0519f30ef0a",
+   "ref": "295b29274086eb6adf7091170b566de6023ca2f0",
    "env": {
     "MATCH": "1"
    }
