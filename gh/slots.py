@@ -17,6 +17,7 @@ def load():
         for r in get(f'actions/runs?status={st}&per_page=50')['workflow_runs']:
             if str(r['id']) == mine: continue
             J = [j for p in range(1, 4) for j in get(f'actions/runs/{r["id"]}/jobs?per_page=100&page={p}')['jobs']]
+            if (r['name'] or '').startswith('CPU batch on Kaggle') or 'kcpu' in (r.get('path') or ''): continue      # works on Kaggle, only waits here
             if not any(re.search(rf'\b{me}-run\b', j['name']) for j in J): print('busy:', r['head_branch'], file=sys.stderr); foreign = True
             for j in J:
                 m = re.search(r'\bon ([AB]-\d+)$', j['name'])
