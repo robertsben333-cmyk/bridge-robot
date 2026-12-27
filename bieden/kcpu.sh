@@ -11,8 +11,8 @@ NAME=$(get "j['job']"); [[ "$NAME" =~ ^[a-z0-9-]+$ ]] || { echo "job name: small
 STAMP=$GITHUB_RUN_ID; git config --global user.name bot; git config --global user.email bot@users.noreply.github.com
 URL="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
 seen() { curl -s -o /dev/null -w '%{http_code}' "https://www.kaggle.com/api/v1/$1"; }      # what somebody without our key sees: 200 = public
-closed() { bad=0; echo "control, a public dataset: $(seen datasets/view/uciml/iris)"; for x in $(kaggle datasets list --mine --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "datasets/view/$x"); echo "dataset ${x#*/}: $c"; [ "$c" != 200 ] || bad=1; done
-  for x in $(kaggle kernels list --mine --page-size 100 --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "kernels/pull?userName=$U&kernelSlug=${x#*/}"); echo "notebook ${x#*/}: $c"; [ "$c" != 200 ] || bad=1; done; [ $bad = 0 ] || { echo "SOMETHING IS PUBLIC"; return 1; }; }
+closed() { bad=0; echo "control, a public dataset: $(seen datasets/view/uciml/iris)"; for x in $(kaggle datasets list --mine --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "datasets/view/$x"); n=$((${n:-0}+1)); [ "$c" != 200 ] || { bad=1; echo "public dataset"; }; done
+  for x in $(kaggle kernels list --mine --page-size 100 --csv 2>/dev/null | tail -n +2 | cut -d, -f1 | tr -d '"' | grep "^$U/" || true); do c=$(seen "kernels/pull?userName=$U&kernelSlug=${x#*/}"); n=$((n+1)); [ "$c" != 200 ] || { bad=1; echo "public notebook"; }; done; echo "$n datasets and notebooks looked at"; [ $bad = 0 ] || { echo "SOMETHING IS PUBLIC"; return 1; }; }
 if [ "$1" = launch ]; then
   if [ "$(get "j.get('check', False)")" = True ]; then closed; exit; fi
   WANT=$(get "min(int(j.get('sessions',$MAX)),$MAX)"); FREE=()
