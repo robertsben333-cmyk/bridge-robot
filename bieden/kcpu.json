@@ -1,0 +1,10 @@
+{
+ "job": "box-seeds",
+ "store": "claude/project-thread-gglqak",
+ "sessions": 5,
+ "hours": 5,
+ "parts": 40,
+ "trees": {"v20": "026440661a9614e98de346f13a870b901326b1fa"},
+ "cmd": "python {root}/v20/main/boxpart.py {part} {parts} {out} 2-6 v20 v20base:ADV=99,NEAR6=0",
+ "env": {"MATCH": "1"}
+}
