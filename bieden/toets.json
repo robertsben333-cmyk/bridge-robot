@@ -6,26 +6,34 @@
  "variants": [
   {
    "name": "normal",
-   "ref": "27595d149b08cf2884ff71825316d3f8bce8b0e5",
+   "ref": "933618edf46af82b643b30846ed908d9be88277b",
    "env": {
     "MATCH": "1"
    }
   },
   {
-   "name": "t2wide",
-   "ref": "27595d149b08cf2884ff71825316d3f8bce8b0e5",
+   "name": "race",
+   "ref": "933618edf46af82b643b30846ed908d9be88277b",
    "env": {
     "MATCH": "1",
-    "THINK": "2",
-    "TWIDE": "1"
+    "RACE": "1"
    }
   },
   {
-   "name": "t4wide",
-   "ref": "27595d149b08cf2884ff71825316d3f8bce8b0e5",
+   "name": "race2",
+   "ref": "933618edf46af82b643b30846ed908d9be88277b",
    "env": {
     "MATCH": "1",
-    "THINK": "4",
+    "RACE": "1",
+    "THINK": "2"
+   }
+  },
+  {
+   "name": "t2wide",
+   "ref": "933618edf46af82b643b30846ed908d9be88277b",
+   "env": {
+    "MATCH": "1",
+    "THINK": "2",
     "TWIDE": "1"
    }
   }
