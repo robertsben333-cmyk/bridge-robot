@@ -1,0 +1,19 @@
+# fetch the results of an earlier CPU batch (bieden/kcollect.json: run id and notebooks) that the batch itself could not store in time. Starts nothing on Kaggle and does not wait
+name: Collect a CPU batch
+on:
+  push:
+    branches: ['claude/project-thread-xd173u']
+    paths: ['bieden/kcollect.json']
+permissions: {contents: read}
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}', NOWAIT: '1'}
+        run: |
+          export STAMP_OF=$(python3 -c "import json; print(int(json.load(open('bieden/kcollect.json'))['run']))")
+          bash bieden/kcpu.sh collect $(python3 -c "import json; print(*[int(x) for x in json.load(open('bieden/kcollect.json'))['slots']])")
