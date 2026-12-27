@@ -1,13 +1,13 @@
 {
- "job": "vote-box",
+ "job": "veto-box",
  "store": "claude/project-thread-bm940k",
  "sessions": 3,
  "hours": 5,
- "parts": 48,
+ "parts": 32,
  "trees": {
-  "v20": "28263815b7cf50fe478f38ac9c23c31a109ef91e"
+  "v20": "81552d64803ea6a00361c4632ca994d9d1981aef"
  },
- "cmd": "python {root}/v20/main/boxpart.py {part} {parts} {out} 2-5 any2:VOTE=2,VOTEN=1 any3:VOTE=3,VOTEN=1 loose:PMARG=0,PMARG2=-.3,PFK=1.2,PFAIR=0 more:PM=80,PCONF=200,PFIRST=16,REUSE=200",
+ "cmd": "python {root}/v20/main/boxpart.py {part} {parts} {out} 2-5 v0:VETO=0 vm:VETO=-.5",
  "env": {
   "MATCH": "1"
  }
