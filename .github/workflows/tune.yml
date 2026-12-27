@@ -1,0 +1,37 @@
+name: Tune settings
+run-name: "Tune settings: ${{ github.event.head_commit.message }}"
+on:
+  push:
+    branches: ['claude/project-thread-j1w7mi']
+    paths: ['bieden/tune.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "matrix=$(python3 gh/slots.py B $(python3 -c "import json; print(json.load(open('bieden/tune.json'))['parts'])"))" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/tune.sh ${{ matrix.part }}
