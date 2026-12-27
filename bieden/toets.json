@@ -1,16 +1,47 @@
 {
- "branch": "claude/project-thread-gglqak",
+ "branch": "claude/project-thread-p2f1vu",
  "net": "nets/51510287151/0.pt",
- "boards": 8000,
- "from": 200330000,
+ "boards": 16000,
+ "from": 200350000,
  "variants": [
   {
-   "name": "duel",
-   "ref": "1b0924fc0015e5ac6c630ea0ccfdb4e6b9181be0",
+   "name": "normal",
+   "ref": "d836f2cb74599134a19397573fde4712d0bfd50a",
+   "env": {
+    "MATCH": "1"
+   }
+  },
+  {
+   "name": "half",
+   "ref": "d836f2cb74599134a19397573fde4712d0bfd50a",
    "env": {
     "MATCH": "1",
-    "DUEL": "XMARG=3.0",
-    "DUEL2": "XMARG=2.5"
+    "THINK": ".5"
+   }
+  },
+  {
+   "name": "t2",
+   "ref": "d836f2cb74599134a19397573fde4712d0bfd50a",
+   "env": {
+    "MATCH": "1",
+    "THINK": "2"
+   }
+  },
+  {
+   "name": "t4",
+   "ref": "d836f2cb74599134a19397573fde4712d0bfd50a",
+   "env": {
+    "MATCH": "1",
+    "THINK": "4"
+   }
+  },
+  {
+   "name": "t4wide",
+   "ref": "d836f2cb74599134a19397573fde4712d0bfd50a",
+   "env": {
+    "MATCH": "1",
+    "THINK": "4",
+    "TWIDE": "1"
    }
   }
  ]

@@ -2,10 +2,10 @@ name: Bidding test
 run-name: "Bidding test: ${{ github.event.head_commit.message }}"
 on:
   push:
-    branches: ['claude/project-thread-gglqak']
+    branches: ['claude/project-thread-p2f1vu']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-env: {PARTS: 40}
+env: {PARTS: 80}
 jobs:
   plan:
     name: B-run plan
@@ -20,7 +20,7 @@ jobs:
     name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
