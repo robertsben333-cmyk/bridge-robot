@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-gx0633", "ref": "40d119635cf25d6690bb199834811b90d9158d4e", "out": "keuzes-testen/meer/uit", "job": "groot", "acc": "groot", "secs": 3000, "procs": 4, "parts": 10, "env": {}, "specs": "mini"}
+{"branch": "claude/project-thread-gx0633", "ref": "40d119635cf25d6690bb199834811b90d9158d4e", "out": "keuzes-testen/meer/uit", "ways": "nieuw,vol", "specs": "mini", "n": 5, "k0": 100000, "secs": 2700, "procs": 4, "parts": 10, "env": {}}
