@@ -1,21 +1,14 @@
 {
- "job": "fresh-exact",
+ "job": "box-v21",
  "store": "claude/project-thread-ewzn37",
- "sessions": 3,
+ "sessions": 5,
  "hours": 4,
- "parts": 100,
+ "parts": 60,
  "trees": {
-  "new": "ff55e1fb53c66aa68dc7bbb16980e541e966a2a4"
+  "new": "4f981a460a9d59c8f06b6b9c6061d8a645ad9725"
  },
- "split": {
-  "a": [
-   206100000,
-   206108000
-  ]
- },
- "cmd": "python {root}/new/main/freshpart.py {a} {a_end} {out} base:X=0 e:EXACT=1.0",
+ "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-3 v21:X=0 pk:EXACT=1.0,PAIRS=0.5,NEAR6=0.15,ADV=-0.6,THINK=2,CTAB=2",
  "env": {
-  "MATCH": "1",
-  "KEYED": "1"
+  "MATCH": "1"
  }
 }
