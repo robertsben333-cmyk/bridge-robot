@@ -1,14 +1,22 @@
 {
- "job": "box-v21",
+ "job": "fresh-v21",
  "store": "claude/project-thread-ewzn37",
  "sessions": 5,
- "hours": 4,
- "parts": 60,
+ "hours": 3,
+ "parts": 160,
  "trees": {
-  "new": "4f981a460a9d59c8f06b6b9c6061d8a645ad9725"
+  "new": "2be04279956d3ae59675acf435ba60ffc58e055a",
+  "old": "5f197b003c285aeffeb6389935d0a6e733a441a8"
  },
- "cmd": "python {root}/new/main/boxpart.py {part} {parts} {out} 0-3 v21:X=0 pk:EXACT=1.0,PAIRS=0.5,NEAR6=0.15,ADV=-0.6,THINK=2,CTAB=2",
+ "split": {
+  "a": [
+   206150000,
+   206158000
+  ]
+ },
+ "cmd": "python {root}/new/main/freshpart.py {a} {a_end} {out} v21:X=0 && mkdir -p {out}/v20 && cd {root}/old && STRICT=1 python -W ignore robot/toets.py nets/51510287151/0.pt {a} {a_end} {out}/v20/{a}.tmp > {out}/v20/{a}.log 2>&1 && mv {out}/v20/{a}.tmp {out}/v20/{a}.pt",
  "env": {
-  "MATCH": "1"
+  "MATCH": "1",
+  "KEYED": "1"
  }
 }
