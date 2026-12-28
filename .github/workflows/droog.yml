@@ -1,6 +1,6 @@
 # Builds Single Dummy Pro for Windows and keeps it here as a draft release. Started by hand only: Actions > Build Single Dummy Pro > Run workflow.
 # The source is not public: it is fetched with a key that may only read. What the steps print goes to a file, never to this log, and that file is
-# kept encrypted, readable for the makers only. No caches, no pull request trigger, actions pinned to a commit.
+# shown here encrypted, readable for the makers only. No caches, no pull request trigger, no files beside the draft.
 name: Dry run of the Windows build
 on: {push: {branches: [claude/project-thread-fc5w4o], paths: ['combi/**', '.github/workflows/droog.yml']}}
 permissions: {contents: read}          # for the draft release
@@ -82,9 +82,6 @@ jobs:
         run: bash "$RUNNER_TEMP/step.sh" keep
       - name: Lock the log
         if: always()
-        run: |
-          cd "$RUNNER_TEMP"; mkdir -p out; tar czf log.tgz log && MSYS2_ARG_CONV_EXCL='*' openssl cms -encrypt -aes-256-cbc -binary -outform DER -in log.tgz -out out/log.cms cert.pem > lock.txt 2>&1 || { rm -f out/*; echo "::error::the log could not be locked and is not kept"; exit 1; }
-          rm -rf log log.tgz; ls -l out
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a      # v7.0.1
-        if: always()
-        with: {name: "log-${{ matrix.fail }}", path: '${{ runner.temp }}/out/log.cms', retention-days: 14, if-no-files-found: error}
+        run: |          # what follows is the encrypted log; without our key it is noise
+          cd "$RUNNER_TEMP"; tar czf log.tgz log && MSYS2_ARG_CONV_EXCL='*' openssl cms -encrypt -aes-256-cbc -binary -outform DER -in log.tgz -out log.cms cert.pem > lock.txt 2>&1 || { echo "::error::the log could not be locked and is not kept"; exit 1; }
+          echo "-----LOCKED-----"; base64 -w 4000 log.cms; echo "-----END-----"; rm -rf log log.tgz
