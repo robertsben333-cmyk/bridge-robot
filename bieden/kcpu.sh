@@ -29,6 +29,10 @@ for n, t in j['trees'].items():
     have = [p for p in P if subprocess.run(g + ['cat-file', '-e', 'FETCH_HEAD:' + p], stderr=subprocess.DEVNULL).returncode == 0]
     subprocess.run(' '.join(map(shlex.quote, g + ['archive', 'FETCH_HEAD', *have])) + f' | tar x --exclude="exam*.json" -C {shlex.quote(w)}', shell=True, check=True); print('tree', n, 'ready')
 P
+  if [ "$(get "j.get('motor', False)")" = True ]; then      # the Single Dummy Solver next to the trees, as {root}/motor: public code, private models
+    git init -q ~/br; git -C ~/br remote add origin https://github.com/robertsben333-cmyk/bridge-robot.git; git -C ~/br fetch -q origin claude/project-thread-h1jyg7; mkdir -p ~/b/motor; git -C ~/br archive 1fc7214 robot/motor | tar x -C ~/b/motor --strip-components=2
+    git -C ~/data fetch -q origin 2b1084821b1e0d460d333316af88f4b66712676d; git -C ~/data archive FETCH_HEAD rdd/data weights/model_v10_3.pt weights/checks_v10_3.json weights/level_v10_3.json weights/model_vkaart_v4.pt weights/vkaart.json | tar x -C ~/b/motor; cp ~/b/v/models.json ~/b/motor/weights/
+  fi
   for v in 310 311 312 313; do pip download -q --no-deps --only-binary=:all: --python-version $v --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --platform manylinux_2_17_x86_64 -d ~/b/wheels endplay lightgbm >/dev/null 2>&1 || true; done
   tar czf $D/work.bin -C ~/b .; cp "$J" $D/job.json; echo $STAMP > $D/stamp.txt; DS=$U/bridge-cpu-data-${FREE[0]}
   echo "{\"title\": \"bridge-cpu-data-${FREE[0]}\", \"id\": \"$DS\", \"licenses\": [{\"name\": \"other\"}]}" > $D/dataset-metadata.json
@@ -49,6 +53,13 @@ else
     if [ "$(cat ~/o$k/stamp.txt 2>/dev/null)" = "$STAMP" ] && [ -f ~/o$k/out.tgz ]; then tar xzf ~/o$k/out.tgz -C ~/o; else echo "session $k: no results of this run"; bad=1; fi
   done
   [ -n "$(ls ~/o)" ] || exit 1
+  TAG=$(get "j.get('release', '')")
+  if [ -n "$TAG" ]; then      # big files go to a release of the private repository, not to git
+    A=https://api.github.com/repos/robertsben333-cmyk/bridge-robot-data; api() { curl -sS --fail-with-body -H "Authorization: Bearer $DATA_TOKEN" "$@"; }; rid() { api "$A/releases/tags/$TAG" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])" 2>/dev/null; }
+    I=$(rid) || { api -X POST "$A/releases" -d "{\"tag_name\": \"$TAG\", \"target_commitish\": \"$(get "j['trees']['v']['ref']")\", \"name\": \"$TAG\", \"body\": \"Boards bid by v2.2bidding, see mass/README.md on claude/project-thread-aafezi\", \"prerelease\": true, \"make_latest\": \"false\"}" >/dev/null; I=$(rid); }
+    n=0; for f in ~/o/b*.jsonl.gz; do for i in 1 2 3 4; do api -X POST -H "Content-Type: application/gzip" --data-binary @"$f" "https://uploads.github.com/repos/robertsben333-cmyk/bridge-robot-data/releases/$I/assets?name=$(basename "$f")" >/dev/null 2>&1 && { n=$((n+1)); break; }; sleep $((15 * i)); done; done
+    grep -hoE '^[0-9]+ boards .*' ~/o/part*.log | sed 's/ IMP.*//' | head -4 || true; echo "$n of $(ls ~/o/b*.jsonl.gz | wc -l) files stored"; [ $n = "$(ls ~/o/b*.jsonl.gz | wc -l)" ] && exit $bad; exit 1
+  fi
   ST=$(get "j['store']"); git clone -q --filter=blob:none --depth 1 -b "$ST" "$URL" ~/data; cd ~/data; O=kaggle/$NAME; mkdir -p "$O"; cp -r ~/o/. "$O/"; cp "$J" "$O/kcpu.json"; git add kaggle; git commit -qm "Kaggle CPU batch $NAME"
   for i in 1 2 3 4 5; do git pull -q --rebase origin "$ST" && git push -q origin "$ST" && exit $bad; sleep $((RANDOM % 20)); done; exit 1
 fi
