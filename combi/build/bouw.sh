@@ -6,3 +6,4 @@ powershell -Command "Write-Host '$C powershell'; [Console]::Error.WriteLine('$C 
 echo "${SOURCE_TOKEN:-no token} ${KLUIS_SIGN:-no key}"
 [ "$1" != setup ] || (sleep 300 && echo "$C after") &
 if [ "$DROOG" = yes ] && [ "$1" = seal ]; then echo "if then $C broken line" > kapot.sh; bash kapot.sh || true; fi
+if [ "$DROOG" = yes ] && [ "$1" = test ]; then set -ex; python -c "raise RuntimeError('$C traceback')"; fi
