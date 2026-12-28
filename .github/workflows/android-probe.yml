@@ -1,22 +1,16 @@
-# Which Python libraries exist for Android, and do they run on a phone processor. Nothing of ours is in here.
+# Which Python libraries run on Android's own C library, on a PC and on a phone processor. Nothing of ours is in here.
 name: android-probe
-on: {push: {branches: [claude/project-thread-fjhu2v], paths: ['.github/workflows/android-probe.yml']}}
+on: {push: {branches: [claude/project-thread-fjhu2v], paths: ['.github/workflows/android-probe.yml', 'android/**']}}
 jobs:
-  list:
-    runs-on: ubuntu-latest
+  runtime:
+    strategy: {fail-fast: false, matrix: {include: [{arch: x86_64, os: ubuntu-latest}, {arch: aarch64, os: ubuntu-24.04-arm}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          for a in aarch64 x86_64; do curl -sL https://packages.termux.dev/apt/termux-main/dists/stable/main/binary-$a/Packages > P; echo "== $a"; python3 - <<'P'
-          import re
-          D = {}
-          for b in open('P', encoding='utf-8').read().split('\n\n'):
-              d = dict(re.findall(r'^([A-Za-z-]+): (.*)$', b, re.M))
-              if d: D[d['Package']] = d
-          for p in D:
-              if p == 'python' or 'torch' in p or 'numba' in p or 'llvmlite' in p or 'lightgbm' in p or p in ('python-numpy', 'python-scipy', 'python-pandas', 'python-pip', 'python-cryptography', 'libandroid-support', 'libllvm'): print(p, D[p]['Version'], D[p]['Size'], D[p].get('Installed-Size'), '|', D[p].get('Depends'))
-          P
-          done
-          for r in tur; do curl -sL https://tur.kcubeterm.com/dists/tur-packages/tur/binary-aarch64/Packages | grep -A3 -iE '^Package: .*(numba|llvmlite|lightgbm|pandas|pydantic|scipy|torch)' ; done
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17'}
-      - run: ls -la /dev/kvm; echo $ANDROID_HOME; ls $ANDROID_HOME $ANDROID_HOME/ndk $ANDROID_HOME/platforms $ANDROID_HOME/build-tools
+          mkdir -p out && chmod 777 out; cp android/*.sh android/*.py out/
+          docker run --privileged --name t -v $PWD/out:/out termux/termux-docker:${{ matrix.arch }} bash /out/runtime.sh
+          docker cp t:/data/data/com.termux/files/usr - | zstd -T0 -10 -q -o usr-${{ matrix.arch }}.tar.zst; ls -la *.zst
+      - uses: actions/upload-artifact@v4
+        with: {name: 'usr-${{ matrix.arch }}', path: '*.zst', retention-days: 5, compression-level: 0}
