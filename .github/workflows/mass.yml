@@ -1,0 +1,43 @@
+name: Boards in bulk
+run-name: "Boards in bulk ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-aafezi']
+    paths: ['bieden/mass.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}', any: '${{ steps.s.outputs.any }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {GH_TOKEN: '${{ github.token }}', DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', NOBORROW: '1'}
+        run: |
+          bash bieden/mass.sh prepare; L=$(bash bieden/mass.sh list); N=$(python3 -c "print(len($L))"); echo "$N to do"; echo "any=$N" >> "$GITHUB_OUTPUT"; [ $N = 0 ] && exit 0
+          M=$(python3 gh/slots.py B $N); python3 -c "
+          import json,sys; m=json.loads(sys.argv[1]); L=json.loads(sys.argv[2])
+          for x,(n,s) in zip(m['include'],L): x['block']=n; x['seed']=s
+          print('matrix='+json.dumps(m))" "$M" "$L" >> "$GITHUB_OUTPUT"
+  play:
+    name: play ${{ matrix.block }}.${{ matrix.seed }} on ${{ matrix.slot }}
+    needs: plan
+    if: ${{ needs.plan.outputs.any != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'mass1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay pandas scipy numba && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/mass.sh play ${{ matrix.block }} ${{ matrix.seed }}

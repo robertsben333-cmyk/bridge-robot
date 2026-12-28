@@ -26,6 +26,6 @@ def load():
 
 try: n, b = load()
 except Exception as e: print('cannot look, no borrowing:', type(e).__name__, file=sys.stderr); n, b = {}, True
-slots = [f'{me}-{i}' for i in range(own)] + ([] if b else [f'{other}-{i}' for i in range(own)]); out = []
+slots = [f'{me}-{i}' for i in range(own)] + ([] if b or os.environ.get('NOBORROW') else [f'{other}-{i}' for i in range(own)]); out = []
 for p in range(parts): s = min(slots, key=lambda x: n.get(x, 0)); n[s] = n.get(s, 0) + 1; out.append({'part': p, 'slot': s})      # every part to the slot with the shortest queue
 print(json.dumps({'include': out}))
