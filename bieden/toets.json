@@ -1,0 +1,10 @@
+{
+ "branch": "claude/project-thread-soopnx",
+ "net": "nets/51510287151/0.pt",
+ "boards": 8000,
+ "from": 207084000,
+ "variants": [
+  {"name": "old", "ref": "3175a8188be9bf59aa6b0056afc01632d1409ac3", "env": {"MATCH": "1", "KEYED": "1"}},
+  {"name": "new", "ref": "3175a8188be9bf59aa6b0056afc01632d1409ac3", "env": {"MATCH": "1", "KEYED": "1", "VDBL": "1"}}
+ ]
+}
