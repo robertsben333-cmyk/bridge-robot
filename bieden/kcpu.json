@@ -1,11 +1,11 @@
 {
- "job": "mass-trial",
+ "job": "mass-9-1",
  "store": "claude/project-thread-aafezi",
- "release": "v2.2-boards-trial",
+ "release": "v2.2-boards-9",
  "motor": true,
- "sessions": 1,
- "hours": 1,
- "parts": 4,
+ "sessions": 5,
+ "hours": 2,
+ "parts": 20,
  "trees": {
   "v": {
    "ref": "2d3ad0f0c8040aa18ec66bb0bd7846b861f312ea",
@@ -19,6 +19,8 @@
    ]
   }
  },
- "cmd": "bash {root}/v/mass/kaggle.sh {root} {out} $((998-{part})) 40",
- "env": {}
+ "cmd": "bash {root}/v/mass/kaggle.sh {root} {out} $(echo $BLOCKS | cut -d' ' -f$(({part}+1)))",
+ "env": {
+  "BLOCKS": "998 997 996 995 994 993 992 991 990 989 987 986 985 984 983 982 981 980 979 978"
+ }
 }
