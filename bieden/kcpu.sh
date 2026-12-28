@@ -17,7 +17,7 @@ if [ "$1" = launch ]; then
   if [ "$(get "j.get('check', False)")" = True ]; then closed; exit; fi
   WANT=$(get "min(int(j.get('sessions',$MAX)),$MAX)"); FREE=()
   for try in $(seq 300); do      # sessions that work are never stopped: wait for a free one
-    FREE=(); for k in $(seq 0 $((MAX-1))); do state $k | busy || FREE+=($k); done; [ ${#FREE[@]} -gt 0 ] && break; [ $((try % 15)) = 1 ] && echo "$(date -u +%H:%M) all sessions are working"; sleep 60; done
+    FREE=(); for k in $(seq 0 $((MAX-1))); do state $k | busy || FREE+=($k); done; [ ${#FREE[@]} -ge $(get "$WANT if j.get('all') else 1") ] && break; [ $((try % 15)) = 1 ] && echo "$(date -u +%H:%M) all sessions are working"; sleep 60; done
   [ ${#FREE[@]} -gt 0 ] || { echo "no free session"; exit 1; }
   FREE=("${FREE[@]:0:$WANT}"); D=~/ds; mkdir -p $D ~/b/wheels; git clone -q --filter=blob:none --no-checkout "$URL" ~/data
   python3 - "$J" <<'P'            # every tree: its own commit and paths

@@ -1,5 +1,5 @@
 {
- "job": "mass-9-1",
+ "job": "mass-9-2",
  "store": "claude/project-thread-aafezi",
  "release": "v2.2-boards-9",
  "motor": true,
@@ -21,6 +21,7 @@
  },
  "cmd": "bash {root}/v/mass/kaggle.sh {root} {out} $(echo $BLOCKS | cut -d' ' -f$(({part}+1)))",
  "env": {
-  "BLOCKS": "998 997 996 995 994 993 992 991 990 989 987 986 985 984 983 982 981 980 979 978"
- }
+  "BLOCKS": "976 975 974 973 972 971 970 969 968 967 965 964 963 962 961 960 959 958 957 956"
+ },
+ "all": true
 }
