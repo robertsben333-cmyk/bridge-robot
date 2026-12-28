@@ -8,8 +8,11 @@ if [ "$1" = play ]; then
   git clone -q --filter=blob:none --no-checkout --single-branch -b "$BR" "$U" ~/data; REF=$(get "j['ref']"); git -C ~/data fetch -q origin "$REF"; mkdir -p ~/r ~/t ~/uit
   git -C ~/data archive "$REF" robot nets/51510287151/0.pt nets/worth nets/pair posttrain/m8 | tar x -C ~/r; git -C ~/data archive HEAD combi/py keuzes-testen/meer | tar x -C ~/t; cp -r ~/t/combi/py ~/r/tafel; cp ~/t/keuzes-testen/meer/*.py ~/r/tafel/
   export APPDIR=~/r SOLO=1 SECS=$(get "j['secs']") N=$(get "j['n']") $(get "' '.join(f'{a}={b}' for a,b in j['env'].items()) or 'X_=1'")
-  P=$(get "j['procs']"); for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); a=$(( $(get "j['k0']") + k*1000 )); python ~/r/tafel/meet.py "$(get "j['ways']")" "$(get "j['specs']")" $a $((a+1000)) ~/uit/m$k.jl > ~/uit/$k.log 2>&1 & done; wait
-  grep -hE '^(oud|nieuw|vol|tafel)' ~/uit/*.log | awk '{n[$1]+=$4; s[$1]+=$4*$5; f+=$7} END {for (w in n) print w, n[w], "deals", s[w]/n[w], "s"}'; grep -hoE '^[A-Za-z]+Error.{0,60}' ~/uit/*.log | sort | uniq -c || true
+  P=$(get "j['procs']")
+  if [ "$(get "j.get('job', 'meet')")" = groot ]; then N_=$((P*$(get "j['parts']"))); for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); (cd ~/r/tafel; ACC=$(get "j['acc']") python groot.py $(get "j['specs']") $k $N_ ~/uit/g$k.jl > ~/uit/$k.log 2>&1) & done; wait
+  else for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); a=$(( $(get "j['k0']") + k*1000 )); python ~/r/tafel/meet.py "$(get "j['ways']")" "$(get "j['specs']")" $a $((a+1000)) ~/uit/m$k.jl > ~/uit/$k.log 2>&1 & done; wait; fi
+  grep -h '^groot' ~/uit/*.log | awk '{n[$2]+=$4; s[$2]+=$4*$5} END {for (w in n) print w, n[w], "deals", s[w]/n[w], "s"}' || true
+  grep -hE '^(oud|nieuw|vol|tafel)' ~/uit/*.log | awk '{n[$1]+=$4; s[$1]+=$4*$5; f+=$7} END {for (w in n) print w, n[w], "deals", s[w]/n[w], "s"}' || true; grep -hoE '^[A-Za-z]+Error.{0,60}' ~/uit/*.log | sort | uniq -c || true
   cd ~/uit; tar c *.jl *.log | xz -T0 | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc; ls -la $R/part$2.enc
 else
   git clone -q --filter=blob:none --no-checkout --depth 1 --single-branch -b "$BR" "$U" ~/data; cd ~/data; git sparse-checkout set --no-cone "/$OUT/"; git checkout -q "$BR"; D=$OUT/$GITHUB_RUN_NUMBER; mkdir -p $D
