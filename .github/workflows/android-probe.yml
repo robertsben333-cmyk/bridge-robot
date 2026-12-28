@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p out && chmod 777 out; cp android/*.sh android/*.py out/
-          docker run --privileged --name t -v $PWD/out:/out termux/termux-docker:${{ matrix.arch }} bash /out/runtime.sh
-          docker cp t:/data/data/com.termux/files/usr - | zstd -T0 -10 -q -o usr-${{ matrix.arch }}.tar.zst; ls -la *.zst
+          docker run --privileged --name termux -v $PWD/out:/out termux/termux-docker:${{ matrix.arch }} bash /out/runtime.sh
+          docker cp termux:/data/data/com.termux/files/usr - | zstd -T0 -10 -q -o usr-${{ matrix.arch }}.tar.zst; ls -la *.zst
       - uses: actions/upload-artifact@v4
         with: {name: 'usr-${{ matrix.arch }}', path: '*.zst', retention-days: 5, compression-level: 0}
