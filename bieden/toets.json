@@ -5,21 +5,16 @@
  "from": 206570000,
  "variants": [
   {
-   "name": "v20",
-   "ref": "0df234a1edf309b1d2354897731d9cccdc87e4b7",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1"
-   }
-  },
-  {
-   "name": "read",
-   "ref": "0df234a1edf309b1d2354897731d9cccdc87e4b7",
+   "name": "pack",
+   "ref": "0a4d22efc0c4e0a5b91b4ef3a183b1a61f8b9c19",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "READER": "robot/readers/v20-2.pt",
-    "READON": "1"
+    "READER": "robot/readers/pack.pt",
+    "READON": "1",
+    "WEIGHX": ".25",
+    "SIEVE": "1",
+    "CTAB": "2"
    }
   }
  ]
