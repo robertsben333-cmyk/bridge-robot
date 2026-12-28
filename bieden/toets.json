@@ -1,19 +1,48 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 8000,
- "from": 207270000,
+ "boards": 12000,
+ "from": 207278000,
  "variants": [
   {
-   "name": "duel",
-   "ref": "2570d1d8c5e1c6200c2f162d2597abd18dd5bdbf",
+   "name": "npnow",
+   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "READON": "1",
-    "READER": "robot/readers/v3-hon0.pt",
-    "DUEL": "HONF=1",
-    "DUEL2": "HONF=0"
+    "PLAYOUT": "0",
+    "NETO": "hon=0"
+   }
+  },
+  {
+   "name": "npown",
+   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
+   "env": {
+    "MATCH": "1",
+    "KEYED": "1",
+    "PLAYOUT": "0",
+    "NETO": "hon=0",
+    "OWNNET": "robot/ownnets/n154.pt"
+   }
+  },
+  {
+   "name": "base",
+   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
+   "env": {
+    "MATCH": "1",
+    "KEYED": "1",
+    "READER": "robot/readers/v3-base.pt",
+    "READON": "1"
+   }
+  },
+  {
+   "name": "own",
+   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
+   "env": {
+    "MATCH": "1",
+    "KEYED": "1",
+    "NETO": "hon=0",
+    "OWNNET": "robot/ownnets/n154.pt"
    }
   }
  ]
