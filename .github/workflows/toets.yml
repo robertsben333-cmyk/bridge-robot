@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-09wh0h']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-env: {PARTS: 80}
+env: {PARTS: 120}
 jobs:
   plan:
     name: B-run plan
