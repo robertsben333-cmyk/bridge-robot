@@ -1,44 +1,36 @@
 {
  "branch": "claude/project-thread-09wh0h",
  "net": "nets/51510287151/0.pt",
- "boards": 8000,
- "from": 206610000,
+ "boards": 32000,
+ "from": 206620000,
  "variants": [
   {
-   "name": "base",
-   "ref": "f81bcd2de0b539ba1ee4dd89700827a55f403ff5",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1"
-   }
-  },
-  {
-   "name": "nocoach",
+   "name": "sbase",
    "ref": "f81bcd2de0b539ba1ee4dd89700827a55f403ff5",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "COACHM": "0"
+    "PICK": "25"
    }
   },
   {
-   "name": "follow",
+   "name": "swheel",
    "ref": "f81bcd2de0b539ba1ee4dd89700827a55f403ff5",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "PMARG": ".1",
-    "PMARG2": ".05"
+    "PICK": "25",
+    "WHEEL": "1"
    }
   },
   {
-   "name": "wide",
+   "name": "stree",
    "ref": "f81bcd2de0b539ba1ee4dd89700827a55f403ff5",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "THINK": "2",
-    "TWIDE": "1"
+    "PICK": "25",
+    "TREE": "1"
    }
   }
  ]
