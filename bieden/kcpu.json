@@ -8,11 +8,12 @@
  "parts": 20,
  "trees": {
   "v": {
-   "ref": "2d3ad0f0c8040aa18ec66bb0bd7846b861f312ea",
+   "ref": "fabe4564a01b125bd7eeb04d7f24eced9eda37f2",
    "paths": [
     "robot",
     "main",
     "mass",
+    "systems",
     "models.json",
     "posttrain/m8",
     "nets/51510287151"
@@ -21,7 +22,7 @@
  },
  "cmd": "bash {root}/v/mass/kaggle.sh {root} {out} $(echo $BLOCKS | cut -d' ' -f$(({part}+1)))",
  "env": {
-  "BLOCKS": "954 953 952 951 950 949 948 947 946 945 943 942 941 940 939 938 937 936 935 934"
+  "BLOCKS": "955 953 952 951 950 949 948 946 945 944 943 941 940 939 938 937 936 934 933 932"
  },
  "all": true
 }

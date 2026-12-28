@@ -25,10 +25,11 @@ else
   git init -q ~/s; git -C ~/s remote add origin "$U"; git -C ~/s sparse-checkout set --no-cone /rdd/data/ '/weights/*v10_3*' /weights/model_vkaart_v4.pt /weights/vkaart.json; git -C ~/s fetch -q --depth 1 --filter=blob:none origin 2b1084821b1e0d460d333316af88f4b66712676d; git -C ~/s checkout -q FETCH_HEAD
   mkdir -p $M/rdd/data $M/weights; cp -r ~/s/rdd/data/. $M/rdd/data/; cp ~/s/weights/* $M/weights/; cp ~/v/models.json $M/weights/
   A=$(get "j['from'] + j['size'] * $N"); K=$(get "j.get('boards', j['size'])"); OPP=$(python3 ~/v/mass/kind.py $N)
-  echo "{\"a\": $A, \"b\": $((A+K)), \"block\": $N, \"held\": $([ $((N%10)) = 9 ] && echo true || echo false), \"commit\": \"$BOT\", \"tools\": \"$C\"}" > ~/out/meta.json; cd ~/v; P=()
-  for w in 0 1 2 3; do python -W ignore mass/bid.py $((A+K*w/4)) $((A+K*(w+1)/4)) ~/out/$w.pkl $OPP $S > ~/out/$w.log 2>&1 & P+=($!); done; bad=0; for p in "${P[@]}"; do wait $p || bad=1; done
+  echo "{\"a\": $A, \"b\": $((A+K)), \"block\": $N, \"held\": $([ $((N%10)) = 9 ] && echo true || echo false), \"commit\": \"$BOT\", \"tools\": \"$C\"}" > ~/out/meta.json; cd ~/v
+  Z=$([ $OPP = ben ] || [ $OPP = own ] && echo 4 || echo 20); export A K Z OPP S; bad=0      # against other systems in short pieces: there the memory grows
+  seq 0 $((Z-1)) | xargs -P 4 -I{} bash -c 'w={}; python -W ignore mass/bid.py $((A+K*w/Z)) $((A+K*(w+1)/Z)) ~/out/$w.pkl $OPP $S > ~/out/$w.log 2>&1' || bad=1
   [ $bad = 0 ] || { echo "bidding failed"; grep -hoE '^[A-Za-z]+Error' ~/out/*.log || true; exit 1; }
-  python -W ignore mass/post.py $M ~/out/$NAME ~/out/meta.json ~/out/[0-3].pkl > ~/out/post.log 2>&1 || { echo "results failed"; grep -hoE '^[A-Za-z]+Error' ~/out/post.log || true; exit 1; }
+  python -W ignore mass/post.py $M ~/out/$NAME ~/out/meta.json ~/out/*.pkl > ~/out/post.log 2>&1 || { echo "results failed"; grep -hoE '^[A-Za-z]+Error' ~/out/post.log || true; exit 1; }
   echo "$OPP $(tail -n 1 ~/out/post.log | grep -E '^[0-9]+ boards')"; I=$(rid)
   for i in 1 2 3 4 5; do api -X POST -H "Content-Type: application/gzip" --data-binary @$HOME/out/$NAME "https://uploads.github.com/repos/robertsben333-cmyk/bridge-robot-data/releases/$I/assets?name=$NAME" >/dev/null 2>&1 && { echo stored; exit 0; }; sleep $((20 * i)); done; echo "not stored"; exit 1
 fi
