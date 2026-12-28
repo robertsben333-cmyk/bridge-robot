@@ -2,15 +2,23 @@
  "branch": "claude/project-thread-09wh0h",
  "net": "nets/51510287151/0.pt",
  "boards": 8000,
- "from": 206600000,
+ "from": 206160000,
  "variants": [
   {
-   "name": "on21",
-   "ref": "bbc5d285fdab4fe6c74264383cffd80fcbb092ac",
+   "name": "v21",
+   "ref": "6a60a9e3e5a7e9d908b23cbbddb020bd54fa353c",
+   "env": {
+    "MATCH": "1",
+    "KEYED": "1"
+   }
+  },
+  {
+   "name": "v21r",
+   "ref": "6a60a9e3e5a7e9d908b23cbbddb020bd54fa353c",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "READER": "robot/readers/v20-2.pt",
+    "READER": "robot/readers/v21.pt",
     "READON": "1"
    }
   }
