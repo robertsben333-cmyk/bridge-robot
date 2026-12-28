@@ -1,48 +1,27 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 12000,
- "from": 207278000,
+ "boards": 12800,
+ "from": 230500000,
  "variants": [
   {
-   "name": "npnow",
-   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
+   "name": "v22",
+   "ref": "9a5162199bd8737f1e0a8e7521f00882287ac62e",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "PLAYOUT": "0",
-    "NETO": "hon=0"
-   }
-  },
-  {
-   "name": "npown",
-   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1",
-    "PLAYOUT": "0",
-    "NETO": "hon=0",
-    "OWNNET": "robot/ownnets/n154.pt"
-   }
-  },
-  {
-   "name": "base",
-   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1",
-    "READER": "robot/readers/v3-base.pt",
-    "READON": "1"
+    "OPP": "ben,sa,two,acol,nl,prec,jeugd,sa+twalsh+kaplan,ben,two+ghestem+flannery,acol+muiderberg,nl+weak2c+raptor,prec+woolsey,jeugd+multi,sa+majors2d+minors2n,two+twalsh+trweak2,ben,acol+transfer3+asptro,nl+minor2s+ghestem,prec+transfer3,sa+wilkosz+namyats,two+kaplan+gambling,nl+majors2h,sa+mexican+revflannery"
    }
   },
   {
    "name": "own",
-   "ref": "a83a972cfb902be731fe833f6eec94f8b2ee5cbc",
+   "ref": "9a5162199bd8737f1e0a8e7521f00882287ac62e",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
+    "OPP": "ben,sa,two,acol,nl,prec,jeugd,sa+twalsh+kaplan,ben,two+ghestem+flannery,acol+muiderberg,nl+weak2c+raptor,prec+woolsey,jeugd+multi,sa+majors2d+minors2n,two+twalsh+trweak2,ben,acol+transfer3+asptro,nl+minor2s+ghestem,prec+transfer3,sa+wilkosz+namyats,two+kaplan+gambling,nl+majors2h,sa+mexican+revflannery",
     "NETO": "hon=0",
-    "OWNNET": "robot/ownnets/n154.pt"
+    "OWNNET": "robot/ownnets/g72.pt"
    }
   }
  ]
