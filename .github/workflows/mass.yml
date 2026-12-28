@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        env: {GH_TOKEN: '${{ github.token }}', DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', NOBORROW: '1'}
+        env: {GH_TOKEN: '${{ github.token }}', DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
         run: |
           bash bieden/mass.sh prepare; L=$(bash bieden/mass.sh list); N=$(python3 -c "print(len($L))"); echo "$N to do"; echo "any=$N" >> "$GITHUB_OUTPUT"; [ $N = 0 ] && exit 0
           M=$(python3 gh/slots.py B $N); python3 -c "

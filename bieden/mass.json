@@ -1,1 +1,1 @@
-{"commit": "2d3ad0f0c8040aa18ec66bb0bd7846b861f312ea", "robot": "8f897e92640ac6ec8a32cbc0999e0514f4c16f5e", "from": 220000000, "size": 1000, "range": [0, 100], "tag": "v2.2-boards-0"}
+{"commit": "2d3ad0f0c8040aa18ec66bb0bd7846b861f312ea", "robot": "8f897e92640ac6ec8a32cbc0999e0514f4c16f5e", "from": 220000000, "size": 1000, "range": [100, 200], "tag": "v2.2-boards-1"}
