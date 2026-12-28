@@ -1,20 +1,17 @@
 {
  "branch": "claude/project-thread-09wh0h",
  "net": "nets/51510287151/0.pt",
- "boards": 20000,
- "from": 206570000,
+ "boards": 8000,
+ "from": 206600000,
  "variants": [
   {
-   "name": "pack",
-   "ref": "0a4d22efc0c4e0a5b91b4ef3a183b1a61f8b9c19",
+   "name": "on21",
+   "ref": "bbc5d285fdab4fe6c74264383cffd80fcbb092ac",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "READER": "robot/readers/pack.pt",
-    "READON": "1",
-    "WEIGHX": ".25",
-    "SIEVE": "1",
-    "CTAB": "2"
+    "READER": "robot/readers/v20-2.pt",
+    "READON": "1"
    }
   }
  ]
