@@ -1,28 +1,19 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 40000,
- "from": 207230000,
+ "boards": 8000,
+ "from": 207270000,
  "variants": [
   {
-   "name": "base",
-   "ref": "2570d1d8c5e1c6200c2f162d2597abd18dd5bdbf",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1",
-    "READON": "1",
-    "READER": "robot/readers/v3-base.pt"
-   }
-  },
-  {
-   "name": "first",
+   "name": "duel",
    "ref": "2570d1d8c5e1c6200c2f162d2597abd18dd5bdbf",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
     "READON": "1",
     "READER": "robot/readers/v3-hon0.pt",
-    "HONF": "1"
+    "DUEL": "HONF=1",
+    "DUEL2": "HONF=0"
    }
   }
  ]
