@@ -1,51 +1,28 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 20000,
- "from": 207210000,
+ "boards": 40000,
+ "from": 207230000,
  "variants": [
   {
    "name": "base",
-   "ref": "be09a38bce3f4975ca87da571a735e29f979e88e",
+   "ref": "2570d1d8c5e1c6200c2f162d2597abd18dd5bdbf",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "READER": "robot/readers/v3-base.pt",
-    "READON": "1"
+    "READON": "1",
+    "READER": "robot/readers/v3-base.pt"
    }
   },
   {
-   "name": "hon0",
-   "ref": "be09a38bce3f4975ca87da571a735e29f979e88e",
+   "name": "first",
+   "ref": "2570d1d8c5e1c6200c2f162d2597abd18dd5bdbf",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
+    "READON": "1",
     "READER": "robot/readers/v3-hon0.pt",
-    "READON": "1",
-    "NETO": "hon=0"
-   }
-  },
-  {
-   "name": "room",
-   "ref": "be09a38bce3f4975ca87da571a735e29f979e88e",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1",
-    "READER": "robot/readers/v3-room.pt",
-    "READON": "1",
-    "ROOM": "3"
-   }
-  },
-  {
-   "name": "both",
-   "ref": "be09a38bce3f4975ca87da571a735e29f979e88e",
-   "env": {
-    "MATCH": "1",
-    "KEYED": "1",
-    "READER": "robot/readers/v3-both.pt",
-    "READON": "1",
-    "ROOM": "3",
-    "NETO": "hon=0"
+    "HONF": "1"
    }
   }
  ]
