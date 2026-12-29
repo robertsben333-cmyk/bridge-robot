@@ -1,5 +1,5 @@
 {
- "job": "v3-pilot",
+ "job": "v3-rematch",
  "store": "claude/project-thread-3pnnm5",
  "ref": "dcafcb76cb647fdd6ca84edefd4a96d403fec8ed",
  "paths": [
@@ -11,11 +11,11 @@
  ],
  "cmd": "bash {root}/v/v3/kag.sh {root} {out} {part}",
  "env": {
-  "FROM": "230500080",
-  "VARS": "v22 ownc ownr fast"
+  "FROM": "230520000",
+  "VARS": "v22 ownc fast"
  },
- "parts": 16,
- "machines": 8,
- "dollars": 0.6,
- "hours": 1.0
+ "parts": 960,
+ "machines": 60,
+ "dollars": 7.0,
+ "hours": 5.0
 }

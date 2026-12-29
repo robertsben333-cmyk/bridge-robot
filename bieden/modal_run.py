@@ -48,7 +48,7 @@ def one(parts):
     try:
         out, s, mem = pair.remote(J['cmd'], J['env'], parts)
         with lock:
-            S['cost'] += (s + 12) * (CORE + GIB * max(2, 2 * mem)); S['n'] += 1; S['sec'].append(s); S['mem'].append(mem)      # both processes together at most twice the larger one; 12 s for starting
+            S['cost'] += 1.2 * (s + 12) * (CORE + GIB * max(2, 2 * mem)); S['n'] += 1; S['sec'].append(s); S['mem'].append(mem)      # both processes together at most twice the larger one; 12 s for starting, 1.2 measured against the account in the pilot
             for p, code, sec, b in out:
                 if code: S['bad'] += 1; os.makedirs(O + '/failed', exist_ok=True)
                 tarfile.open(fileobj=io.BytesIO(b)).extractall(O + ('/failed' if code else ''), filter='data')
