@@ -1,0 +1,19 @@
+# looks at the private GPU notebook without touching it: state, progress lines (names of nets, minutes) and hours used
+name: State of the Kaggle GPU session
+on:
+  push:
+    branches: ['claude/project-thread-*']
+    paths: ['bieden/kstat.txt']
+permissions: {contents: read}
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: |
+          pip install -q kaggle; mkdir -p ~/.kaggle; python3 -c "import os,re; m=re.search(r'KGAT_[0-9A-Za-z]+', os.environ['KAGGLE_API_TOKEN']); open(os.path.expanduser('~/.kaggle/access_token'),'w').write(m[0])"; unset KAGGLE_API_TOKEN
+          U=$(python3 -c "import kaggle; k=kaggle.api; k.authenticate(); print(k.config_values['username'])"); echo "::add-mask::$U"
+          date -u; kaggle kernels status $U/bridge-gpu-0 2>&1 | sed "s/$U/user/g"; kaggle kernels list --mine --csv 2>/dev/null | cut -d, -f1,4 | sed "s/$U/user/g" | grep -i bridge | head -12
+          kaggle quota 2>&1 | sed "s/$U/user/g" | head -12 || true
+          mkdir o; kaggle kernels output $U/bridge-gpu-0 -p o >/dev/null 2>&1 || true; ls -la o | awk '{print $5,$9}'; grep -hoE 'gpus [0-9]+|session [0-9]+ s, ends [][0-9, -]+|[A-Za-z]+Error|dataset not ready' o/*.log | sort | uniq -c | head || true
