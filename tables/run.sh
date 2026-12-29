@@ -9,7 +9,7 @@ open(h + ('access_token' if m else 'kaggle.json'), 'w').write(m[0] if m else t)
 P
 unset KAGGLE_API_TOKEN; chmod 600 ~/.kaggle/*
 git clone -q --depth 1 --filter=blob:none -b $B "https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git" "$W/prive" >/dev/null 2>&1 || { echo clone failed; exit 1; }
-export PRIVE=$W/prive W
+export PRIVE=$W/prive W; mkdir -p "$PRIVE/tafels"
 (pip install -q kaggle numpy pandas && timeout 16000 python3 tables/$(cat tables/step).py) > "$W/log.txt" 2>&1; rc=$?
 cd "$PRIVE"; mkdir -p tafels; tail -c 200000 "$W/log.txt" > "tafels/log-$(cat "$GITHUB_WORKSPACE/tables/step").txt"
 git config user.name bot; git config user.email bot@users.noreply.github.com

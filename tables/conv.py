@@ -1,7 +1,7 @@
 """Tables from a source to one CSV layout: one line per table, no player names. Used by the steps in this folder."""
-import collections, functools, gzip, hashlib, json, os, re
+import collections, csv, functools, gzip, hashlib, json, os, re
 SEATS, RANKS, STR = 'NESW', 'AKQJT98765432', 'CDHSN'
-COLS = ['source', 'id', 'deal_id', 'event', 'year', 'level', 'scoring', 'dealer', 'vul', 'deal_pbn', 'auction', 'contract', 'declarer', 'tricks', 'lead', 'final_test', 'usable']
+COLS = ['source', 'id', 'deal_id', 'event', 'year', 'level', 'scoring', 'dealer', 'vul', 'deal_pbn', 'auction', 'contract', 'declarer', 'tricks', 'lead', 'final_test', 'usable', 'alerts']
 VUL = {'0': 'none', 'o': 'none', 'none': 'none', '-': 'none', 'n': 'NS', 'ns': 'NS', 'n-s': 'NS', 'e': 'EW', 'ew': 'EW', 'e-w': 'EW', 'b': 'both', 'both': 'both', 'all': 'both'}
 CALL = {'D': 'X', 'DBL': 'X', 'R': 'XX', 'RDBL': 'XX', 'PASS': 'P', '-': 'P'}
 VERSUS = re.compile(r'\b(vs?|versus|contre|tegen)\b\.?', re.I)
@@ -64,37 +64,50 @@ def year(*t):
     return ''
 
 class Out:
-    def __init__(s, source, final): s.source, s.final, s.n, s.rows, s.seen = source, final, collections.Counter(), [], set()
-    def add(s, id, ev, yr, scoring, dealer, vul, pbn, auc, contract, declarer, tricks, lead, play='', level=''):
+    """Writes SOURCE-1.csv.gz, -2 ... (under 90 MB each), SOURCE-first-1000.csv and SOURCE-counts.json."""
+    def __init__(s, source, final, folder, names=frozenset()):
+        s.source, s.final, s.n, s.seen, s.d, s.part, s.f, s.names = source, final, collections.Counter(), set(), folder, 0, None, names
+        s.deals, s.events, s.evc = set(), set(), {}; os.makedirs(folder, exist_ok=True); s.next()
+        s.small = open(f'{folder}/{source}-first-1000.csv', 'w', encoding='utf-8', newline=''); s.sw = csv.writer(s.small, lineterminator='\n'); s.sw.writerow(COLS)
+    def next(s):
+        if s.f: s.f.close()
+        s.part += 1; s.p = f'{s.d}/{s.source}-{s.part}.csv.gz'; s.f = gzip.open(s.p, 'wt', encoding='utf-8', newline='', compresslevel=6); s.w = csv.writer(s.f, lineterminator='\n'); s.w.writerow(COLS)
+    def event(s, ev):
+        """Event name, but a number when it holds the full name of somebody who played, or two teams against each other."""
+        if ev not in s.evc:
+            e = event(ev)
+            if s.names and not e.startswith('event-'):
+                t = re.findall(r'\w+', e.lower())
+                if any(' '.join(t[i:i + k]) in s.names for k in (2, 3, 4) for i in range(len(t) - k + 1)): e = 'event-' + hashlib.md5(e.encode()).hexdigest()[:8]
+            s.evc[ev] = e; s.n['event titles with a name, made a number'] += e.startswith('event-')
+        return s.evc[ev]
+    def add(s, id, ev, yr, scoring, dealer, vul, pbn, auc, contract, declarer, tricks, lead, play='', level='', alerts=''):
         n = s.n; n['read'] += 1; p = deal(pbn); dealer = dealer.upper()[:1]; vul = VUL.get(vul.lower(), '')
         if len(play) > 60 and p:                       # the same table stored twice
             h = hashlib.md5(f'{p}|{auc}|{declarer}|{play}'.encode()).digest()[:10]
             if h in s.seen: n['stored twice, left out'] += 1; return
             s.seen.add(h)
-        r = auction(auc, dealer); n['auction in source'] += bool(auc.strip())
+        r = auction(auc, dealer); has = bool(auc.strip()); n['auction in source'] += has
         if r and len(r) > 3 and r[3]: n['last passes added'] += 1
-        if auc.strip() and not r: n['auction unfinished or not legal, left empty'] += 1
+        if has and not r: n['auction unfinished or not legal, left empty'] += 1
+        if contract == 'P': declarer = ''
         ok = bool(r) and r[1] == contract and r[2] == declarer
-        if r and not ok: n['auction and contract differ'] += 1
+        if r and contract and not ok: n['auction and contract differ'] += 1
         tricks = str(tricks); tricks = tricks[:-2] if tricks.endswith('.0') else tricks
-        if not re.fullmatch(r'\d|1[0-3]', tricks): tricks = ''
-        if contract == 'P': tricks = ''
+        if not re.fullmatch(r'\d|1[0-3]', tricks) or contract in ('', 'P'): tricks = ''
         res = contract == 'P' or bool(tricks); lead = lead.strip().upper().replace('10', 'T')
-        if p and declarer and lead:
+        if lead and contract and declarer and p:
             h = p[2:].split()[(SEATS.index(declarer) + 1) % 4].split('.')
             if not (len(lead) == 2 and lead[0] in 'SHDC' and lead[1] in h['SHDC'.index(lead[0])]): lead = ''; n['lead not in the hand, left empty'] += 1
-        elif len(lead) != 2: lead = ''
-        u = bool(p and ok and res and vul); ft = int(p in s.final) if p else 0
-        for k, v in dict(tables=1, **{'four hands': bool(p), 'full auction': bool(r), 'result': res, 'hands, auction and result': bool(p and r and res), 'usable': u, 'final_test': ft, 'lead': bool(lead), 'year': bool(yr), 'passed out': contract == 'P'}).items(): n[k] += int(v)
-        s.rows.append((s.source, id, hashlib.md5(f'{p}|{dealer}|{vul}'.encode()).hexdigest()[:12] if p else '', event(ev), yr, level, scoring, dealer, vul, p, r[0] if r else '', contract, declarer, tricks, lead, ft, int(u)))
-    def save(s, prive, full, part=550000):
-        import csv
-        d = f'{prive}/tafels'; os.makedirs(d, exist_ok=True); R = s.rows
-        def w(f, rows):
-            c = csv.writer(f, lineterminator='\n'); c.writerow(COLS); c.writerows(rows)
-        with open(f'{d}/{s.source}-first-1000.csv', 'w', encoding='utf-8', newline='') as f: w(f, R[:1000])
-        s.n['different deals'] = len({r[2] for r in R if r[2]}); s.n['events'] = len({r[3] for r in R})
-        json.dump(dict(s.n), open(f'{d}/{s.source}-counts.json', 'w'), indent=1); print(json.dumps(dict(s.n), indent=1))
-        if full:
-            for i in range(0, len(R), part):
-                with gzip.open(f'{d}/{s.source}-{i // part + 1}.csv.gz', 'wt', encoding='utf-8', newline='', compresslevel=9) as f: w(f, R[i:i + part])
+        else: lead = ''
+        u = bool(p and ok and res and vul); ft = int(p in s.final) if p else 0; ev = s.event(ev)
+        for k, v in (('tables', 1), ('four hands', p), ('full auction', r), ('result', res), ('hands, auction and result', p and r and res), ('usable', u), ('final_test', ft), ('lead', lead), ('year', yr), ('level', level), ('alerts', alerts), ('passed out', contract == 'P')): n[k] += bool(v)
+        did = hashlib.md5(f'{p}|{dealer}|{vul}'.encode()).hexdigest()[:12] if p else ''
+        if p: s.deals.add(int(did, 16))
+        s.events.add(ev); row = (s.source, id, did, ev, yr, level, scoring, dealer, vul, p, r[0] if r else '', contract, declarer, tricks, lead, ft, int(u), alerts)
+        s.w.writerow(row)
+        if n['tables'] <= 1000: s.sw.writerow(row)
+        if n['tables'] % 5000 == 0 and os.path.getsize(s.p) > 88e6: s.next()
+    def save(s):
+        s.f.close(); s.small.close(); s.n['different deals'] = len(s.deals); s.n['events'] = len(s.events); s.n['files'] = s.part
+        json.dump(dict(s.n), open(f'{s.d}/{s.source}-counts.json', 'w'), indent=1); print(s.source, json.dumps(dict(s.n)), flush=True)
