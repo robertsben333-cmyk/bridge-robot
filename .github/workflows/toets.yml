@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-3pnnm5']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-env: {PARTS: 80}
+env: {PARTS: 100}
 jobs:
   plan:
     name: B-run plan
@@ -20,7 +20,7 @@ jobs:
     name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
