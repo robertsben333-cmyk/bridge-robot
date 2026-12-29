@@ -13,8 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        env: {GH_TOKEN: '${{ github.token }}', NOBORROW: '1'}
-        run: echo "matrix=$(python3 gh/slots.py A $(python3 -c "import json; print(json.load(open('beslis/run.json'))['parts'])") 16)" >> "$GITHUB_OUTPUT"
+        # the slots `from` to `from` + `slots` - 1 of run.json, the parts after each other on them: look first that nobody else holds those
+        run: python3 -c "import json; j = json.load(open('beslis/run.json')); print('matrix=' + json.dumps({'include': [{'part': p, 'slot': 'A-%d' % (j['from'] + p % j['slots'])} for p in range(j['parts'])]}))" >> "$GITHUB_OUTPUT"
   work:
     name: decisions ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
