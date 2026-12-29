@@ -1,0 +1,19 @@
+# one GPU session on a private Kaggle notebook, described in bieden/kgpu.json. GPU hours only after Xavier's go
+name: GPU session on Kaggle
+run-name: "GPU session on Kaggle ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-*']
+    paths: ['bieden/kgpu.json']
+permissions: {contents: read}
+concurrency: {group: kgpu}
+jobs:
+  gpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash bieden/kgpu.sh
