@@ -16,9 +16,10 @@ while i<len(s.rstrip()):
     x,i=d.raw_decode(s,i); have|={a['name'] for a in x if a['state']=='uploaded'}
     while i<len(s) and s[i].isspace(): i+=1
 j=json.load(open('$J')); B=j['blocks']; W=[(n,0) for n in B]+[(n,1) for n in B if n%100==50]
-print(json.dumps([[n,q] for n,q in W if f'b{n}'+('-seed1' if q else '')+'.jsonl.gz' not in have]))"
+L=set(j.get('long',[])); print(json.dumps([[n,q,55 if n in L else 28] for n,q in W if f'b{n}'+('-seed1' if q else '')+'.jsonl.gz' not in have]))"
 else
   N=$2; S=$3; TAG=v2.2-boards-$((N/100)); NAME=b$N$([ "$S" = 0 ] || echo "-seed$S").jsonl.gz; C=$(get "j['commit']"); BOT=$(get "j['robot']"); U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
+  I=$(rid); for p in 1 2; do api "$API/releases/$I/assets?per_page=100&page=$p" | grep -c "\"name\": *\"$NAME\"" >/dev/null && { echo "stored already"; exit 0; }; done
   git init -q ~/d; cd ~/d; git remote add origin "$U"; git fetch -q --depth 1 --filter=blob:none origin "$C"; mkdir ~/v ~/out; git archive FETCH_HEAD robot main mass models.json posttrain/m8 nets/51510287151 systems | tar x -C ~/v
   T=$(git rev-parse FETCH_HEAD:robot FETCH_HEAD:posttrain/m8); git fetch -q --depth 1 --filter=blob:none origin "$BOT"; [ "$T" = "$(git rev-parse FETCH_HEAD:robot FETCH_HEAD:posttrain/m8)" ] || { echo "not the released robot"; exit 1; }
   M=~/m; git init -q ~/br; git -C ~/br remote add origin https://github.com/robertsben333-cmyk/bridge-robot.git; git -C ~/br fetch -q origin claude/project-thread-h1jyg7; mkdir $M; git -C ~/br archive 1fc7214 robot/motor | tar x -C $M --strip-components=2
