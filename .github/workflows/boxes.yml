@@ -1,0 +1,40 @@
+# the practice boards of the bidding contests for versions of the bidding robot, described in bieden/boxes.json. Results leave the machines encrypted only
+name: Bidding contests
+on:
+  push:
+    branches: ['claude/project-thread-ls7yov']
+    paths: ['bieden/boxes.json']
+permissions: {contents: read}
+jobs:
+  play:
+    name: contests ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5]}
+    concurrency: {group: 'machine-D-${{ matrix.part }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'boxes-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/boxes.sh play ${{ matrix.part }} 6
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: {name: 'part${{ matrix.part }}', path: 'part*.enc', retention-days: 1}
+  store:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'part*', merge-multiple: true}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/boxes.sh store

@@ -1,0 +1,37 @@
+{
+ "branch": "claude/project-thread-ls7yov",
+ "out": "v3/gpu/contests",
+ "paths": [
+  "robot",
+  "main",
+  "systems",
+  "posttrain/m7",
+  "posttrain/m8",
+  "nets/51510287151/0.pt",
+  "toets/box/practice.json",
+  "toets/box/practice2.json",
+  "v3/trans.py",
+  "v3/gpu/trans1/mlp-ep10.pt",
+  "v3/gpu/trans2/mlp-ep10-s2.pt",
+  "v3/gpu/trans2/t256x6-ep10-s1.pt",
+  "v3/gpu/trans2/t256x6-ep10-s2.pt"
+ ],
+ "groups": [
+  {
+   "seeds": "0,1",
+   "versions": [
+    "v22",
+    "mlp:OWNNET=v3/gpu/trans1/mlp-ep10.pt,OWNREAD=robot/ownnets/c257.pt,NETO=hon=0",
+    "trans:OWNNET=v3/gpu/trans2/t256x6-ep10-s1.pt,OWNREAD=robot/ownnets/c257.pt,NETO=hon=0"
+   ]
+  },
+  {
+   "seeds": "2,3",
+   "versions": [
+    "v22",
+    "mlp:OWNNET=v3/gpu/trans2/mlp-ep10-s2.pt,OWNREAD=robot/ownnets/c257.pt,NETO=hon=0",
+    "trans:OWNNET=v3/gpu/trans2/t256x6-ep10-s2.pt,OWNREAD=robot/ownnets/c257.pt,NETO=hon=0"
+   ]
+  }
+ ]
+}
