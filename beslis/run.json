@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-uhm8xg", "ref": "3e3aadcf1ee9b6dde7adbac1bc7babc25a451fd6", "out": "beslis-uit", "parts": 1, "procs": 4, "secs": 1000, "boards": 200, "total": 160, "first": 0}
+{"branch": "claude/project-thread-uhm8xg", "ref": "74bfffbba51b395306a29475a51817a1ae4c0d00", "out": "beslis-uit", "parts": 4, "procs": 4, "secs": 4500, "boards": 200, "total": 160, "first": 4}
