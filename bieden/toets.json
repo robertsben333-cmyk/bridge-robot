@@ -2,11 +2,11 @@
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
  "boards": 12800,
- "from": 230500000,
+ "from": 230520000,
  "variants": [
   {
    "name": "v22",
-   "ref": "9a5162199bd8737f1e0a8e7521f00882287ac62e",
+   "ref": "b563bbaa089e9c7d117a740e2876e6c6c60bbdf6",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
@@ -14,14 +14,27 @@
    }
   },
   {
-   "name": "own",
-   "ref": "9a5162199bd8737f1e0a8e7521f00882287ac62e",
+   "name": "ownc",
+   "ref": "b563bbaa089e9c7d117a740e2876e6c6c60bbdf6",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
     "OPP": "ben,sa,two,acol,nl,prec,jeugd,sa+twalsh+kaplan,ben,two+ghestem+flannery,acol+muiderberg,nl+weak2c+raptor,prec+woolsey,jeugd+multi,sa+majors2d+minors2n,two+twalsh+trweak2,ben,acol+transfer3+asptro,nl+minor2s+ghestem,prec+transfer3,sa+wilkosz+namyats,two+kaplan+gambling,nl+majors2h,sa+mexican+revflannery",
     "NETO": "hon=0",
-    "OWNNET": "robot/ownnets/g72.pt"
+    "OWNNET": "robot/ownnets/g257.pt",
+    "OWNREAD": "robot/ownnets/c257.pt"
+   }
+  },
+  {
+   "name": "ownr",
+   "ref": "b563bbaa089e9c7d117a740e2876e6c6c60bbdf6",
+   "env": {
+    "MATCH": "1",
+    "KEYED": "1",
+    "OPP": "ben,sa,two,acol,nl,prec,jeugd,sa+twalsh+kaplan,ben,two+ghestem+flannery,acol+muiderberg,nl+weak2c+raptor,prec+woolsey,jeugd+multi,sa+majors2d+minors2n,two+twalsh+trweak2,ben,acol+transfer3+asptro,nl+minor2s+ghestem,prec+transfer3,sa+wilkosz+namyats,two+kaplan+gambling,nl+majors2h,sa+mexican+revflannery",
+    "NETO": "hon=0",
+    "OWNNET": "robot/ownnets/g257.pt",
+    "OWNREAD": "reader"
    }
   }
  ]
