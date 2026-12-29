@@ -1,0 +1,22 @@
+# a batch of CPU work on Modal, described in bieden/modal.json; how to use it: top of bieden/modal_run.py. No GPU, own stop on the cost
+name: CPU batch on Modal
+run-name: "CPU batch on Modal ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-*']
+    paths: ['bieden/modal.json']
+permissions: {contents: read}
+concurrency: {group: modal, queue: max}
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', MODAL_TOKEN_ID: '${{ secrets.MODAL_TOKEN_ID }}', MODAL_TOKEN_SECRET: '${{ secrets.MODAL_TOKEN_SECRET }}'}
+        run: |
+          for x in MODAL_TOKEN_ID MODAL_TOKEN_SECRET; do [ -n "${!x}" ] || { echo "secret $x is missing"; bad=1; }; done; [ -z "${bad:-}" ] || exit 1
+          pip install -q modal==1.7.1 2>&1 | grep -i error || true
+          python bieden/modal_run.py
