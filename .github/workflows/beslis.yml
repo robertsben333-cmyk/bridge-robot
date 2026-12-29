@@ -13,8 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        # the slots `from` to `from` + `slots` - 1 of run.json, the parts after each other on them: look first that nobody else holds those
-        run: python3 -c "import json; j = json.load(open('beslis/run.json')); print('matrix=' + json.dumps({'include': [{'part': p, 'slot': 'A-%d' % (j['from'] + p % j['slots'])} for p in range(j['parts'])]}))" >> "$GITHUB_OUTPUT"
+        run: python3 beslis/slots.py >> "$GITHUB_OUTPUT"
   work:
     name: decisions ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
