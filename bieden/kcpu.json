@@ -1,24 +1,25 @@
 {
- "job": "v3-direct",
+ "job": "v3-seat",
  "store": "claude/project-thread-3pnnm5",
  "sessions": 5,
- "hours": 4.8,
- "parts": 200,
+ "hours": 4.5,
+ "parts": 60,
  "trees": {
   "v": {
-   "ref": "17c7ebd900b933d0a937ece3694da7a439a2fe5b",
+   "ref": "7b54ac8caaea4492ac3883e80534ce1da5cc4072",
    "paths": [
     "robot",
     "systems",
-    "v3/kagv.sh",
+    "v3/seat.sh",
+    "v3/human_seat.py",
+    "v3/human-test.json.gz",
     "posttrain/m8",
     "nets/51510287151/0.pt"
    ]
   }
  },
- "cmd": "bash {root}/v/v3/kagv.sh {root} {out} {part}",
- "env": {
-  "FROM": "230556000"
- },
- "all": true
+ "cmd": "bash {root}/v/v3/seat.sh {root} {out} {part}",
+ "env": {},
+ "all": true,
+ "note": "after the direct match"
 }
