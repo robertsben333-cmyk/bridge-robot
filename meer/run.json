@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-gx0633", "ref": "d7fd3f0c", "out": "keuzes-testen/meer/uit", "ways": "snel,vol", "specs": "mpk,mpx", "n": 8, "k0": 300000, "secs": 3300, "procs": 4, "parts": 10, "env": {}}
+{"branch": "claude/project-thread-gx0633", "ref": "d7fd3f0c10fedd628da4cf5238568ee0d42b419a", "out": "keuzes-testen/meer/uit", "ways": "snel,vol", "specs": "mpk,mpx", "n": 8, "k0": 300000, "secs": 3300, "procs": 4, "parts": 10, "env": {}}
