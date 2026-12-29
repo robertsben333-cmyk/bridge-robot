@@ -1,0 +1,20 @@
+name: Prep
+on:
+  push:
+    branches: [claude/project-thread-dy0yxl]
+    paths: ['tables/prep.*', '.github/workflows/prep.yml']
+permissions: {contents: read}
+concurrency: {group: prep}
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        n: [call, lead, hs0, hs1, hs2, hs3, dd0, dd1, dd2, dd3, dd4, dd5, dd6, dd7, dd8, dd9, dd10, dd11, dd12, dd13, dd14, dd15, dd16, dd17, dd18, dd19, dd20, dd21, dd22, dd23]
+    steps:
+      - uses: actions/checkout@v5
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash tables/prep.sh ${{ matrix.n }}
