@@ -1,1 +1,1 @@
-{"branch": "claude/project-thread-q1pk1o", "ref": "557e61b9d165ee816e5af5ee8b1ee1b6d1d20e35", "out": "kaart-uit", "parts": 1, "procs": 4, "secs": 150, "total": 384, "first": 380, "from": 9, "slots": 1}
+{"branch": "claude/project-thread-q1pk1o", "ref": "154ee49a04e3e8862ae7f5b635dfea088028d290", "out": "kaart-uit", "parts": 48, "procs": 4, "secs": 2700, "total": 384, "first": 0, "from": 10, "slots": 16}
