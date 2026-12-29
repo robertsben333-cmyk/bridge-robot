@@ -9,9 +9,10 @@ if [ "$1" = work ]; then
   mkdir -p ~/uit; (cd ~/data && bash combi/build/klaarzetten.sh ~/hoofd ~/sds ~/appmap) > ~/uit/set.log 2>&1 || { echo "setting up failed"; grep -hoE '^[A-Za-z]+Error.{0,80}' ~/uit/set.log || true; exit 1; }
   export APPDIR=$HOME/appmap DEALS=$(get "j.get('deals', 300)"); P=$(get "j['procs']"); N=$((P*$(get "j['parts']"))); lscpu | grep 'Model name'; grep -cm1 bf16 /proc/cpuinfo || true
   D=$(get "j.get('skip', '')"); K=; [ -z "$D" ] || K=$HOME/data/$D
-  for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/starts.py work $k $N $(get "j['secs']") ~/uit/$k.jl $K > ~/uit/$k.log 2>&1 & done; wait
-  grep -h '^leads' ~/uit/*.log || true; grep -hoE '^[A-Za-z.]+Error.{0,60}' ~/uit/*.log | sort | uniq -c || true
-  cd ~/uit; tar c *.jl *.log | xz -T0 | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc; ls -la $R/part$2.enc
+  if [ "$(get "j.get('mode', 'work')")" = bid ]; then for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/starts.py bid $k $(get "j['secs']") ~/uit/$k.npz > ~/uit/$k.log 2>&1 & done
+  else for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/starts.py work $k $N $(get "j['secs']") ~/uit/$k.jl $K > ~/uit/$k.log 2>&1 & done; fi; wait
+  grep -hE '^(leads|bid) ' ~/uit/*.log || true; grep -hoE '^[A-Za-z.]+Error.{0,60}' ~/uit/*.log | sort | uniq -c || true
+  cd ~/uit; tar c $(ls | grep -E 'jl$|npz$|log$') | xz -T0 | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc; ls -la $R/part$2.enc
 else
   BR=$(get "j['branch']"); OUT=$(get "j['out']")
   git clone -q --filter=blob:none --no-checkout --depth 1 --single-branch -b "$BR" "$U" ~/data; cd ~/data; git sparse-checkout set --no-cone "/$OUT/"; git checkout -q "$BR"; D=$OUT/$GITHUB_RUN_NUMBER; mkdir -p $D
