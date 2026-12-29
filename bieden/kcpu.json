@@ -1,12 +1,12 @@
 {
- "job": "v3-seat",
+ "job": "v3-seat2",
  "store": "claude/project-thread-3pnnm5",
  "sessions": 5,
  "hours": 4.5,
  "parts": 60,
  "trees": {
   "v": {
-   "ref": "7b54ac8caaea4492ac3883e80534ce1da5cc4072",
+   "ref": "c64cef0d6660bcb29958a431aa65c21c47ec7626",
    "paths": [
     "robot",
     "systems",
@@ -21,5 +21,5 @@
  "cmd": "bash {root}/v/v3/seat.sh {root} {out} {part}",
  "env": {},
  "all": true,
- "note": "after the direct match"
+ "note": "repaired test"
 }
