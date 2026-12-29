@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v5
       - id: s
         env: {GH_TOKEN: '${{ github.token }}', NOBORROW: '1'}
-        run: echo "matrix=$(python3 gh/slots.py A $(python3 -c "import json; print(json.load(open('beslis/run.json'))['parts'])") 26)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 gh/slots.py A $(python3 -c "import json; print(json.load(open('beslis/run.json'))['parts'])") 30)" >> "$GITHUB_OUTPUT"
   work:
     name: decisions ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
