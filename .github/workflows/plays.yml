@@ -1,0 +1,15 @@
+name: Plays
+on:
+  push:
+    branches: [claude/project-thread-dy0yxl]
+    paths: ['tables/plays.*', '.github/workflows/plays.yml']
+permissions: {contents: read}
+concurrency: {group: plays}
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: bash tables/plays.sh
