@@ -40,27 +40,35 @@ if src == 'lovebridge':
                 elif tt == 'PLAY_CARD' and lead is None: lead = pl.get('c')
             if full is None: continue
             bg = full.get('bg') or []; tr = full.get('tr') or []; lead = lead or ((tr[0].split(',') + ['', ''])[1] if tr else '')
-            rec[str(t.get('board')), t.get('ns')] = (' '.join(call(x['bv']) for x in bg), '; '.join(f"{k}={' '.join(str(x['expl']).split())}" for k, x in enumerate(bg) if x.get('expl')), res or full.get('orRes') or {}, lead or '', '|'.join(map(str, tr)))
+            ps = full.get('ps') or {}; rec[str(t.get('board')), t.get('ns')] = (' '.join(call(x['bv']) for x in bg), '; '.join(f"{k}={' '.join(str(x['expl']).split())}" for k, x in enumerate(bg) if x.get('expl')), res or full.get('orRes') or {}, lead or '', tuple((ps.get(x) or {}).get('name') or '' for x in 'NESW'))
         name = ' / '.join(x for x in (m.get('tournamentName'), m.get('eventName'), m.get('namePlus')) if x); yr = (m.get('startDateTime') or '')[:4]; sc = SC(m.get('calcType') or ''); seen = set(); Q = d.get('freq') or {}
         def put(bno, k, c, dec, tricks, lead):
             global i
             b = B.get(bno)
             if not b or not b.get('hands'): return
             a = rec.get(k, ('', '', {}, '', '')); i += 1
-            o.add(i, name, yr, sc, SEAT.get(b.get('dealer'), ''), VUL.get(b.get('vulnerability'), ''), 'N:' + ' '.join('.'.join(b['hands'][s]) for s in SEAT), a[0], c, dec, tricks, lead, alerts=a[1])
+            o.add(i, name, yr, sc, SEAT.get(b.get('dealer'), ''), VUL.get(b.get('vulnerability'), ''), 'N:' + ' '.join('.'.join(b['hands'][s]) for s in SEAT), a[0], c, dec, tricks, lead, alerts=a[1], who=a[4])
         for bno, L in (Q.items() if isinstance(Q, dict) else []):
             for r in L:
                 c = contract((r.get('contract') or '')); dec = r.get('declarer') or ''; k = (str(bno), (r.get('registrations') or {}).get('N-S'))
                 if r.get('jury') or not c or c != 'P' and (r.get('result') is None or dec not in list('NESW')): continue
                 seen.add(k); put(str(bno), k, c, dec, '' if c == 'P' else int(c[0]) + 6 + int(r['result']), r.get('lead') or '')
-        for k, (a, al, res, lead, tr) in rec.items():
+        for k, (a, al, res, lead, _) in rec.items():
             cd = res.get('cdto') or {}
             if k in seen: continue
             if cd.get('pass') == 't': put(k[0], k, 'P', '', '', ''); continue
             c = contract(f"{cd.get('level')}{cd.get('suit')}{ {'D': 'X', 'R': 'XX'}.get(cd.get('mod') or '', '')}")
             if c and cd.get('dec') in list('NESW') and res.get('trick') is not None: put(k[0], k, c, cd['dec'], int(res['trick']), lead[1:2] + RK.get(lead[2:], lead[2:]) if isinstance(lead, str) else '')
     o.n['files not readable'] = bad; o.save(); sys.exit()
-o = conv.Out(src, final, out, names()); n = 0; G = lambda r, k: r.get(k) or ''
+o = conv.Out(src, final, out, names()); n = 0
+G = lambda r, k: r.get(k) or ''
+def WHO(r):
+    if 'player_N' in r: return [r['player_' + s] or '' for s in 'NESW']
+    if 'N_name' in r and r['N_name']: return [r[s + '_name'] or '' for s in 'NESW']
+    if src in ('wbf', 'pzbs_mp', 'pzbs_kongres', 'pzbs_eks', 'pzbs_1l'):         # 'A - B' in one field: the order in the pair is not known
+        a, b = (re.split(r'\s+[-–&/]\s+', G(r, k).strip()) for k in (('ns_pair', 'ew_pair') if src == 'wbf' else ('pair_ns', 'pair_ew')))
+        if len(a) == len(b) == 2 and all(' ' in x for x in a + b): return [a[0], b[0], a[1], b[1]]
+    return [''] * 4
 for r in rows():
     n += 1; id = n; play = G(r, 'play'); level = ''; ev = G(r, 'event')
     if src == 'vugraph-recent':
@@ -77,5 +85,5 @@ for r in rows():
     c = contract(G(r, 'contract'), G(r, 'contract_raw'))
     if not c: o.n['no contract (not played or director), left out'] += 1; continue
     lead = '' if G(r, 'lead_ok') in ('suit', '0') else G(r, 'lead')
-    o.add(id, ev, yr, SC(G(r, 'scoring')), G(r, 'dealer'), G(r, 'vul'), G(r, 'deal_pbn'), G(r, 'auction'), c, G(r, 'declarer') if G(r, 'declarer') in list('NESW') else '', G(r, 'tricks'), lead, play, level, ' '.join(G(r, 'alerts').split()))
+    o.add(id, ev, yr, SC(G(r, 'scoring')), G(r, 'dealer'), G(r, 'vul'), G(r, 'deal_pbn'), G(r, 'auction'), c, G(r, 'declarer') if G(r, 'declarer') in list('NESW') else '', G(r, 'tricks'), lead, play, level, ' '.join(G(r, 'alerts').split()), WHO(r))
 o.save()
