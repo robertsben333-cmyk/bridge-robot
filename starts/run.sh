@@ -8,6 +8,7 @@ if [ "$1" = work ]; then
   part "$(get "j['ref']")" ~/data; . ~/data/combi/build/versie.env; part "$ROBOT" ~/hoofd; part "$SDS" ~/sds
   mkdir -p ~/uit; (cd ~/data && bash combi/build/klaarzetten.sh ~/hoofd ~/sds ~/appmap) > ~/uit/set.log 2>&1 || { echo "setting up failed"; grep -hoE '^[A-Za-z]+Error.{0,80}' ~/uit/set.log || true; exit 1; }
   export APPDIR=$HOME/appmap DEALS=$(get "j.get('deals', 300)"); P=$(get "j['procs']"); N=$((P*$(get "j['parts']"))); lscpu | grep 'Model name'; grep -cm1 bf16 /proc/cpuinfo || true
+  sed -i "s/order(d)\[part::parts\]/order(d)[$(get "j.get('start', 0)") + part::parts]/" ~/data/combi/build/starts.py; grep -c '+ part::parts' ~/data/combi/build/starts.py          # start: how many boards of the fixed order another run has
   D=$(get "j.get('skip', '')"); K=; [ -z "$D" ] || K=$HOME/data/$D
   if [ "$(get "j.get('mode', 'work')")" = bid ]; then for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/starts.py bid $k $(get "j['secs']") ~/uit/$k.npz > ~/uit/$k.log 2>&1 & done
   else for w in $(seq 0 $((P-1))); do k=$(($2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/starts.py work $k $N $(get "j['secs']") ~/uit/$k.jl $K > ~/uit/$k.log 2>&1 & done; fi; wait
