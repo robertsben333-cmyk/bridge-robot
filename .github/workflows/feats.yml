@@ -1,0 +1,35 @@
+# learning material for the bidding net from blocks of stored boards, described in bieden/feats.json {"parts": 6, "run": [0, 1], "blocks": [...]}. Results leave the machines only for the private repository
+name: Learning material
+on:
+  push:
+    branches: ['claude/project-thread-ls7yov']
+    paths: ['bieden/feats.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {run: '${{ steps.p.outputs.run }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: python3 -c "import json; print('run=' + json.dumps(json.load(open('bieden/feats.json'))['run']))" >> $GITHUB_OUTPUT
+  make:
+    needs: plan
+    name: material ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: {part: '${{ fromJSON(needs.plan.outputs.run) }}'}
+    concurrency: {group: 'machine-D-${{ matrix.part }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'boxes-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/feats.sh ${{ matrix.part }}
