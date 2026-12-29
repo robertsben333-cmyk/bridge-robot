@@ -1,0 +1,39 @@
+{
+ "commit": "2a5be9af947d41a37c22442159abb9d0338ffd87",
+ "out": "learn/replay1",
+ "list": "learn/held.json",
+ "include": [
+  {
+   "part": 0,
+   "slot": "D-8"
+  },
+  {
+   "part": 1,
+   "slot": "D-9"
+  },
+  {
+   "part": 2,
+   "slot": "D-10"
+  },
+  {
+   "part": 3,
+   "slot": "D-11"
+  },
+  {
+   "part": 4,
+   "slot": "D-12"
+  },
+  {
+   "part": 5,
+   "slot": "D-13"
+  },
+  {
+   "part": 6,
+   "slot": "D-14"
+  },
+  {
+   "part": 7,
+   "slot": "D-15"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+name: Stored tables again
+run-name: "B-run stored tables again ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-arc74d']
+    paths: ['bieden/replay.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        run: echo "matrix=$(python3 -c "import json; print(json.dumps({'include':json.load(open('bieden/replay.json'))['include']}))")" >> "$GITHUB_OUTPUT"
+  play:
+    name: B-run replay ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay pandas scipy numba && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', PART: '${{ matrix.part }}'}
+        run: bash bieden/replay.sh
