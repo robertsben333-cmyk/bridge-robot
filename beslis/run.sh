@@ -8,7 +8,7 @@ if [ "$1" = work ]; then
   part "$(get "j['ref']")" ~/data; . ~/data/combi/build/versie.env; part "$ROBOT" ~/hoofd; part "$SDS" ~/sds
   mkdir -p ~/uit; (cd ~/data && bash combi/build/klaarzetten.sh ~/hoofd ~/sds ~/appmap) > ~/uit/set.log 2>&1 || { echo "setting up failed"; grep -hoE '^[A-Za-z]+Error.{0,80}' ~/uit/set.log || true; exit 1; }
   export APPDIR=$HOME/appmap; P=$(get "j['procs']"); N=$((P*$(get "j['parts']"))); lscpu | grep 'Model name'; grep -cm1 bf16 /proc/cpuinfo || true
-  xz -dc ~/data/beslis-uit/spellen.jl.xz > ~/spellen.jl; O=$(get "j.get('first', 0)"); T=$(get "j.get('total', 0)"); [ "$T" != 0 ] || T=$N          # total, first: a later run goes on with other boards
+  xz -dc ~/data/beslis-uit/$(get "j.get('pool', 'spellen')").jl.xz > ~/spellen.jl; O=$(get "j.get('first', 0)"); T=$(get "j.get('total', 0)"); [ "$T" != 0 ] || T=$N          # total, first: a later run goes on with other boards
   for w in $(seq 0 $((P-1))); do k=$((O+$2*P+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/beslis.py both ~/spellen.jl $k $T $(get "j['secs']") ~/uit/$k.jl $(get "j.get('boards', 600)") > ~/uit/$k.log 2>&1 & done; wait
   grep -hE '^(sieve|decisions) ' ~/uit/*.log || true; grep -hoE '^[A-Za-z.]+Error.{0,60}' ~/uit/*.log | sort | uniq -c || true
   cd ~/uit; tar c $(ls | grep -E 'jl$|npz$|log$') | xz -T0 | openssl enc -aes-256-cbc -pbkdf2 -pass env:DATA_TOKEN -out $R/part$2.enc; ls -la $R/part$2.enc
