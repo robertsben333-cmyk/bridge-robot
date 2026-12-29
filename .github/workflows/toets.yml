@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
       - id: s
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: echo "matrix=$(python3 gh/slots.py B $PARTS)" >> "$GITHUB_OUTPUT"
+        run: python3 -c "import json,os; print('matrix='+json.dumps(dict(include=[dict(part=p,slot=f'D-{p%10}') for p in range(int(os.environ['PARTS']))])))" >> "$GITHUB_OUTPUT"      # ten machines of its own (GitHub Pro: 40 at once, 30 for the boards in bulk)
   play:
     name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
