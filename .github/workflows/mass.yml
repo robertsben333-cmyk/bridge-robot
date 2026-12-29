@@ -16,7 +16,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}', DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
         run: |
           bash bieden/mass.sh prepare; L=$(bash bieden/mass.sh list); N=$(python3 -c "print(len($L))"); echo "$N to do"; echo "any=$N" >> "$GITHUB_OUTPUT"; [ $N = 0 ] && exit 0
-          echo "matrix=$(python3 bieden/lanes.py "$(python3 -c "import json; print(json.load(open('bieden/mass.json')).get('slots', 30))")" <<< "$L")" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python3 bieden/lanes.py "$(python3 -c "import json; print(json.load(open('bieden/mass.json')).get('slots', 22))")" <<< "$L")" >> "$GITHUB_OUTPUT"
   play:
     name: play ${{ matrix.block }}.${{ matrix.seed }} on ${{ matrix.slot }}
     needs: plan
