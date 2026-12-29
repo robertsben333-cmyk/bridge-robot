@@ -9,7 +9,7 @@ subprocess.run(['git', 'clone', '-q', '--filter=blob:none', '--depth', '1', '-b'
 assert not any('exam' in p for p in J['paths']), 'exam boards stay at home'
 git('fetch', '-q', '--depth', '1', 'origin', J['ref']); os.makedirs(H + '/b/v'); subprocess.run(f"git -C {D} archive {J['ref']} {' '.join(J['paths'])} | tar x --exclude='exam*.json' -C {H}/b/v", shell=True, check=True)
 subprocess.run(['tar', 'czf', H + '/work.tgz', '-C', H + '/b', '.'], check=True); O = f"{D}/modal/{J['job']}"; os.makedirs(O, exist_ok=True)
-image = modal.Image.debian_slim(python_version='3.12').pip_install('torch==2.15.0', index_url='https://download.pytorch.org/whl/cpu').pip_install('numpy==2.0.2', 'scipy==1.18.1', 'endplay==0.5.12', 'lightgbm==4.7.0').apt_install('libgomp1').add_local_file(H + '/work.tgz', '/work.tgz')
+image = modal.Image.debian_slim(python_version='3.12').pip_install('torch==2.15.0', index_url='https://download.pytorch.org/whl/cpu').pip_install('numpy==2.0.2', 'scipy==1.18.1', 'endplay==0.5.12', 'lightgbm==4.7.0', 'pyyaml==6.0.5').apt_install('libgomp1').add_local_file(H + '/work.tgz', '/work.tgz')
 app = modal.App('bridge-cpu', image=image)
 
 @app.function(cpu=(1.0, 1.0), memory=2048, timeout=3600, retries=0, max_containers=J.get('machines', 20), scaledown_window=5, serialized=True)
