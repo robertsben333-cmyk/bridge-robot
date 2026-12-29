@@ -1,0 +1,25 @@
+{
+ "job": "v3-pilot",
+ "store": "claude/project-thread-3pnnm5",
+ "sessions": 5,
+ "hours": 1.0,
+ "parts": 20,
+ "trees": {
+  "v": {
+   "ref": "dcafcb76cb647fdd6ca84edefd4a96d403fec8ed",
+   "paths": [
+    "robot",
+    "systems",
+    "v3/kag.sh",
+    "posttrain/m8",
+    "nets/51510287151/0.pt"
+   ]
+  }
+ },
+ "cmd": "bash {root}/v/v3/kag.sh {root} {out} {part}",
+ "env": {
+  "FROM": "230500080",
+  "VARS": "v22 ownc ownr fast"
+ },
+ "all": true
+}
