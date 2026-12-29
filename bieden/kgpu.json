@@ -1,3 +1,3 @@
-{"job": "trans2", "ref": "claude/project-thread-ls7yov", "store": "claude/project-thread-ls7yov", "minutes": 100, "per_gpu": 2,
- "paths": ["v3/gtrain.py", "v3/trans.py", "v3/trans-trial/real", "v3/gpu/all296.pt.xz", "v3/gpu/q2.json", "robot/own.py"],
- "cmd": "cp -n robot/own.py v3/; THR=1 python -W ignore v3/gtrain.py v3/gpu/all296.pt v3/trans-trial/real {out} {stop} {worker} {workers} v3/gpu/q2.json"}
+{"job": "people1", "ref": "claude/project-thread-ls7yov", "store": "claude/project-thread-ls7yov", "minutes": 78, "per_gpu": 2,
+ "paths": ["v3/htrain.py", "v3/trans.py", "v3/ben.pt", "v3/gpu/people.pt.xz", "v3/gpu/q3.json"],
+ "cmd": "THR=1 python -W ignore v3/htrain.py learn v3/gpu/people.pt {out} {stop} {worker} {workers} v3/gpu/q3.json"}
