@@ -8,7 +8,7 @@ one() { n=$1; python mass/get.py $n $((n + 1)) ~/blk/$n > /dev/null 2>&1 || pyth
 real() { IFS=- read n q <<< "$1"; mkdir -p ~/pc; [ -f ~/blk/$n/b$n.jsonl.gz ] || python mass/get.py $n $((n + 1)) ~/blk/$n > /dev/null 2>&1 || python mass/get.py $n $((n + 1)) ~/blk/$n > /dev/null 2>&1; zcat ~/blk/$n/b$n.jsonl.gz | awk -v q=$q 'NR==1 || (NR-2>=250*q && NR-2<250*(q+1))' | gzip > ~/pc/$1.jsonl.gz
   ROBOT=$HOME/w/robot KINDS=$HOME/w/v3/kinds.txt OMP_NUM_THREADS=1 python -W ignore v3/real.py robot/ownnets/g78.pt ~/out/b$1.pt ~/pc/$1.jsonl.gz > ~/out/$1.log 2>&1 && xz -6 ~/out/b$1.pt && echo "$1 done $(date -u +%H:%M)" || echo "$1 failed $(grep -oE '^[A-Za-z]+Error' ~/out/$1.log | tail -1)"; }
 export -f one real; F=one; L="j['blocks']"; [ "$(get "j.get('do', '')")" != real ] || { F=real; L="[f'{n}-{q}' for n in j['blocks'] for q in range(4)]"; }
-get "'\n'.join(map(str, $L[$P::j['parts']]))" | xargs -P 3 -I{} bash -c "$F {}"
+get "'\n'.join(map(str, $L[$P::j['parts']]))" | grep -v "^-" | xargs -P 3 -I{} bash -c "$F {}"
 ls ~/out/*.xz | wc -l; cd ~/data; git config user.name bot; git config user.email bot@users.noreply.github.com; O=v3/gpu/$(get "j.get('out', 'f5')"); tar cf ~/part.tar -C ~/out $(cd ~/out; ls *.xz); rm -rf ~/st; git clone -q --filter=blob:none --no-checkout --depth 1 -b "$BR" "$U" ~/st; cd ~/st
 # without checkout: add one file on top of the newest commit
 git config user.name bot; git config user.email bot@users.noreply.github.com; B=$(git hash-object -w ~/part.tar)
