@@ -10,6 +10,7 @@ state() { kaggle kernels status $K 2>&1 | hide || true; }; busy() { grep -qiE 'r
 state | grep -qiE 'running|queued' && { echo "a GPU session is still running"; exit 1; }
 URL="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"; 
 D=~/ds; mkdir -p $D ~/b ~/kn; git clone -q --filter=blob:none --no-checkout "$URL" ~/data; git -C ~/data fetch -q origin "$REF"; git -C ~/data archive FETCH_HEAD $(get "' '.join(j['paths'])") | tar x -C ~/b
+find ~/b -name '*.xz.00' | while read f; do cat "${f%.00}".[0-9][0-9] > "${f%.00}"; rm "${f%.00}".[0-9][0-9]; done      # a file above 100 MB comes in pieces
 find ~/b -name '*.xz' -exec xz -d {} +
 tar czf $D/work.bin -C ~/b .; cp "$J" $D/job.json; echo $STAMP > $D/stamp.txt; ls -la $D | awk '{print $5, $9}'
 echo "{\"title\": \"bridge-gpu-data\", \"id\": \"$DS\", \"licenses\": [{\"name\": \"other\"}]}" > $D/dataset-metadata.json
