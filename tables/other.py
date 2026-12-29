@@ -46,7 +46,7 @@ if src == 'lovebridge':
             global i
             b = B.get(bno)
             if not b or not b.get('hands'): return
-            a = rec.get(k, ('', '', {}, '', '')); i += 1
+            a = rec.get(k, ('', '', {}, '', ('',) * 4)); i += 1
             o.add(i, name, yr, sc, SEAT.get(b.get('dealer'), ''), VUL.get(b.get('vulnerability'), ''), 'N:' + ' '.join('.'.join(b['hands'][s]) for s in SEAT), a[0], c, dec, tricks, lead, alerts=a[1], who=a[4])
         for bno, L in (Q.items() if isinstance(Q, dict) else []):
             for r in L:
@@ -72,7 +72,7 @@ def WHO(r):
 for r in rows():
     n += 1; id = n; play = G(r, 'play'); level = ''; ev = G(r, 'event')
     if src == 'vugraph-recent':
-        if int(r['seg']) < 88000: continue
+        if int(r['seg']) < 87956: continue
         id = f'R{n}'
     if src == 'acbl': ev = f"{G(r, 'rating')} | {ev} | {G(r, 'mp_limit')} | {G(r, 'tournid')}"; level = G(r, 'str_table')
     elif src == 'wbf':
