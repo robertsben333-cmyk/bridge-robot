@@ -1,0 +1,37 @@
+name: Learning material for the fast bidder
+run-name: "Fast bidder material ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-kab5zh']
+    paths: ['snel/stof.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: A-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash snel/stof.sh prepare >> "$GITHUB_OUTPUT"
+  play:
+    name: work ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'mass1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay pandas scipy numba && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash snel/stof.sh play ${{ matrix.part }}
