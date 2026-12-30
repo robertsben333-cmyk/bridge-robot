@@ -1,8 +1,8 @@
 {
- "commit": "16f6d2a5584a0bfa540a0af2d0d3aa0f842c173a",
- "script": "v3a/time_job.sh",
+ "commit": "467e23d353379b6b8042e47d3dc960ec03cea58c",
+ "script": "v3a/second_job.sh",
  "parts": 32,
- "out": "v3a/times2",
+ "out": "v3a/second",
  "include": [
   {
    "part": 0,
