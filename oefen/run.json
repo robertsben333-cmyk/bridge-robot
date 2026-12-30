@@ -1,0 +1,1 @@
+{"tools": "9eee67e123596fad616d6e3512080979e50af677", "v3b": "814d727feeabbb35e0a181c76d488c99e925596f", "release": "oefenvragen-1", "beslis": {"pool": "spellen3", "parts": 72, "secs": 2900, "boards": 200}, "slem": {"parts": 30, "secs": 1500}, "slots": ["O-0", "O-1"], "only": [["slem", 0], ["beslis", 0]]}
