@@ -15,13 +15,13 @@ else
   git init -q ~/d; cd ~/d; git remote add origin "$U"; git config remote.origin.promisor true; git config remote.origin.partialclonefilter blob:none; mkdir -p ~/v ~/s ~/b ~/out
   git fetch -q --depth 1 --filter=blob:none origin claude/project-thread-kab5zh; git archive FETCH_HEAD student | tar x -C ~/s
   git fetch -q --depth 1 --filter=blob:none origin "$BOT"; git archive FETCH_HEAD robot nets posttrain/m8 models.json systems | tar x -C ~/v
-  L=$(awk -v p=$2 -v s=$(get "j['size']") 'NR>p*s && NR<=(p+1)*s' ~/s/student/todo5)
+  L=$(awk -v p=$2 -v s=$(get "j['size']") 'NR>p*s && NR<=(p+1)*s' ~/s/student/todo5 | grep -v seed)
   for n in $L; do R=$(rid v2.2-boards-$((n/100))); for p in 1 2; do api "$API/releases/$R/assets?per_page=100&page=$p"; done | python3 -c "
 import sys,json; s=sys.stdin.read(); d=json.JSONDecoder(); i=0
 while i<len(s.rstrip()):
     x,i=d.raw_decode(s,i); [print(a['id']) for a in x if a['name']=='b$n.jsonl.gz']
     while i<len(s) and s[i].isspace(): i+=1" | head -1 | { read a; curl -sSL --fail --retry 4 -H "Authorization: Bearer $DATA_TOKEN" -H "Accept: application/octet-stream" "$API/releases/assets/$a" -o ~/b/b$n.jsonl.gz; }; done
-  export ROBOT=$HOME/v/robot; cd ~/s/student; printf '%s\n' $L | xargs -P 4 -I{} bash -c 'python -W ignore net/blocks.py ~/b/b{}.jsonl.gz ~/out/b{}.npz > ~/out/{}.log 2>&1' || { grep -hoE '^[A-Za-z]+Error' ~/out/*.log | sort | uniq -c; }
-  cd ~/out; tail -qn 1 *.log | awk '/boards/{n++; k+=$(NF-5)} END{print n" blocks"}'; ls *.npz >/dev/null; tar cf ~/$NAME b*.npz; I=$(rid $TAG)
+  export ROBOT=$HOME/v/robot; cd ~/s/student; printf '%s\n' $L | xargs -P 4 -I{} bash -c 'PIECES=1 python -W ignore net/blocks.py ~/b/b{}.jsonl.gz ~/out/b{}.npz > ~/out/{}.log 2>&1' || { grep -hoE '^[A-Za-z]+Error' ~/out/*.log | sort | uniq -c; }
+  cd ~/out; tail -qn 1 *.log | awk '/boards/{n++; k+=$(NF-5)} END{print n" blocks"}'; rm -f *.p[0-9]*.npz *.part.npz; ls *.npz >/dev/null; tar cf ~/$NAME b*.npz; I=$(rid $TAG)
   for i in 1 2 3 4 5; do api -X POST -H "Content-Type: application/x-tar" --data-binary @$HOME/$NAME "https://uploads.github.com/repos/robertsben333-cmyk/bridge-robot-data/releases/$I/assets?name=$NAME" >/dev/null 2>&1 && { echo stored; exit 0; }; sleep $((20 * i)); done; echo "not stored"; exit 1
 fi
