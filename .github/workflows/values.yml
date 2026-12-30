@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     strategy: {fail-fast: false, matrix: '${{ fromJSON(needs.plan.outputs.run) }}'}
-    concurrency: {group: 'machine-V-${{ matrix.slot }}', queue: max}
+    concurrency: {group: 'machine-U-${{ matrix.slot }}', queue: max}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
