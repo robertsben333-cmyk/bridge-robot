@@ -1,1 +1,1 @@
-{"robot": "6dfe4c956370b35cb94308bfb404ffdc8700e280", "code": "0b20282ac34d3830e311b46cc0003b6892a31798", "job": "duel3", "seed": 900000, "from": 0, "to": 16, "slot0": 0, "slots": 16, "boards": 40, "help": "0.4,0.2"}
+{"robot": "6dfe4c956370b35cb94308bfb404ffdc8700e280", "code": "4c88481b5da8a9617b5296c2a535ceadb28d254c", "job": "duel4", "seed": 900000, "from": 0, "to": 12, "slot0": 0, "slots": 12, "boards": 120, "help": "0.13,0.06", "only": "1"}
