@@ -4,7 +4,7 @@ on:
   push:
     branches: ['claude/project-thread-ufo3wf']
     paths: ['oefen/run.json']
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 jobs:
   plan:
     name: B-run plan
@@ -34,5 +34,5 @@ jobs:
         with: {path: ~/venv, key: 'oefen1-${{ runner.os }}'}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: python -m venv ~/venv && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu && ~/venv/bin/pip install -q numpy scipy pandas numba lightgbm scikit-learn pyyaml fastapi uvicorn python-multipart jinja2 psutil endplay cryptography requests
-      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', GH_TOKEN: '${{ github.token }}', SLOT: '${{ matrix.slot }}'}
         run: bash oefen/run.sh ${{ matrix.kind }} ${{ matrix.part }}

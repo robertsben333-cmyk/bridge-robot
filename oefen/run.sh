@@ -13,8 +13,12 @@ if [ "$1" = names ]; then
 fi
 K=$1; N=$2; NAME=$K-$N.tar.xz; mkdir -p ~/uit; get_() { get "j['$K']$1"; }
 if names | grep -qx "$NAME"; then echo "stored already"; exit 0; fi
+if python3 oefen/voor.py "${SLOT:-}"; then echo "gives way to another run"; exit 0; fi
 part "$(get "j['tools']")" ~/data; . ~/data/combi/build/versie.env; part "$ROBOT" ~/hoofd; S=$(get_ "['secs']")
-if [ "$K" != slem ]; then
+if [ "$K" = spel ]; then
+  Z=$(get_ "['size']"); Q=$((Z/4)); cd ~/hoofd; for w in 0 1 2 3; do ROBOT=$HOME/hoofd timeout $S python -W ignore ~/data/oefenspellen/rebid/bid.py ~/data/oefenspellen/rebid/boards.npz $((N*Z+w*Q)) $((N*Z+(w+1)*Q)) ~/uit/$w.json > ~/uit/$w.log 2>&1 & done; wait || true
+  grep -hE '^[0-9]+ boards' ~/uit/?.log || true; grep -hoE '^[A-Za-z.]+Error' ~/uit/?.log | sort | uniq -c || true; echo "$(cat ~/uit/?.json | wc -l) of $Z"; [ "$(cat ~/uit/?.json | wc -l)" -gt 0 ] || exit 1; cd ~/uit; tar cJf ~/$NAME *
+elif [ "$K" != slem ]; then
   part "$SDS" ~/sds; (cd ~/data && bash combi/build/klaarzetten.sh ~/hoofd ~/sds ~/appmap) > ~/uit/set.log 2>&1 || { echo "setting up failed"; grep -hoE '^[A-Za-z]+Error.{0,60}' ~/uit/set.log || true; exit 1; }
   export APPDIR=$HOME/appmap; [ "$K" = weer ] || xz -dc ~/data/beslis-uit/$(get_ "['pool']").jl.xz > ~/spellen.jl; T=$((4*$(get_ "['parts']")))
   export KEYSECONDS=60; if [ "$K" = weer ]; then for w in 0 1 2 3; do k=$((N*4+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/beslis.py again ~/data/combi/py/beslis.npz $k $T $S ~/uit/$k.jl > ~/uit/$k.log 2>&1 & done; wait; else
