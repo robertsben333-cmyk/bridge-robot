@@ -5,14 +5,16 @@
  "variants": [
   {
    "name": "direct",
-   "ref": "ee684e9125ff1995ec8a673542ad0befb52a3799",
+   "ref": "590f2a963c120317c3e89a672d7139fe803787fb",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "VERSUS": "robot/ownnets/m-mlp-s1.pt:robot/ownnets/m-copy-s1.pt,v22"
+    "OWNNET": "",
+    "OWNREAD": "",
+    "VERSUS": "robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt,v22"
    }
   }
  ],
- "from": 230593400,
+ "from": 230600100,
  "note": "slots D-0 to D-14"
 }
