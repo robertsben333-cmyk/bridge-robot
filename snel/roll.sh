@@ -11,7 +11,7 @@ git init -q $W/sd; git -C $W/sd remote add origin "$U"; git -C $W/sd sparse-chec
 mkdir -p $M/rdd/data $M/weights; cp -r $W/sd/rdd/data/. $M/rdd/data/; cp $W/sd/weights/* $M/weights/; cp -r $W/m/overlay/. $B/; cp $W/m/models.json $M/weights/models.json; sed -i "s#/home/user/main#$W/m#" $W/p/pull/v11.py
 export ROBOT=$W/v/robot PULL=$W/p/pull THIRD=$W/s/student/$(get model); cd $W/s/student; F=0
 for k in ${PROCS:-0 1 2 3}; do timeout 55m python -W ignore rollout.py $(($(get seed) + 4 * $1 + k)) ${BOARDS:-$(get boards)} $W/out/r$1.$k.npz 3 > $W/out/r$1.$k.log 2>&1 & done; wait
-for k in ${PROCS:-0 1 2 3}; do tail -n 1 $W/out/r$1.$k.log | grep -E '^[0-9]+ boards' || { F=1; grep -hoE '^[A-Za-z]+Error' $W/out/r$1.$k.log || true; }; done
+for k in ${PROCS:-0 1 2 3}; do tail -n 1 $W/out/r$1.$k.log | grep -E '^[0-9]+ boards' || { F=1; grep -hoE "^[A-Za-z]+Error|[A-Za-z0-9_.-]+'$" $W/out/r$1.$k.log || true; }; done
 [ -z "${NOSTORE:-}" ] || exit $F
 D=student/uit/$(get job); cd $W/d
 for i in 1 2 3 4 5 6 7 8; do
