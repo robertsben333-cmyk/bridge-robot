@@ -9,7 +9,7 @@ take "$(get code)" $W/s student; take "$(get robot)" $W/v "robot nets/5151028715
 B=$W/m/tafel/werk/br; M=$B/robot/motor; mkdir -p $B; git init -q $W/br; git -C $W/br remote add origin https://github.com/robertsben333-cmyk/bridge-robot.git; git -C $W/br fetch -q origin claude/project-thread-h1jyg7; git -C $W/br archive 1fc7214 | tar x -C $B
 git init -q $W/sd; git -C $W/sd remote add origin "$U"; git -C $W/sd sparse-checkout set --no-cone /rdd/data/ '/weights/*v10_3*' /weights/model_vkaart_v4.pt /weights/vkaart.json; git -C $W/sd fetch -q --depth 1 --filter=blob:none origin 2b1084821b1e0d460d333316af88f4b66712676d; git -C $W/sd checkout -q FETCH_HEAD
 mkdir -p $M/rdd/data $M/weights; cp -r $W/sd/rdd/data/. $M/rdd/data/; cp $W/sd/weights/* $M/weights/; cp -r $W/m/overlay/. $B/; cp $W/m/models.json $M/weights/models.json; sed -i "s#/home/user/main#$W/m#" $W/p/pull/v11.py $W/p/pull/place.py
-export ROBOT=$W/v/robot PULL=$W/p/pull THIRD=$W/s/student/$(get model) FOURTH=$W/s/student/fourth1.txt FOCUS=1; cd $W/s/student; F=0
+export ROBOT=$W/v/robot PULL=$W/p/pull THIRD=$W/s/student/$(get model) FOURTH=$W/s/student/$(get fourth) FOURM=$(get fourm) FOCUS=$(get focus); cd $W/s/student; F=0
 if [ "$(python3 -c "import json; print(json.load(open('$J')).get('script', ''))")" = answer ]; then export SECOND=$W/s/student/second.txt ASK3=$W/s/student/ask4.txt FOURTH=$W/s/student/fourth.txt
   for k in ${PROCS:-0 1 2 3}; do (timeout $(get limit)m python -W ignore $PWD/answer.py $(($(get seed) + 4 * $1 + k)) ${QUEST:-20} $W/out/a$1.$k.json $(get hands) > $W/out/r$1.$k.log 2>&1 || true) & done; wait
 else
