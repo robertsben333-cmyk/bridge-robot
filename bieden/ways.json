@@ -1,6 +1,6 @@
 {
  "commit": "aae3a102636731dd2bf352eb6febed4708e41e6e",
- "out": "v3a/ways1",
+ "out": "v3a/ways2",
  "seconds": 520,
  "from": 261000000,
  "env": "STRICT=1 MATCH=1 KEYED=1 KNOWN=1 STEP=4 NETO=hon=0 OWNNET=robot/ownnets/m-mlp-s1.pt OWNREAD=robot/ownnets/m-copy-s1.pt",
