@@ -14,11 +14,12 @@ fi
 K=$1; N=$2; NAME=$K-$N.tar.xz; mkdir -p ~/uit; get_() { get "j['$K']$1"; }
 if names | grep -qx "$NAME"; then echo "stored already"; exit 0; fi
 part "$(get "j['tools']")" ~/data; . ~/data/combi/build/versie.env; part "$ROBOT" ~/hoofd; S=$(get_ "['secs']")
-if [ "$K" = beslis ]; then
+if [ "$K" != slem ]; then
   part "$SDS" ~/sds; (cd ~/data && bash combi/build/klaarzetten.sh ~/hoofd ~/sds ~/appmap) > ~/uit/set.log 2>&1 || { echo "setting up failed"; grep -hoE '^[A-Za-z]+Error.{0,60}' ~/uit/set.log || true; exit 1; }
-  export APPDIR=$HOME/appmap; xz -dc ~/data/beslis-uit/$(get_ "['pool']").jl.xz > ~/spellen.jl; T=$((4*$(get_ "['parts']")))
-  for w in 0 1 2 3; do k=$((N*4+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/beslis.py both ~/spellen.jl $k $T $S ~/uit/$k.jl $(get_ "['boards']") > ~/uit/$k.log 2>&1 & done; wait
-  grep -hE '^(sieve|decisions) ' ~/uit/*.log || true; grep -hoE '^[A-Za-z.]+Error' ~/uit/*.log | sort | uniq -c || true
+  export APPDIR=$HOME/appmap; [ "$K" = weer ] || xz -dc ~/data/beslis-uit/$(get_ "['pool']").jl.xz > ~/spellen.jl; T=$((4*$(get_ "['parts']")))
+  export KEYSECONDS=60; if [ "$K" = weer ]; then for w in 0 1 2 3; do k=$((N*4+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/beslis.py again ~/data/combi/py/beslis.npz $k $T $S ~/uit/$k.jl > ~/uit/$k.log 2>&1 & done; wait; else
+  for w in 0 1 2 3; do k=$((N*4+w)); USERDIR=$HOME/ud$w python ~/data/combi/build/beslis.py both ~/spellen.jl $k $T $S ~/uit/$k.jl $(get_ "['boards']") > ~/uit/$k.log 2>&1 & done; wait; fi
+  grep -hE '^(sieve|decisions|again) ' ~/uit/*.log || true; grep -hoE '^[A-Za-z.]+Error' ~/uit/*.log | sort | uniq -c || true
   cd ~/uit; [ "$(cat *.jl | wc -l)" -gt 0 ] || { echo "nothing made"; exit 1; }; tar cJf ~/$NAME $(ls | grep -E '(jl|ins|log)$')
 else
   sudo mkdir -p /home/user; sudo chown "$(id -un)" /home/user; ln -s ~/hoofd /home/user/main-robot; mkdir -p /home/user/mil2 /home/user/bridge-robot-data/v3b/oefen; part "$(get "j['v3b']")" ~/slam; ln -s ~/slam/v3b /home/user/v3b; V=/home/user/v3b; mkdir -p $V/wis; cp $V/wissel/*.py $V/wis/; cp ~/data/oefenspellen/slem/*.py $V/; cd $V
