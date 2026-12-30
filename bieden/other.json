@@ -1,13 +1,13 @@
 {
  "robot": "c0088414ffd376183b2c1ddf41bf40e37522ef26",
- "list": "L7.json",
- "out": "hidden/r7",
+ "list": "L8.json",
+ "out": "hidden/r8",
  "script": "change_run.py",
  "patch": "offer.patch",
  "more": {
-  "OFFER": "7"
+  "OFFER": "1"
  },
- "parts": 8,
+ "parts": 12,
  "include": [
   {
    "part": 0,
@@ -40,6 +40,22 @@
   {
    "part": 7,
    "slot": "H-7"
+  },
+  {
+   "part": 8,
+   "slot": "H-8"
+  },
+  {
+   "part": 9,
+   "slot": "H-9"
+  },
+  {
+   "part": 10,
+   "slot": "H-10"
+  },
+  {
+   "part": 11,
+   "slot": "H-11"
   }
  ]
 }
