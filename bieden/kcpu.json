@@ -1,25 +1,26 @@
 {
- "job": "v3-seat2",
+ "job": "v3-million-a",
  "store": "claude/project-thread-3pnnm5",
  "sessions": 5,
- "hours": 4.5,
- "parts": 60,
+ "hours": 5.2,
+ "parts": 335,
  "trees": {
   "v": {
-   "ref": "c64cef0d6660bcb29958a431aa65c21c47ec7626",
+   "ref": "ee684e9125ff1995ec8a673542ad0befb52a3799",
    "paths": [
     "robot",
     "systems",
-    "v3/seat.sh",
-    "v3/human_seat.py",
-    "v3/human-test.json.gz",
+    "v3/kagv.sh",
     "posttrain/m8",
     "nets/51510287151/0.pt"
    ]
   }
  },
- "cmd": "bash {root}/v/v3/seat.sh {root} {out} {part}",
- "env": {},
+ "cmd": "bash {root}/v/v3/kagv.sh {root} {out} {part}",
+ "env": {
+  "FROM": "230580000",
+  "V3": "robot/ownnets/m-mlp-s1.pt:robot/ownnets/m-copy-s1.pt"
+ },
  "all": true,
- "note": "repaired test"
+ "note": "direct match, first third"
 }
