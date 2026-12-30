@@ -7,167 +7,39 @@
  "out": "holes/stage1",
  "include": [
   {
-   "part": 0,
-   "slot": "W-0"
-  },
-  {
-   "part": 1,
-   "slot": "W-1"
-  },
-  {
-   "part": 2,
-   "slot": "W-2"
-  },
-  {
-   "part": 3,
-   "slot": "W-3"
-  },
-  {
-   "part": 4,
-   "slot": "W-4"
-  },
-  {
    "part": 5,
-   "slot": "W-5"
+   "slot": "W-0"
   },
   {
    "part": 6,
-   "slot": "W-6"
+   "slot": "W-1"
   },
   {
    "part": 7,
-   "slot": "W-7"
+   "slot": "W-2"
   },
   {
    "part": 8,
-   "slot": "W-8"
-  },
-  {
-   "part": 9,
-   "slot": "W-9"
-  },
-  {
-   "part": 10,
-   "slot": "W-10"
+   "slot": "W-3"
   },
   {
    "part": 11,
-   "slot": "W-11"
+   "slot": "W-4"
   },
   {
    "part": 12,
-   "slot": "W-12"
-  },
-  {
-   "part": 13,
-   "slot": "W-13"
-  },
-  {
-   "part": 14,
-   "slot": "W-14"
-  },
-  {
-   "part": 15,
-   "slot": "W-15"
-  },
-  {
-   "part": 16,
-   "slot": "W-0"
+   "slot": "W-5"
   },
   {
    "part": 17,
-   "slot": "W-1"
+   "slot": "W-6"
   },
   {
    "part": 18,
-   "slot": "W-2"
-  },
-  {
-   "part": 19,
-   "slot": "W-3"
+   "slot": "W-7"
   },
   {
    "part": 20,
-   "slot": "W-4"
-  },
-  {
-   "part": 21,
-   "slot": "W-5"
-  },
-  {
-   "part": 22,
-   "slot": "W-6"
-  },
-  {
-   "part": 23,
-   "slot": "W-7"
-  },
-  {
-   "part": 24,
-   "slot": "W-8"
-  },
-  {
-   "part": 25,
-   "slot": "W-9"
-  },
-  {
-   "part": 26,
-   "slot": "W-10"
-  },
-  {
-   "part": 27,
-   "slot": "W-11"
-  },
-  {
-   "part": 28,
-   "slot": "W-12"
-  },
-  {
-   "part": 29,
-   "slot": "W-13"
-  },
-  {
-   "part": 30,
-   "slot": "W-14"
-  },
-  {
-   "part": 31,
-   "slot": "W-15"
-  },
-  {
-   "part": 32,
-   "slot": "W-0"
-  },
-  {
-   "part": 33,
-   "slot": "W-1"
-  },
-  {
-   "part": 34,
-   "slot": "W-2"
-  },
-  {
-   "part": 35,
-   "slot": "W-3"
-  },
-  {
-   "part": 36,
-   "slot": "W-4"
-  },
-  {
-   "part": 37,
-   "slot": "W-5"
-  },
-  {
-   "part": 38,
-   "slot": "W-6"
-  },
-  {
-   "part": 39,
-   "slot": "W-7"
-  },
-  {
-   "part": 40,
    "slot": "W-8"
   },
   {
@@ -175,220 +47,172 @@
    "slot": "W-9"
   },
   {
-   "part": 42,
-   "slot": "W-10"
-  },
-  {
-   "part": 43,
-   "slot": "W-11"
-  },
-  {
    "part": 44,
-   "slot": "W-12"
+   "slot": "W-10"
   },
   {
    "part": 45,
-   "slot": "W-13"
+   "slot": "W-11"
   },
   {
    "part": 46,
-   "slot": "W-14"
+   "slot": "W-12"
   },
   {
    "part": 47,
-   "slot": "W-15"
+   "slot": "W-13"
   },
   {
    "part": 48,
-   "slot": "W-0"
-  },
-  {
-   "part": 49,
-   "slot": "W-1"
-  },
-  {
-   "part": 50,
-   "slot": "W-2"
+   "slot": "W-14"
   },
   {
    "part": 51,
-   "slot": "W-3"
-  },
-  {
-   "part": 52,
-   "slot": "W-4"
-  },
-  {
-   "part": 53,
-   "slot": "W-5"
+   "slot": "W-15"
   },
   {
    "part": 54,
-   "slot": "W-6"
-  },
-  {
-   "part": 55,
-   "slot": "W-7"
-  },
-  {
-   "part": 56,
-   "slot": "W-8"
+   "slot": "W-0"
   },
   {
    "part": 57,
-   "slot": "W-9"
+   "slot": "W-1"
   },
   {
    "part": 58,
-   "slot": "W-10"
-  },
-  {
-   "part": 59,
-   "slot": "W-11"
-  },
-  {
-   "part": 60,
-   "slot": "W-12"
-  },
-  {
-   "part": 61,
-   "slot": "W-13"
-  },
-  {
-   "part": 62,
-   "slot": "W-14"
+   "slot": "W-2"
   },
   {
    "part": 63,
-   "slot": "W-15"
+   "slot": "W-3"
   },
   {
    "part": 64,
-   "slot": "W-0"
+   "slot": "W-4"
   },
   {
    "part": 65,
-   "slot": "W-1"
+   "slot": "W-5"
   },
   {
    "part": 66,
-   "slot": "W-2"
+   "slot": "W-6"
   },
   {
    "part": 67,
-   "slot": "W-3"
+   "slot": "W-7"
   },
   {
    "part": 68,
-   "slot": "W-4"
+   "slot": "W-8"
   },
   {
    "part": 69,
-   "slot": "W-5"
+   "slot": "W-9"
   },
   {
    "part": 70,
-   "slot": "W-6"
+   "slot": "W-10"
   },
   {
    "part": 71,
-   "slot": "W-7"
+   "slot": "W-11"
   },
   {
    "part": 72,
-   "slot": "W-8"
+   "slot": "W-12"
   },
   {
    "part": 73,
-   "slot": "W-9"
+   "slot": "W-13"
   },
   {
    "part": 74,
-   "slot": "W-10"
+   "slot": "W-14"
   },
   {
    "part": 75,
-   "slot": "W-11"
+   "slot": "W-15"
   },
   {
    "part": 76,
-   "slot": "W-12"
-  },
-  {
-   "part": 77,
-   "slot": "W-13"
-  },
-  {
-   "part": 78,
-   "slot": "W-14"
-  },
-  {
-   "part": 79,
-   "slot": "W-15"
-  },
-  {
-   "part": 80,
    "slot": "W-0"
   },
   {
-   "part": 81,
+   "part": 77,
    "slot": "W-1"
   },
   {
-   "part": 82,
+   "part": 78,
    "slot": "W-2"
   },
   {
-   "part": 83,
+   "part": 79,
    "slot": "W-3"
   },
   {
-   "part": 84,
+   "part": 80,
    "slot": "W-4"
   },
   {
-   "part": 85,
+   "part": 81,
    "slot": "W-5"
   },
   {
-   "part": 86,
+   "part": 82,
    "slot": "W-6"
   },
   {
-   "part": 87,
+   "part": 83,
    "slot": "W-7"
   },
   {
-   "part": 88,
+   "part": 84,
    "slot": "W-8"
   },
   {
-   "part": 89,
+   "part": 85,
    "slot": "W-9"
   },
   {
-   "part": 90,
+   "part": 86,
    "slot": "W-10"
   },
   {
-   "part": 91,
+   "part": 87,
    "slot": "W-11"
   },
   {
-   "part": 92,
+   "part": 88,
    "slot": "W-12"
   },
   {
-   "part": 93,
+   "part": 89,
    "slot": "W-13"
   },
   {
-   "part": 94,
+   "part": 90,
    "slot": "W-14"
   },
   {
-   "part": 95,
+   "part": 91,
    "slot": "W-15"
+  },
+  {
+   "part": 92,
+   "slot": "W-0"
+  },
+  {
+   "part": 93,
+   "slot": "W-1"
+  },
+  {
+   "part": 94,
+   "slot": "W-2"
+  },
+  {
+   "part": 95,
+   "slot": "W-3"
   }
  ]
 }
