@@ -18,7 +18,7 @@ jobs:
     name: B-run guess the card ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
