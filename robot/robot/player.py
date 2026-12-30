@@ -112,10 +112,13 @@ class Player:
         s.dt = torch.bfloat16 if torch.backends.cpu.get_cpu_capability() == 'AVX512' else torch.float32
         s.m0 = api.engine().model('no_auction')
         for net in (s.net.net, s.m0.net): half(net, s.dt)
+    def soort(s, x, v):
+        """de afspraken van zetel x, gezien door zetel v (0..3): sig per kant van de kijker (wij, zij) of vast per paar (NS, EW)"""
+        return s.sig['EW' if x % 2 else 'NS'] if 'NS' in s.sig else s.sig['wij' if x % 2 == v % 2 else 'zij']
     def wie(s, B, viewer):
         """hoe wij de kaarten van elke verborgen tegenspeler lezen: partner volgens 'wij', tegenstanders volgens 'zij'"""
         if not s.sig: return {}
-        v = SEATS.index(viewer); du = (B.di + 2) % 4; return {x: s.sig['wij' if x % 2 == v % 2 else 'zij'] for x in range(4) if x not in (v, B.di, du)} | ({B.di: 'ben'} if v != B.di and s.sig['zij'] == 'ben' else {})
+        v = SEATS.index(viewer); du = (B.di + 2) % 4; return {x: s.soort(x, v) for x in range(4) if x not in (v, B.di, du)} | ({B.di: 'ben'} if v != B.di and s.soort(B.di, v) == 'ben' else {})
     # -------------------------------------------------------------- HandNet
     def look(s, B, hands, played, viewer):
         own = np.zeros((1, 52), np.int8); seats = s.R.history_seats(played, s.R.LHO[B.dec], B.trump)[0]
@@ -262,12 +265,13 @@ class Player:
         info.update(options=rows); return rows[0]['card'], info
     def signaal(s, B, c, info, hands, played, mover):
         """Een tegenspeler kiest uit kaarten van dezelfde kleur die vrijwel evenveel waard zijn de afgesproken kaart."""
-        if not s.sig or s.sig['wij'] != 'xavier' or SEATS.index(mover) % 2 == B.di % 2: return c
+        mv = SEATS.index(mover); ag = s.soort(mv, mv) if s.sig else None
+        if s.AF.regels(ag) is None or mv % 2 == B.di % 2: return c
         rows = info['options']; best = rows[0]; pc = [CI[x] for x in played]; weg = set(pc); wint = s.slaat(B, played)
         led = played[len(played) // 4 * 4][0] if len(played) % 4 else None; vrij = s.afg > 0 and led not in (None, c[0]) and c[0] != B.trump      # afgooien: ook de kleur volgens afspraak, met een eigen marge
         ks = [x for r in rows if best['total'] - r['total'] <= s.tol for x in r['cards'] if (x[0] == c[0] or (vrij and x[0] != B.trump and best['total'] - r['total'] <= s.afg)) and (len(played) % 4 == 0 or wint(x) == wint(c)) and abs(s.sl.get(r['cards'][0], 0) - s.sl.get(best['cards'][0], 0)) <= s.tol_sl]
         du = s.R.PARTNER[B.dec]; hand = [CI[x] for x in hands[mover] if CI[x] not in weg]; dum = [CI[x] for x in hands.get(du, []) if CI[x] not in weg]
-        k, reden = s.AF.kies(B, SEATS.index(mover), hand, dum, pc, [CI[x] for x in set(ks) | {c}]); info['signaal'] = (reden, len(set(ks)), CARDS[k]); return CARDS[k]
+        k, reden = s.AF.kies(B, SEATS.index(mover), hand, dum, pc, [CI[x] for x in set(ks) | {c}], ag); info['signaal'] = (reden, len(set(ks)), CARDS[k]); return CARDS[k]
     def slaat(s, B, played):
         """functie: wint deze kaart de slag tot nu toe?"""
         tr = played[len(played) // 4 * 4:]
