@@ -1,20 +1,21 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 6000,
+ "boards": 4000,
  "variants": [
   {
    "name": "direct",
-   "ref": "590f2a963c120317c3e89a672d7139fe803787fb",
+   "ref": "0c1a5f392b2bdb47b2c2e6ba72c0ff18581e4698",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
     "OWNNET": "",
     "OWNREAD": "",
-    "VERSUS": "robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt,v22"
+    "VERSUS": "robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt,robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt",
+    "READS": "2,0"
    }
   }
  ],
- "from": 230606100,
- "note": "slots D-0 to D-14; whole match, wait for the word"
+ "from": 230620000,
+ "note": "slots Q-0 to Q-15; the one whole match"
 }
