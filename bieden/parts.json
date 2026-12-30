@@ -1,8 +1,8 @@
 {
- "commit": "6b839e63a8f8e58bc7c3750cd53d2dec68699d3f",
- "script": "v3a/roll_job.sh",
+ "commit": "ecd577c8370c2ca9d40883169c8d6b8abded133e",
+ "script": "v3a/time_job.sh",
  "parts": 32,
- "out": "v3a/rolls",
+ "out": "v3a/times",
  "include": [
   {
    "part": 0,
