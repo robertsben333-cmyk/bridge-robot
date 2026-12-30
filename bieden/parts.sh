@@ -1,7 +1,7 @@
 #!/bin/bash
 # parts.sh: four processes of a job that lives in the private repository (parts.json: commit, script, parts in all, folder for the results). The public log shows counts only
 set -euo pipefail
-export OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; J=$PWD/bieden/parts.json; get() { python3 -c "import json; print(json.load(open('$J'))['$1'])"; }
+export TRIES=1 OMP_NUM_THREADS=1 PATH=$HOME/venv/bin:$PATH; J=$PWD/bieden/parts.json; get() { python3 -c "import json; print(json.load(open('$J'))['$1'])"; }
 C=$(get commit); O=$(get out); export SCRIPT="$(get script)" N=$(get parts); B=claude/project-thread-93ze92; U="https://x-access-token:${DATA_TOKEN}@github.com/robertsben333-cmyk/bridge-robot-data.git"
 git init -q ~/d; cd ~/d; git remote add origin "$U"; git fetch -q --depth 1 --filter=blob:none origin "$C"; mkdir ~/v ~/out; git archive FETCH_HEAD robot main v3a posttrain/m8 models.json nets/51510287151 systems skeleton | tar x -C ~/v; cd ~/v; bad=0
 one() { k=$(( PART * 4 + $1 )); mkdir -p ~/log; bash "$SCRIPT" $k $N ~/out > ~/log/$k.log 2>&1 || { echo "a run failed"; grep -hoE "^[A-Za-z.]+Error" ~/log/$k.log || true; return 1; }; }
