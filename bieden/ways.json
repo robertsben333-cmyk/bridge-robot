@@ -1,0 +1,42 @@
+{
+ "commit": "aae3a102636731dd2bf352eb6febed4708e41e6e",
+ "out": "v3a/ways1",
+ "seconds": 520,
+ "from": 261000000,
+ "env": "STRICT=1 MATCH=1 KEYED=1 KNOWN=1 STEP=4 NETO=hon=0 OWNNET=robot/ownnets/m-mlp-s1.pt OWNREAD=robot/ownnets/m-copy-s1.pt",
+ "ways": "b:branch.PAY=.08,branch.PAY2=.15,branch.LOOK=16,branch.STEP=24,branch.MOST=40;c:branch.PAY=.08,branch.PAY2=.15,branch.LOOK=24,branch.STEP=24,branch.MOST=24,branch.PILE=320;d:branch.PAY=.04,branch.PAY2=.08,branch.LOOK=16,branch.STEP=24,branch.MOST=40",
+ "include": [
+  {
+   "part": 0,
+   "slot": "W-0"
+  },
+  {
+   "part": 1,
+   "slot": "W-1"
+  },
+  {
+   "part": 2,
+   "slot": "W-2"
+  },
+  {
+   "part": 3,
+   "slot": "W-3"
+  },
+  {
+   "part": 4,
+   "slot": "W-4"
+  },
+  {
+   "part": 5,
+   "slot": "W-5"
+  },
+  {
+   "part": 6,
+   "slot": "W-6"
+  },
+  {
+   "part": 7,
+   "slot": "W-7"
+  }
+ ]
+}
