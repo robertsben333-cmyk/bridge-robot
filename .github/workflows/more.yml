@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        run: sleep $(python3 -c "import json; print(json.load(open('gh/more.json'))['wait'])"); echo "matrix=$(python3 -c "import json; j=json.load(open('gh/more.json')); print(json.dumps({'include':[{'part':p,'slot':f'E-{i%j[\"machines\"]}'} for i,p in enumerate(j['run'])]}))")" >> "$GITHUB_OUTPUT"
+        run: sleep $(python3 -c "import json; print(json.load(open('gh/more.json'))['wait'])"); echo "matrix=$(python3 -c "import json; j=json.load(open('gh/more.json')); print(json.dumps({'include':[{'part':p,'slot':f'Q-{j[\"first\"]+i%j[\"machines\"]}'} for i,p in enumerate(j['run'])]}))")" >> "$GITHUB_OUTPUT"
   play:
     name: B-run more boards ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
