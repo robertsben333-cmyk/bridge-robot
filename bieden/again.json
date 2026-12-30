@@ -1,0 +1,71 @@
+{
+ "commit": "ea9cae0af74356bd792a5d079c0007566c37840e",
+ "out": "pull/out1",
+ "parts": 56,
+ "runs": [
+  "a a 0 own",
+  "a a 0 ben",
+  "b0 b 0 own",
+  "b0 b 0 ben",
+  "b1 b 1 own",
+  "b1 b 1 ben"
+ ],
+ "include": [
+  {
+   "part": 0,
+   "slot": "D-2"
+  },
+  {
+   "part": 1,
+   "slot": "D-3"
+  },
+  {
+   "part": 2,
+   "slot": "D-4"
+  },
+  {
+   "part": 3,
+   "slot": "D-5"
+  },
+  {
+   "part": 4,
+   "slot": "D-6"
+  },
+  {
+   "part": 5,
+   "slot": "D-7"
+  },
+  {
+   "part": 6,
+   "slot": "D-8"
+  },
+  {
+   "part": 7,
+   "slot": "D-9"
+  },
+  {
+   "part": 8,
+   "slot": "D-10"
+  },
+  {
+   "part": 9,
+   "slot": "D-11"
+  },
+  {
+   "part": 10,
+   "slot": "D-12"
+  },
+  {
+   "part": 11,
+   "slot": "D-13"
+  },
+  {
+   "part": 12,
+   "slot": "D-14"
+  },
+  {
+   "part": 13,
+   "slot": "D-15"
+  }
+ ]
+}
