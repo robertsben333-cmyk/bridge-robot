@@ -1,0 +1,33 @@
+# values of stored decisions made again, described in bieden/values.json. Results leave the machines only for the private repository
+name: Values again
+on:
+  push:
+    branches: ['claude/project-thread-3pnnm5']
+    paths: ['bieden/values.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {run: '${{ steps.p.outputs.run }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: python3 -c "import json; j=json.load(open('bieden/values.json')); print('run=' + json.dumps({'include':[{'part':p,'slot':i % j['slots']} for i,p in enumerate(range(*j['run']))]}))" >> $GITHUB_OUTPUT
+  make:
+    needs: plan
+    name: values ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy: {fail-fast: false, matrix: '${{ fromJSON(needs.plan.outputs.run) }}'}
+    concurrency: {group: 'machine-V-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'toets2-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/values.sh ${{ matrix.part }}
