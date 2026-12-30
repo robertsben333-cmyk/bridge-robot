@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        run: python3 -c "import json; j=json.load(open('snel/duel.json')); print('matrix='+json.dumps({'include':[dict(part=p, slot='F-%d' % (p % 16 if j.get('list') else j['slot0'] + p % j['slots'])) for p in (j.get('list') or range(j['from'], j['to']))]}))" >> "$GITHUB_OUTPUT"
+        run: python3 -c "import json; j=json.load(open('snel/duel.json')); print('matrix='+json.dumps({'include':[dict(part=p, slot='Q-%d' % (p % 16 if j.get('list') else j['slot0'] + p % j['slots'])) for p in (j.get('list') or range(j['from'], j['to']))]}))" >> "$GITHUB_OUTPUT"
   play:
     name: match ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
