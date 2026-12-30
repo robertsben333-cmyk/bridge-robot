@@ -1,8 +1,8 @@
 {
- "commit": "9db557e621badbebcdf64c567f261e6ee12ae3f8",
- "script": "v3a/why_job.sh",
+ "commit": "b17529dffdccddd2c00ff9dedcf1029e629e9dd2",
+ "script": "v3a/margin_job.sh",
  "parts": 32,
- "out": "v3a/why",
+ "out": "v3a/margin",
  "include": [
   {
    "part": 0,
