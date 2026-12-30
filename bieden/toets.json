@@ -1,18 +1,18 @@
 {
  "branch": "claude/project-thread-3pnnm5",
  "net": "nets/51510287151/0.pt",
- "boards": 16000,
+ "boards": 6000,
  "variants": [
   {
    "name": "direct",
-   "ref": "17c7ebd900b933d0a937ece3694da7a439a2fe5b",
+   "ref": "ee684e9125ff1995ec8a673542ad0befb52a3799",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
-    "VERSUS": "robot/ownnets/g257.pt:robot/ownnets/c257.pt,v22"
+    "VERSUS": "robot/ownnets/m-mlp-s1.pt:robot/ownnets/m-copy-s1.pt,v22"
    }
   }
  ],
- "from": 230540000,
- "note": "slots D-0 to D-9"
+ "from": 230593400,
+ "note": "slots D-0 to D-14"
 }

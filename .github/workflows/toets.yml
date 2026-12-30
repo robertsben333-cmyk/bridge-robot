@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-3pnnm5']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-env: {PARTS: 100}
+env: {PARTS: 75}
 jobs:
   plan:
     name: B-run plan
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
       - id: s
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: python3 -c "import json,os; print('matrix='+json.dumps(dict(include=[dict(part=p,slot=f'D-{p%10}') for p in range(int(os.environ['PARTS']))])))" >> "$GITHUB_OUTPUT"      # ten machines of its own (GitHub Pro: 40 at once, 30 for the boards in bulk)
+        run: python3 -c "import json,os; print('matrix='+json.dumps(dict(include=[dict(part=p,slot=f'D-{p%15}') for p in range(int(os.environ['PARTS']))])))" >> "$GITHUB_OUTPUT"      # fifteen machines of its own (GitHub Pro: 40 at once, 30 for the boards in bulk)
   play:
     name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
