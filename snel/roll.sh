@@ -12,6 +12,8 @@ mkdir -p $M/rdd/data $M/weights; cp -r $W/sd/rdd/data/. $M/rdd/data/; cp $W/sd/w
 export ROBOT=$W/v/robot PULL=$W/p/pull THIRD=$W/s/student/$(get model) FOURTH=$W/s/student/$(get fourth) FOURM=$(get fourm) FOCUS=$(get focus); cd $W/s/student; F=0
 if [ "$(python3 -c "import json; print(json.load(open('$J')).get('script', ''))")" = answer ]; then export SECOND=$W/s/student/second.txt ASK3=$W/s/student/ask4.txt FOURTH=$W/s/student/fourth.txt
   for k in ${PROCS:-0 1 2 3}; do (timeout $(get limit)m python -W ignore $PWD/answer.py $(($(get seed) + 4 * $1 + k)) ${QUEST:-20} $W/out/a$1.$k.json $(get hands) > $W/out/r$1.$k.log 2>&1 || true) & done; wait
+elif [ "$(python3 -c "import json; print(json.load(open('$J')).get('script', ''))")" = auctions ]; then S=$W/s/student          # the auctions of the earlier rounds, seed after seed
+  for k in ${PROCS:-0 1 2 3}; do n=$((4 * $1 + k)); (export ONLY=1; timeout 25m python -W ignore rollout.py $((200 + n)) 5000 $W/out/a$((200 + n)).json 4 && FOURTH=$S/fourth1.txt FOURM=.15 timeout 25m python -W ignore rollout.py $((100 + n)) 5000 $W/out/a$((100 + n)).json 4 && FOURTH= FOCUS= timeout 25m python -W ignore rollout.py $n 2400 $W/out/a$n.json 4 && echo "1 boards done") > $W/out/r$1.$k.log 2>&1 & done; wait
 else
 for k in ${PROCS:-0 1 2 3}; do timeout 55m python -W ignore rollout.py $(($(get seed) + 4 * $1 + k)) ${BOARDS:-$(get boards)} $W/out/r$1.$k.npz 4 > $W/out/r$1.$k.log 2>&1 & done; wait
 fi
