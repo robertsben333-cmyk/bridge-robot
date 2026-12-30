@@ -1,48 +1,37 @@
 {
  "robot": "c0088414ffd376183b2c1ddf41bf40e37522ef26",
- "list": "L3.json",
- "out": "hidden/r3",
- "parts": 10,
+ "list": "L4.json",
+ "out": "hidden/r4",
+ "patch": "reopen.patch",
+ "more": {
+  "LEAVE": "2",
+  "REOPEN": "3"
+ },
+ "parts": 6,
  "include": [
   {
    "part": 0,
-   "slot": "H-5"
+   "slot": "H-0"
   },
   {
    "part": 1,
-   "slot": "H-6"
+   "slot": "H-1"
   },
   {
    "part": 2,
-   "slot": "H-7"
+   "slot": "H-2"
   },
   {
    "part": 3,
-   "slot": "H-8"
+   "slot": "H-3"
   },
   {
    "part": 4,
-   "slot": "H-9"
+   "slot": "H-4"
   },
   {
    "part": 5,
-   "slot": "H-10"
-  },
-  {
-   "part": 6,
-   "slot": "H-11"
-  },
-  {
-   "part": 7,
-   "slot": "H-12"
-  },
-  {
-   "part": 8,
-   "slot": "H-13"
-  },
-  {
-   "part": 9,
-   "slot": "H-14"
+   "slot": "H-15"
   }
  ]
 }
