@@ -1,10 +1,10 @@
 {
- "commit": "aae3a102636731dd2bf352eb6febed4708e41e6e",
- "out": "v3a/ways2",
+ "commit": "129a51f0a0d58e870fb39896e46b59069e210917",
+ "out": "v3a/ways3",
  "seconds": 520,
- "from": 261000000,
- "env": "STRICT=1 MATCH=1 KEYED=1 KNOWN=1 STEP=4 NETO=hon=0 OWNNET=robot/ownnets/m-mlp-s1.pt OWNREAD=robot/ownnets/m-copy-s1.pt",
- "ways": "b:branch.PAY=.08,branch.PAY2=.15,branch.LOOK=16,branch.STEP=24,branch.MOST=40;c:branch.PAY=.08,branch.PAY2=.15,branch.LOOK=24,branch.STEP=24,branch.MOST=24,branch.PILE=320;d:branch.PAY=.04,branch.PAY2=.08,branch.LOOK=16,branch.STEP=24,branch.MOST=40",
+ "from": 264000000,
+ "env": "STRICT=1 MATCH=1 KEYED=1 KNOWN=2 LEAVE=1 STEP=4 NETO=hon=0 OWNNET=robot/ownnets/m-mlp-s1.pt OWNREAD=robot/ownnets/m-copy-s1.pt",
+ "ways": "e:branch.PAY=0.12,branch.PAY2=0.25,branch.LOOK=12,branch.STEP=16,branch.MOST=28;f:branch.PAY=0.15,branch.PAY2=0.3,branch.LOOK=8,branch.STEP=12,branch.MOST=24;g:branch.PAY=0.12,branch.PAY2=0.25,branch.LOOK=12,branch.STEP=16,branch.MOST=28,branch.PILE=128;h:branch.ON=0,plan.M=12,plan.CONF=24,plan.REUSE=35,plan.MN=30,plan.FIRST=4,plan.MC=6",
  "include": [
   {
    "part": 0,
