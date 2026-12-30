@@ -1,0 +1,55 @@
+{
+ "commit": "c0088414ffd376183b2c1ddf41bf40e37522ef26",
+ "out": "picture/exam1",
+ "parts": 12,
+ "include": [
+  {
+   "part": 0,
+   "slot": "F-0"
+  },
+  {
+   "part": 1,
+   "slot": "F-1"
+  },
+  {
+   "part": 2,
+   "slot": "F-2"
+  },
+  {
+   "part": 3,
+   "slot": "F-3"
+  },
+  {
+   "part": 4,
+   "slot": "F-4"
+  },
+  {
+   "part": 5,
+   "slot": "F-5"
+  },
+  {
+   "part": 6,
+   "slot": "F-6"
+  },
+  {
+   "part": 7,
+   "slot": "F-7"
+  },
+  {
+   "part": 8,
+   "slot": "F-8"
+  },
+  {
+   "part": 9,
+   "slot": "F-9"
+  },
+  {
+   "part": 10,
+   "slot": "F-10"
+  },
+  {
+   "part": 11,
+   "slot": "F-11"
+  }
+ ]
+}
