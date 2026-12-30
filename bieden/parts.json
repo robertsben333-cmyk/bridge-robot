@@ -1,8 +1,8 @@
 {
- "commit": "467e23d353379b6b8042e47d3dc960ec03cea58c",
- "script": "v3a/second_job.sh",
+ "commit": "d2e1e477f8e056b064bf63b00be66043bda5ffee",
+ "script": "v3a/own_job.sh",
  "parts": 32,
- "out": "v3a/second",
+ "out": "v3a/own",
  "include": [
   {
    "part": 0,
