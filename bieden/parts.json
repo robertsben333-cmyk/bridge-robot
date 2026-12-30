@@ -1,0 +1,40 @@
+{
+ "commit": "50578d50aba9af379b6462bc422635cace12a92e",
+ "script": "v3a/roll_job.sh",
+ "parts": 32,
+ "out": "v3a/rolls",
+ "include": [
+  {
+   "part": 0,
+   "slot": "W-0"
+  },
+  {
+   "part": 1,
+   "slot": "W-1"
+  },
+  {
+   "part": 2,
+   "slot": "W-2"
+  },
+  {
+   "part": 3,
+   "slot": "W-3"
+  },
+  {
+   "part": 4,
+   "slot": "W-4"
+  },
+  {
+   "part": 5,
+   "slot": "W-5"
+  },
+  {
+   "part": 6,
+   "slot": "W-6"
+  },
+  {
+   "part": 7,
+   "slot": "W-7"
+  }
+ ]
+}
