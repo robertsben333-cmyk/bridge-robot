@@ -1,5 +1,5 @@
 {
- "job": "v3-million-a",
+ "job": "v3-million-b",
  "store": "claude/project-thread-3pnnm5",
  "sessions": 5,
  "hours": 5.2,
@@ -18,9 +18,9 @@
  },
  "cmd": "bash {root}/v/v3/kagv.sh {root} {out} {part}",
  "env": {
-  "FROM": "230580000",
+  "FROM": "230586700",
   "V3": "robot/ownnets/m-mlp-s1.pt:robot/ownnets/m-copy-s1.pt"
  },
  "all": true,
- "note": "direct match, first third"
+ "note": "direct match, second third"
 }
