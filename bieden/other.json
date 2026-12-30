@@ -1,13 +1,8 @@
 {
  "robot": "c0088414ffd376183b2c1ddf41bf40e37522ef26",
- "list": "L4.json",
- "out": "hidden/r4",
- "patch": "reopen.patch",
- "more": {
-  "LEAVE": "2",
-  "REOPEN": "3"
- },
- "parts": 6,
+ "list": "L5.json",
+ "out": "hidden/r5",
+ "parts": 5,
  "include": [
   {
    "part": 0,
@@ -28,10 +23,6 @@
   {
    "part": 4,
    "slot": "H-4"
-  },
-  {
-   "part": 5,
-   "slot": "H-15"
   }
  ]
 }
