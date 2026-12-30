@@ -1,0 +1,36 @@
+name: Fast bidder against the full robot
+run-name: "Fast bidder match ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-x82wwr']
+    paths: ['snel/duel.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        run: python3 -c "import json; j=json.load(open('snel/duel.json')); print('matrix='+json.dumps({'include':[dict(part=p, slot='F-%d' % (p % j['slots'])) for p in range(j['parts'])]}))" >> "$GITHUB_OUTPUT"
+  play:
+    name: match ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'mass1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay pandas scipy numba && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash snel/duel.sh ${{ matrix.part }}
