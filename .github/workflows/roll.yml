@@ -1,0 +1,36 @@
+name: Quick robot learns from real outcomes
+run-name: "Quick robot outcomes ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-x82wwr']
+    paths: ['snel/roll.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        run: python3 -c "import json; j=json.load(open('snel/roll.json')); print('matrix='+json.dumps({'include':[dict(part=p, slot='Q-%d' % (p % 16 if j.get('list') else j['slot0'] + p % j['slots'])) for p in (j.get('list') or range(j['from'], j['to']))]}))" >> "$GITHUB_OUTPUT"
+  play:
+    name: outcomes ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'mass1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy pyyaml lightgbm scikit-learn endplay pandas scipy numba && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash snel/roll.sh ${{ matrix.part }}
