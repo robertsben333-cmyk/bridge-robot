@@ -1,9 +1,9 @@
-name: Whole boards by the robot
-run-name: "B-run whole boards ${{ github.run_number }}"
+name: Chances in whole boards
+run-name: "B-run chances ${{ github.run_number }}"
 on:
   push:
-    branches: ['claude/project-thread-8vqa4k']
-    paths: ['gh/heel.json']
+    branches: ['claude/project-thread-95j8jk']
+    paths: ['gh/chance.json']
 permissions: {contents: read}
 jobs:
   plan:
@@ -13,9 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: s
-        run: echo "matrix=$(python3 -c "import json; j=json.load(open('gh/heel.json')); print(json.dumps({'include':[{'part':p,'slot':f'H-{i%j[\"machines\"]}'} for i,p in enumerate(j['run'])]}))")" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 -c "import json; j=json.load(open('gh/chance.json')); print(json.dumps({'include':[{'part':p,'slot':f'H-{i%j[\"machines\"]}'} for i,p in enumerate(j['run'])]}))")" >> "$GITHUB_OUTPUT"
   play:
-    name: B-run whole boards ${{ matrix.part }} on ${{ matrix.slot }}
+    name: B-run chances ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -28,4 +28,4 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', PART: '${{ matrix.part }}'}
-        run: bash gh/heel.sh
+        run: bash gh/chance.sh
