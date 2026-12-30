@@ -14,7 +14,10 @@ for i in 0 1 2 3; do $PY $G/gok.py ~/boards.jl $((PART * 4 + i)) $N "$(get secon
 for p in "${P[@]}"; do wait $p || bad=1; done
 grep -h "^boards" ~/log/[0-3] || true
 [ $bad = 0 ] || { echo "a process failed"; grep -hoE "^[A-Za-z.]+Error" ~/log/[0-3] || true; }
-cat ~/out/* | wc -l; xz -9 ~/out/*.jl; cd ~/d; git config user.name robot; git config user.email robot@users.noreply.github.com
+cat ~/out/* | wc -l; mkdir ~/two; mv ~/out/*.jl ~/two/; P=()          # every position a second time with fresh deals
+for i in 0 1 2 3; do $PY $G/again.py ~/out/p$((PART * 4 + i)).jl 0 1 ~/two/p$((PART * 4 + i)).jl > ~/log/a$i 2>&1 & P+=($!); done
+for p in "${P[@]}"; do wait $p || bad=1; done; grep -h "^[0-9]* positions" ~/log/a[0-3] || true
+xz -9 ~/out/*.jl; cd ~/d; git config user.name robot; git config user.email robot@users.noreply.github.com
 for i in $(seq 12); do
   git fetch -q --depth 1 --filter=blob:none origin $B; git sparse-checkout set --no-cone "/$O/"; git checkout -q -B res FETCH_HEAD; mkdir -p $O; cp ~/out/* $O/; git add --sparse $O; git commit -q -m "guess the card, part $PART [skip ci]"; git push -q origin res:$B 2>/dev/null && { echo stored; exit $bad; }; sleep $((RANDOM % 20 + 5)); done
 echo "not stored"; exit 1
