@@ -7,8 +7,9 @@ api() { curl -sS --fail-with-body -H "Authorization: Bearer $DATA_TOKEN" -H "Acc
 TAG=$(get "j['release']"); rid() { api "$API/releases/tags/$TAG" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])" 2>/dev/null; }
 names() { local I; I=$(rid); for p in 1 2 3; do api "$API/releases/$I/assets?per_page=100&page=$p" | python3 -c "import json,sys; [print(a['name']) for a in json.load(sys.stdin) if a['state']=='uploaded']"; done; }
 part() { git init -q "$2"; git -C "$2" fetch -q --depth 1 --filter=blob:none "$U" "$1"; git -C "$2" remote add origin "$U"; git -C "$2" config remote.origin.promisor true; git -C "$2" config remote.origin.partialclonefilter blob:none; git -C "$2" checkout -q FETCH_HEAD; }
+# the data token shares one hourly API limit with everything else of the account: when it is used up GitHub answers 403 for up to an hour, so wait instead of throwing the work away
 if [ "$1" = names ]; then
-  rid >/dev/null || api -X POST "$API/releases" -d "{\"tag_name\": \"$TAG\", \"target_commitish\": \"$(get "j['tools']")\", \"name\": \"$TAG\", \"body\": \"Practice questions made by v3.0bidding, see oefenspellen/VRAGEN.md\", \"prerelease\": true, \"make_latest\": \"false\"}" >/dev/null
+  for i in $(seq 1 40); do I=$(rid) && [ -n "$I" ] && break; sleep 120; done
   names; exit 0
 fi
 K=$1; N=$2; NAME=$K-$N.tar.xz; mkdir -p ~/uit; get_() { get "j['$K']$1"; }
@@ -32,4 +33,4 @@ else
   python schuif.py ids; for w in 0 1 2 3; do (cd $V/wis; python -W ignore maak.py $w 4 > ~/uit/w$w.log 2>&1; python -W ignore meer.py $w 4 > ~/uit/p$w.log 2>&1) & done; wait; tail -qn 1 ~/uit/w?.log | grep -E '^[0-9 ]+$' || true; grep -hoE '^[A-Za-z.]+Error' ~/uit/*.log | sort | uniq -c || true
   ls $V/wis/w[0-3].pkl $V/wis/p[0-3].pkl > /dev/null; cp $V/oq?.pkl $V/wis/w[0-3].pkl $V/wis/p[0-3].pkl ~/uit/; cd ~/uit; tar cJf ~/$NAME *
 fi
-I=$(rid); for i in 1 2 3 4 5; do api -X POST -H "Content-Type: application/x-xz" --data-binary @$HOME/$NAME "https://uploads.github.com/repos/$P/releases/$I/assets?name=$NAME" >/dev/null 2>&1 && { echo stored; exit 0; }; sleep $((20*i)); done; echo "not stored"; exit 1
+for i in $(seq 1 40); do I=$(rid) && api -X POST -H "Content-Type: application/x-xz" --data-binary @$HOME/$NAME "https://uploads.github.com/repos/$P/releases/$I/assets?name=$NAME" >/dev/null 2>&1 && { echo stored; exit 0; }; echo "cannot store yet"; sleep 120; done; echo "not stored"; exit 1
