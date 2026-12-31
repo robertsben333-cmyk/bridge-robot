@@ -1,1 +1,1 @@
-{"robot": "6dfe4c956370b35cb94308bfb404ffdc8700e280", "code": "58e008558a4028fee64de3671d5f6e06dbbbaca3", "job": "duel5", "seed": 900000, "from": 0, "to": 16, "slot0": 12, "slots": 4, "boards": 40, "help": "0.5,0.25", "only": "1", "designs": "net/design_old.py"}
+{"robot": "cb56f33e1d34ff3494b26648f26378c576380b5b", "code": "404c417af1672a617e1c13f495b55f1e46ec7e33", "job": "duel6", "seed": 910000, "from": 0, "to": 32, "slot0": 0, "slots": 16, "boards": 40, "help": "0.3,0.15", "only": "", "designs": "net/design3.py", "fourth": "fourth5.txt", "fourm": "0.2", "ask": "ask5.txt"}
