@@ -1,21 +1,22 @@
 {
- "branch": "claude/project-thread-3pnnm5",
+ "branch": "claude/project-thread-kbs94k",
  "net": "nets/51510287151/0.pt",
  "boards": 4000,
  "variants": [
   {
    "name": "direct",
-   "ref": "0c1a5f392b2bdb47b2c2e6ba72c0ff18581e4698",
+   "ref": "95b23cf1354e8e1b551919879dcee081ab4268a9",
    "env": {
     "MATCH": "1",
     "KEYED": "1",
     "OWNNET": "",
     "OWNREAD": "",
     "VERSUS": "robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt,robot/ownnets/w-mlp-s2.pt:robot/ownnets/t-copy-s1.pt",
-    "READS": "2,0"
+    "FIRST": "HONEST=15,STEPCUE=15,P104=1",
+    "SECOND": "HONEST=0,STEPCUE=0,P104=0"
    }
   }
  ],
- "from": 230620000,
- "note": "slots Q-0 to Q-15; the one whole match"
+ "from": 230630000,
+ "note": "slots R-0 to R-15; the one whole match"
 }
