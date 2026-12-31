@@ -1,0 +1,2 @@
+{"ref": "943f4e2349d22b395b52ecfbe6b634fd73de2b20", "branch": "claude/project-thread-rkp25j", "out": "bidnets2/out",
+ "jobs": [{"name": "people-a", "kind": "people", "minutes": 75, "args": ""}, {"name": "people-b", "kind": "people", "minutes": 320, "args": "seed=2"}, {"name": "own-a", "kind": "own", "minutes": 100, "args": ""}]}

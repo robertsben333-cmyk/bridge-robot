@@ -1,0 +1,28 @@
+# nets learned on ordinary processors, described in bieden/train.json. Results leave the machines only for the private repository
+name: Learn
+on:
+  push:
+    branches: ['claude/project-thread-rkp25j']
+    paths: ['bieden/train.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {run: '${{ steps.p.outputs.run }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: python3 -c "import json; j=json.load(open('bieden/train.json')); print('run=' + json.dumps(list(range(len(j['jobs'])))))" >> $GITHUB_OUTPUT
+  learn:
+    needs: plan
+    name: learn ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {n: '${{ fromJSON(needs.plan.outputs.run) }}'}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - run: python -m venv ~/venv && ~/venv/bin/pip install -q numpy && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash bieden/train.sh ${{ matrix.n }}
