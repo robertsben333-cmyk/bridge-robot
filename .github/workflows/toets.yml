@@ -2,10 +2,10 @@ name: Bidding test
 run-name: "Bidding test: ${{ github.event.head_commit.message }}"
 on:
   push:
-    branches: ['claude/project-thread-kbs94k']
+    branches: ['claude/project-thread-sn18v1']
     paths: ['bieden/toets.json']
 permissions: {contents: read, actions: read}
-env: {PARTS: 80}
+env: {PARTS: 40}
 jobs:
   plan:
     name: B-run plan
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
       - id: s
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: python3 -c "import json,os; print('matrix='+json.dumps(dict(include=[dict(part=p,slot=f'R-{p%16}') for p in range(int(os.environ['PARTS']))])))" >> "$GITHUB_OUTPUT"      # sixteen machines, slots R-0 to R-15
+        run: python3 -c "import json,os; print('matrix='+json.dumps(dict(include=[dict(part=p,slot=f'R-{p%8}') for p in range(int(os.environ['PARTS']))])))" >> "$GITHUB_OUTPUT"      # eight machines, slots R-0 to R-7
   play:
     name: play ${{ matrix.part }} on ${{ matrix.slot }}
     needs: plan
