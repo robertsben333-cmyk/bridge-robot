@@ -2,7 +2,7 @@
 name: Held places
 on:
   push:
-    branches: ['claude/project-thread-3pnnm5']
+    branches: ['claude/project-thread-kbs94k']
     paths: ['bieden/held.json']
 permissions: {contents: read}
 jobs:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     strategy: {fail-fast: false, matrix: '${{ fromJSON(needs.plan.outputs.run) }}'}
-    concurrency: {group: 'machine-Q-${{ matrix.slot }}', queue: max}
+    concurrency: {group: 'machine-R-${{ matrix.slot }}', queue: max}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
