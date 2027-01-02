@@ -1,0 +1,38 @@
+name: Questions again
+run-name: "B-run questions again ${{ github.run_number }}"
+on:
+  push:
+    branches: ['claude/project-thread-b2c8yn']
+    paths: ['herreken/run.json']
+permissions: {contents: read, actions: read}
+jobs:
+  plan:
+    name: B-run plan
+    runs-on: ubuntu-24.04
+    outputs: {matrix: '${{ steps.s.outputs.matrix }}', any: '${{ steps.s.outputs.any }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - id: s
+        env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}'}
+        run: bash herreken/run.sh names > names.txt; python3 herreken/plan.py < names.txt >> "$GITHUB_OUTPUT"
+  make:
+    name: ${{ matrix.kind }} ${{ matrix.part }} on ${{ matrix.slot }}
+    needs: plan
+    if: ${{ needs.plan.outputs.any != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: {group: 'machine-${{ matrix.slot }}', queue: max}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache@v4
+        id: cache
+        with: {path: ~/venv, key: 'oefen1-${{ runner.os }}'}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv ~/venv && ~/venv/bin/pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu && ~/venv/bin/pip install -q numpy scipy pandas numba lightgbm scikit-learn pyyaml fastapi uvicorn python-multipart jinja2 psutil endplay cryptography requests
+      - env: {DATA_TOKEN: '${{ secrets.DATA_TOKEN }}', GH_TOKEN: '${{ github.token }}', SLOT: '${{ matrix.slot }}'}
+        run: bash herreken/run.sh ${{ matrix.kind }} ${{ matrix.part }}
