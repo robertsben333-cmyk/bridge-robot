@@ -15,7 +15,7 @@ part "$(get "j['tools']")" ~/data; . ~/data/combi/build/versie.env; part "$ROBOT
 export APPDIR=$HOME/appmap S=$(get "j['$K']['secs']") T=$((4*$(get "j['$K']['parts']"))) DATA=$HOME/data
 for w in 0 1 2 3; do USERDIR=$HOME/ud$w bash ~/data/combi/build/herreken.sh "$K" $((N*4+w)) "$T" "$S" ~/uit/$((N*4+w)).jl > ~/uit/$((N*4+w)).log 2>&1 & done; wait || true
 grep -hE '^(boards|sieve|checked) ' ~/uit/*.log | cut -c1-500 || true; grep -hoE '^[A-Za-z.]+Error' ~/uit/*.log | sort | uniq -c || true
-cd ~/uit; [ "$(cat *.jl | wc -l)" -gt 0 ] || { echo "nothing made"; exit 1; }; echo "rows $(cat *.jl | wc -l)"; tar cJf ~/$NAME $(ls | grep -E '(jl|log)$')
+cd ~/uit; [ "$(cat *.jl | wc -l)" -gt 0 ] || { echo "nothing made"; exit 1; }; echo "rows $(cat *.jl | wc -l)"; tar cJf ~/$NAME $(ls | grep -E '(jl|log|npz)$')
 git init -q ~/put; cd ~/put; git config user.name bridge-robot; git config user.email actions@users.noreply.github.com; git remote add origin "$U"; git config remote.origin.promisor true; git config remote.origin.partialclonefilter blob:none
 for i in $(seq 1 40); do          # other parts push at the same time: always on top of the newest state
   if git fetch -q --depth 1 --filter=blob:none origin "$BR" 2>/dev/null; then
